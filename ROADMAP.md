@@ -1,0 +1,73 @@
+# Roadmap
+
+The first playable milestone is a park that opens, earns income and survives a restart in airplane mode. The next milestone is a complete progression path without real-money purchases.
+
+[Live checklist](https://github.com/ZaXSeT/RCT4-offline-mod/issues/1) · [Build and test instructions](README.md) · [Status data](docs/status.json)
+
+## Status
+
+![Progress and verification notes for each feature](docs/progress.svg)
+
+## 1. Verify the park on an emulator
+
+**Current blocker.** Android 11 starts the local server but crashes during ARM translation. The Android 7.1 ARM emulator has stalled during installation. The Android 17 image supports 64-bit apps only.
+
+- [x] Verify the local server independently from native rendering.
+- [ ] Find a stable ARM32 runtime and capture the first rendered park with networking disabled.
+- [ ] Place a ride and path, admit guests, collect income and edit a custom coaster.
+- [ ] Restart twice. Confirm the layout, cash, ride state and coaster track persist.
+
+A server response alone cannot pass this milestone.
+
+## 2. Validate Android compatibility
+
+- [ ] Test a POCO F4 on its installed firmware. Record Android version, ABI list, memory page size and build hash.
+- [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
+- [ ] Evaluate an on-device ARM32 guest on a 64-bit-only phone. Repeat the park test with networking disabled.
+- [ ] Test browser controls with a running game and report latency separately from direct play.
+- [ ] Repeat installation, launch, save and upgrade tests on every new Android release before marking it supported.
+
+## 3. Protect park data
+
+- [x] Confirm that the server can write a test park and reload it after a process restart.
+- [ ] Add explicit export and import with a versioned save format.
+- [ ] Simulate a failed write. Verify that the previous complete park remains recoverable.
+- [ ] Upgrade a populated park using the same signing key and verify its contents.
+
+## 4. Remove microtransactions
+
+**Planned.** The standard variant still inherits store behavior from the community base.
+
+- [x] Inventory the packaged sample economy. It contains 60 entries including roads and decorations, 15 positive premium prices and three store records.
+- [ ] Compare the sample with the configuration actually loaded by the running game.
+- [ ] Remove storefront buttons, real-money packs, promotions, billing calls, payment prompts and rewarded ads.
+- [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
+- [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
+
+## 5. Balance standard play
+
+Start with a fresh park. Keep sandbox results separate. The test adapter initially returned 100,000 coins and 1,000 tickets. These are observations, not target balances.
+
+| Stage | Measure | Acceptance check |
+| --- | --- | --- |
+| Opening | Cash remaining after a ride, path and first business | A new park can earn income before running out of cash |
+| Early expansion | Construction time, XP, collection intervals and time to recover costs | Several build orders can reach the next unlock |
+| Midgame | Maintenance, net income and idle capacity | A park can recover from an expensive build through normal play |
+| Late game | Coaster costs, expansion prices and access to premium items | All essential content is reachable without purchases or unlimited funds |
+| Existing parks | Balances, owned items, map layout and level | Updating keeps the park usable and preserves earned progress |
+
+Generate a local spreadsheet-compatible baseline from a supported original or offline input.
+
+```powershell
+py -3 economy.py "D:\Input\RCT4Mobile-1.13.5-original.apk"
+```
+
+The output is `build/economy-baseline.csv`. Ideal payback divides the coin price by the listed earnings per minute. Ideal time to capacity divides the money cap by the same rate. Blank cells indicate missing or zero values. These estimates exclude demand, downtime, operating costs and ticket prices. Validate them against observed income before changing values.
+
+## 6. Release checks
+
+Rebuild from clean inputs, repeat offline gameplay and save migration, then publish instructions, known issues and the tested device matrix. Keep game data and signing keys local.
+
+## Updating the chart
+
+Edit [docs/status.json](docs/status.json) and its date. Set each entry to `done`, `partial` or `todo` and include a short verification note. Run `py -3 scripts/progress.py` and commit the updated JSON and SVG together. Each section is scored independently, with one point per completed check, half a point per partial check and zero for pending work. Percentages are rounded to the nearest whole number.

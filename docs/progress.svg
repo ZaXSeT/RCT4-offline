@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1119" viewBox="0 0 920 1119" role="img" aria-labelledby="title desc">
+<title id="title">RCT4 Offline progress</title>
+<desc id="desc">Playable park 17%, Offline server 83%, Android compatibility 42%, Gameplay without microtransactions 20%</desc>
+<rect width="100%" height="100%" fill="#0d1117" rx="12"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
+<text x="896" y="39" font-size="13" font-weight="400" text-anchor="end" fill="#9baec4">Updated 2026-12-23   /   Green = done, amber = partial (half), grey = pending</text>
+<rect x="24" y="64" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="97" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Playable park</text>
+<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">17%</text>
+<rect x="44" y="110" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="110" width="138.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<circle cx="52" cy="145" r="6" fill="#d29922"/>
+<text x="68" y="150" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Launch the game</text>
+<text x="876" y="150" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Installed on Android 11, then crashed in ARM translation</text>
+<circle cx="52" cy="172" r="6" fill="#6e7681"/>
+<text x="68" y="177" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Enter the park offline</text>
+<text x="876" y="177" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Waiting for a rendered, interactive park</text>
+<circle cx="52" cy="199" r="6" fill="#6e7681"/>
+<text x="68" y="204" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build rides and paths</text>
+<text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Place a ride and connect it to the entrance</text>
+<circle cx="52" cy="226" r="6" fill="#6e7681"/>
+<text x="68" y="231" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Run the park</text>
+<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Admit guests and collect income</text>
+<circle cx="52" cy="253" r="6" fill="#6e7681"/>
+<text x="68" y="258" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Design a coaster</text>
+<text x="876" y="258" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, test and reopen a custom track</text>
+<circle cx="52" cy="280" r="6" fill="#d29922"/>
+<text x="68" y="285" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
+<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Server restart passed, in-game reload pending</text>
+<rect x="24" y="333" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="366" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Offline server</text>
+<text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">83%</text>
+<rect x="44" y="379" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="379" width="693.33" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<circle cx="52" cy="414" r="6" fill="#3fb950"/>
+<text x="68" y="419" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">On-device HTTP server</text>
+<text x="876" y="419" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Loopback listener verified on port 8192</text>
+<circle cx="52" cy="441" r="6" fill="#3fb950"/>
+<text x="68" y="446" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Registration and login</text>
+<text x="876" y="446" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Register, Login and v2login returned data offline</text>
+<circle cx="52" cy="468" r="6" fill="#3fb950"/>
+<text x="68" y="473" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Asset extraction</text>
+<text x="876" y="473" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 92 packs unpacked in the Android 17 test app</text>
+<circle cx="52" cy="495" r="6" fill="#3fb950"/>
+<text x="68" y="500" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Configuration and world map</text>
+<text x="876" y="500" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - v2Checksums and getWorldMap returned data</text>
+<circle cx="52" cy="522" r="6" fill="#3fb950"/>
+<text x="68" y="527" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and load requests</text>
+<text x="876" y="527" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Park name and 41 building entries survived restart</text>
+<circle cx="52" cy="549" r="6" fill="#6e7681"/>
+<text x="68" y="554" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Backup and recovery</text>
+<text x="876" y="554" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Restore after a clean install and an interrupted save</text>
+<rect x="24" y="602" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="635" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android compatibility</text>
+<text x="876" y="635" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">42%</text>
+<rect x="44" y="648" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="648" width="346.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<circle cx="52" cy="683" r="6" fill="#3fb950"/>
+<text x="68" y="688" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Local APK build</text>
+<text x="876" y="688" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signed package verified with APK Signature Schemes v1 to v3</text>
+<circle cx="52" cy="710" r="6" fill="#d29922"/>
+<text x="68" y="715" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">ARM32 emulator</text>
+<text x="876" y="715" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Android 7.1 booted, package installation stalled</text>
+<circle cx="52" cy="737" r="6" fill="#6e7681"/>
+<text x="68" y="742" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">POCO F4</text>
+<text x="876" y="742" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Physical device test pending</text>
+<circle cx="52" cy="764" r="6" fill="#d29922"/>
+<text x="68" y="769" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
+<text x="876" y="769" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Server passed, 64-bit-only emulator rejected the game</text>
+<circle cx="52" cy="791" r="6" fill="#d29922"/>
+<text x="68" y="796" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
+<text x="876" y="796" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Session and gesture tests passed with a simulated emulator</text>
+<circle cx="52" cy="818" r="6" fill="#6e7681"/>
+<text x="68" y="823" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
+<text x="876" y="823" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Verify a playable session on a 64-bit-only phone</text>
+<rect x="24" y="871" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="904" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
+<text x="876" y="904" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">20%</text>
+<rect x="44" y="917" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="917" width="166.4" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<circle cx="52" cy="952" r="6" fill="#3fb950"/>
+<text x="68" y="957" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
+<text x="876" y="957" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 60 sample entries, 15 with a premium price</text>
+<circle cx="52" cy="979" r="6" fill="#6e7681"/>
+<text x="68" y="984" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Remove purchases</text>
+<text x="876" y="984" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Remove the store, payment calls and purchase prompts</text>
+<circle cx="52" cy="1006" r="6" fill="#6e7681"/>
+<text x="68" y="1011" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
+<text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Make progression and rewards available through play</text>
+<circle cx="52" cy="1033" r="6" fill="#6e7681"/>
+<text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Balance the economy</text>
+<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test prices, income, capacity, build timers and XP</text>
+<circle cx="52" cy="1060" r="6" fill="#6e7681"/>
+<text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
+<text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Verify balances and unlocks after migration</text>
+</g>
+</svg>

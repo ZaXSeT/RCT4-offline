@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-23",
+  "groups": [
+    {
+      "name": "Playable park",
+      "items": [
+        ["partial", "Launch the game", "Installed on Android 11, then crashed in ARM translation"],
+        ["todo", "Enter the park offline", "Waiting for a rendered, interactive park"],
+        ["todo", "Build rides and paths", "Place a ride and connect it to the entrance"],
+        ["todo", "Run the park", "Admit guests and collect income"],
+        ["todo", "Design a coaster", "Build, test and reopen a custom track"],
+        ["partial", "Save and resume", "Server restart passed, in-game reload pending"]
+      ]
+    },
+    {
+      "name": "Offline server",
+      "items": [
+        ["done", "On-device HTTP server", "Loopback listener verified on port 8192"],
+        ["done", "Registration and login", "Register, Login and v2login returned data offline"],
+        ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
+        ["done", "Configuration and world map", "v2Checksums and getWorldMap returned data"],
+        ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
+        ["todo", "Backup and recovery", "Restore after a clean install and an interrupted save"]
+      ]
+    },
+    {
+      "name": "Android compatibility",
+      "items": [
+        ["done", "Local APK build", "Signed package verified with APK Signature Schemes v1 to v3"],
+        ["partial", "ARM32 emulator", "Android 7.1 booted, package installation stalled"],
+        ["todo", "POCO F4", "Physical device test pending"],
+        ["partial", "Android 17", "Server passed, 64-bit-only emulator rejected the game"],
+        ["partial", "Browser controls", "Session and gesture tests passed with a simulated emulator"],
+        ["todo", "64-bit-only gameplay", "Verify a playable session on a 64-bit-only phone"]
+      ]
+    },
+    {
+      "name": "Gameplay without microtransactions",
+      "items": [
+        ["done", "Economy inventory", "60 sample entries, 15 with a premium price"],
+        ["todo", "Remove purchases", "Remove the store, payment calls and purchase prompts"],
+        ["todo", "Replace paid rewards", "Make progression and rewards available through play"],
+        ["todo", "Balance the economy", "Test prices, income, capacity, build timers and XP"],
+        ["todo", "Protect existing parks", "Verify balances and unlocks after migration"]
+      ]
+    }
+  ]
+}

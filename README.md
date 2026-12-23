@@ -1,46 +1,54 @@
 # RCT4 Offline Mod
 
-Server HTTP lokal untuk RollerCoaster Tycoon 4 Mobile 1.13.5 di Android. Server berjalan di dalam aplikasi pada `127.0.0.1:8192`. Saat game dibuka, server ikut aktif. Setelah APK dipasang, mode ini tidak memerlukan PC atau koneksi ke Atari.
+An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-**Status eksperimen.** Server sudah diuji offline di Android 17. Game penuh belum terverifikasi sampai taman bisa dimainkan. Mesin game memakai ARM 32-bit (`armeabi`). APK ini belum menjadi port ARM64.
+**The server passed an offline save test on Android 17. Full gameplay is still unverified.** The game engine requires 32-bit ARM support.
 
-## Hasil uji
+[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline-mod/issues/1) · [Build instructions](#build-on-windows) · [Test results](#test-results)
 
-| Lingkungan | Hasil |
+## Status
+
+[![Progress by milestone, including the current Android compatibility limits](docs/progress.svg)](ROADMAP.md)
+
+Each bar measures completed checks in its own section. A partial check counts as half. The [source data](docs/status.json) and [chart generator](scripts/progress.py) are available in this repository.
+
+## Test results
+
+| Environment | Observed result |
 | --- | --- |
-| Android 17 API 37, emulator 64-bit, mode pesawat | Aplikasi uji server berhasil membuka 92 paket data. Registrasi, login, konfigurasi, peta, baca dan tulis taman mendapat respons. Nama taman dan 41 entri bangunan terbaca setelah aplikasi ditutup paksa lalu dibuka ulang. |
-| Android 17 API 37, emulator 64-bit | APK game ditolak dengan `INSTALL_FAILED_NO_MATCHING_ABIS`. |
-| Android 11, emulator x86 dan x86_64 dengan penerjemah ARM | APK terpasang dan server menyala. Game berhenti di `libndk_translation.so`. |
-| Android 7.1, emulator ARM 32-bit | Proses sistem emulator macet saat instalasi. |
-| POCO F4 | Belum diuji langsung. Periksa ABI di bawah. |
+| Android 17, API 37, isolated server test | In airplane mode, the test app unpacked 92 asset packs. Registration, login, configuration, world map, save and load requests returned data. The test park name, play time and a count of 41 building entries survived a forced restart. |
+| Android 17, 64-bit-only emulator | The game APK failed to install with `INSTALL_FAILED_NO_MATCHING_ABIS`. |
+| Android 11, x86 and x86_64 emulators | The game installed and the server started. The native engine crashed in `libndk_translation.so`. |
+| Android 7.1, ARM32 software emulator | Android booted, but system services stalled during installation. |
+| POCO F4 | Physical device testing is pending. |
 
-## Cara mencoba di HP
+## Try a local build
 
-1. Jika pernah memasang RCT4M, simpan cadangan progres dulu. APK memakai nama paket yang sama dan kunci lokal. Android dapat menolak pembaruan dari penanda tangan berbeda. Jangan hapus aplikasi berisi taman yang belum dicadangkan.
-2. Salin **Park-Local.apk** hasil build ke HP. Pasang di profil uji atau HP yang belum memiliki RCT4M. Data ekspansi sudah disertakan dalam APK hasil build.
-3. Nyalakan mode pesawat, matikan Wi-Fi lalu buka RollerCoaster Tycoon. Tunggu proses ekstraksi pertama. Tidak perlu mengisi alamat server.
-4. Untuk memastikan progres tersimpan, ubah nama taman atau tambahkan satu wahana, tunggu penyimpanan, lalu tutup dan buka game lagi tanpa jaringan. Simpanan lama di server Atari tidak dipulihkan.
+1. Use a test device without an existing RCT4M installation. A different signing key can prevent updates. Back up existing parks before making any changes. Uninstalling the app can erase local saves.
+2. Install **Park-Local.apk** from the local build folder. It includes the expansion data. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
+3. Enable airplane mode, turn off Wi-Fi and start the game. Allow time for the first extraction. The server starts automatically.
+4. Once the park opens, place a ride, connect a path and collect income. Close the game and open it again offline. Check that the same park and changes are present.
 
-**Server-Test.apk** hanya untuk pengujian layanan. Tutup aplikasi uji sebelum membuka game karena keduanya memakai port yang sama. Data uji dan data game tersimpan dalam paket Android terpisah.
+Old Atari cloud saves are unavailable. The community base has known limitations with goals, daily rewards, social features and some world map slots.
 
-### Mengecek kompatibilitas
+### Check a device
 
-Dengan USB debugging di perangkat uji dan Android Platform Tools di PC, jalankan perintah berikut. Ganti SERIAL dengan ID perangkat dari baris pertama.
+With USB debugging enabled on a test device, replace SERIAL with its ID from the first command.
 
 ```powershell
 adb devices
 py -3 check_device.py -s SERIAL
 ```
 
-Jika daftar memuat `armeabi` atau `armeabi-v7a`, uji pemasangan langsung. Pada perangkat yang hanya menyediakan `arm64-v8a`, mengganti target SDK saja tidak mengubah kode mesin. Lihat [penjelasan Android tentang ABI 64-bit](https://developer.android.com/google/play/requirements/64-bit).
+Look for `armeabi` or `armeabi-v7a` before testing installation. A phone that supports only `arm64-v8a` cannot load this engine directly. Raising the target SDK leaves the machine code unchanged. See [Android's 64-bit guidance](https://developer.android.com/google/play/requirements/64-bit).
 
-Untuk HP 64-bit saja, jalur yang bisa dicoba adalah [Android virtual dengan dukungan aplikasi 32-bit](https://www.vphoneos.com/help/android/32bit-android/). Pilih sistem Mixed atau ARM 32-bit, impor Park-Local.apk di dalamnya, lalu uji dalam mode pesawat. Kompatibilitas RCT4M dan kebutuhan koneksi aplikasi virtual belum diuji. Hindari memasukkan akun pribadi di lingkungan percobaan.
+One experimental option is a [virtual Android environment with 32-bit app support](https://www.vphoneos.com/help/android/32bit-android/). Select Mixed or ARM32, import the APK into the guest and test with networking disabled. RCT4M compatibility and offline availability inside that environment remain unverified. Use a clean test profile without personal accounts.
 
-## Membuat APK server sendiri di Windows
+## Build on Windows
 
-Siapkan Python 3.11+, JDK 17, [Android SDK](https://developer.android.com/studio) Platform 35 dan Build Tools 35.0.0, serta [Apktool 3.0.3](https://github.com/iBotPeaches/Apktool/releases/tag/v3.0.3). Contoh memakai PowerShell dari direktori proyek.
+Use Python 3.11 or newer, JDK 17, [Android SDK](https://developer.android.com/studio) Platform 35, Build Tools 35.0.0 and [Apktool 3.0.3](https://github.com/iBotPeaches/Apktool/releases/tag/v3.0.3). Run the commands from the repository root in PowerShell.
 
-Input lokal yang didukung adalah basis offline 1.13.5 dengan data ekspansi dari [arsip GooglyBlox](https://archive.notaspider.dev/details/rollercoaster-tycoon-4-mobile-offline). SHA-256 yang diperiksa oleh builder adalah `3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915`. APK stok 1.13.5 berukuran 71,8 MB tidak berisi data ekspansi dan modul offline yang dibutuhkan. Gunakan salinan yang berhak kamu gunakan. Repositori ini tidak menyertakan APK, OBB, kode hasil dekompilasi, atau kunci.
+The builder accepts a local copy of the 1.13.5 offline base documented by [GooglyBlox](https://archive.notaspider.dev/details/rollercoaster-tycoon-4-mobile-offline). Expected SHA-256 is `3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915`. The stock 71.8 MB APK lacks the offline adapter and expansion data. Use a copy you are authorized to use.
 
 ```powershell
 $sdk = "$env:LOCALAPPDATA\Android\Sdk"
@@ -49,19 +57,19 @@ $android = "$sdk\platforms\android-35\android.jar"
 py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android
 ```
 
-Hasil ada di `build/Park-Local.apk`. Builder memilih varian standard dari basis komunitas. Saldo awal, progres, dan fitur toko dapat berbeda dari layanan asli. Opsi `--unlimited` mempertahankan varian sandbox dari input. Simpan folder `.private` dengan aman untuk menandatangani pembaruan lokal berikutnya.
+The signed output is `build/Park-Local.apk`. Keep `.private` backed up securely for subsequent local updates. The default selects the community base's standard variant. Starting balances, progression and store behavior may differ from the original service. The optional `--unlimited` flag preserves the input's sandbox variant. Removing the store and balancing standard play are [planned work](ROADMAP.md#4-remove-microtransactions).
 
-### Bagian yang bisa diubah
+### How the server works
 
-- `src/OfflineServer.java` mengatur siklus server, koneksi lokal, rute aset dan pemanggilan modul. Endpoint `/health` mengembalikan status. Tidak ada antarmuka debug jarak jauh.
-- `src/ParkHttp.java` membaca GET dan POST formulir, membatasi ukuran permintaan dan menulis respons JSON.
-- `build.py` mengganti layanan HTTP di input lokal, melewati inisialisasi AppsFlyer dan Crashlytics pada jalur awal, lalu merakit dan memverifikasi APK. SDK pihak ketiga lain masih ada. Gunakan mode pesawat saat pengujian offline.
-- `Modules`, `Assets`, `State`, pengalihan koneksi klien, dan data ekspansi berasal dari basis komunitas. `stubs/` hanya mendeklarasikan antarmuka saat kompilasi. Implementasi server ini masih bergantung pada basis tersebut.
-- Aplikasi lain di perangkat yang sama dapat mencoba mengakses port lokal. Jangan meneruskan port ini ke internet.
+- [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. The replacement server exposes no remote debug route.
+- [ParkHttp.java](src/ParkHttp.java) reads query parameters and form submissions, limits request sizes and returns JSON.
+- [build.py](build.py) replaces the local HTTP implementation, skips legacy AppsFlyer and Crashlytics startup calls, rebuilds the APK and verifies its signature. Other third-party SDKs remain present. Use airplane mode for offline tests.
+- The local input supplies the protocol handlers, asset reader, storage adapter, client redirect and expansion data. The [stubs](stubs/) declare compile-time interfaces only.
+- Other apps on the same device may reach the loopback port. Do not expose it to the internet.
 
-## Uji server terpisah di Android 17
+## Test the server independently
 
-Gunakan emulator uji yang tidak berisi data pribadi. Tes menulis nama taman acak di aplikasi uji, lalu menghentikan dan membuka ulang aplikasi itu. Ganti SERIAL sesuai `adb devices`. Tunggu ekstraksi pertama hingga selesai.
+Use a dedicated test emulator. The smoke test changes the test park name and restarts the diagnostics app. Close the game first. Replace SERIAL with the emulator ID.
 
 ```powershell
 py -3 probe.py --tools $tools --android-jar $android
@@ -70,25 +78,26 @@ py -3 tests/smoke.py --serial SERIAL
 adb -s SERIAL shell am force-stop dev.park.localtest
 ```
 
-Uji parser Java dan kontrol browser di PC dapat dijalankan tanpa APK.
+The HTTP parser and browser controls can also be tested without game data.
 
 ```powershell
 javac -d build/test src/ParkHttp.java tests/ParkHttpTest.java
 java -ea -cp build/test com.atari.mobile.rct4m.ParkHttpTest
 py -3 -m pip install Pillow
 py -3 -m unittest discover -s tests
+py -3 scripts/progress.py --check
 ```
 
-## Opsi browser di jaringan lokal
+## Optional browser controls
 
-Eksperimental. Memerlukan **emulator khusus di PC yang sudah bisa membuka taman**. Gunakan hanya pada jaringan pribadi tepercaya. Ini memakai HTTP tanpa enkripsi. Jangan teruskan port ke internet. Hanya gunakan emulator kosong tanpa akun pribadi atau notifikasi. Opsi ini belum diuji dengan taman yang berjalan.
+This experimental feature requires a dedicated PC emulator **already running a playable park**. It uses unencrypted HTTP. Use a trusted private network and a clean emulator with no personal accounts or notifications. Keep the session link private and never forward the port to the internet.
 
 ```powershell
 py -3 remote/play.py --serial emulator-5554 --bind 192.168.1.10
 ```
 
-Ganti nomor emulator dan IP dengan milik PC. Buka tautan sesi lengkap yang tercetak di terminal dari browser HP di Wi-Fi yang sama. Putar HP mendatar dan ketuk **Mulai**. Kontrol mendukung ketukan dan geser satu jari setelah dilepas. Kecepatan gambar terbatas, tanpa audio dan tanpa gestur dua jari. Hentikan dengan Ctrl+C. Server menolak permintaan tanpa kunci sesi dan memeriksa bahwa jendela game aktif.
+Replace the example serial and IP with the emulator ID and PC's private address. Open the complete session link printed in the terminal on a phone connected to the same Wi-Fi. Rotate to landscape and tap **Start**. The server checks the session key and the foreground window before each request. Tap and single-finger swipe input are sent on release. Frame rate is limited. Audio and multitouch are unavailable. Press Ctrl+C to stop. End-to-end gameplay through this interface remains unverified.
 
-## Sumber
+## Credits
 
-RollerCoaster Tycoon 4 Mobile adalah game Atari dan On5. Mod ini proyek pribadi tidak resmi. Basis offline berasal dari GooglyBlox. Fitur sosial, hadiah harian, misi dan beberapa fitur peta belum didukung penuh oleh basis komunitas. Dukungan versi Android berikutnya perlu diuji ulang pada perangkat yang sesuai.
+RollerCoaster Tycoon 4 Mobile is a game by Atari and On5. This unofficial project depends on the offline base by GooglyBlox. Game packages, expansion files, decompiled game sources and signing keys are excluded from the repository.

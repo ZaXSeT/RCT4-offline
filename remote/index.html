@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Park Local</title>
@@ -12,7 +12,7 @@ button{font:inherit;color:#112a36;background:#9ee9ce;font-weight:bold;border:non
 p{line-height:1.5;margin:12px auto 20px}
 </style>
 <canvas hidden></canvas>
-<aside><strong>Park Local</strong><p>Putar HP ke posisi mendatar lalu mulai bermain.</p><button>Mulai</button></aside>
+<aside><strong>Park Local</strong><p>Rotate your phone to landscape to play.</p><button>Start</button></aside>
 <script>
 const canvas=document.querySelector("canvas"), overlay=document.querySelector("aside");
 const ctx=canvas.getContext("2d"), key=location.hash.slice(1);
@@ -22,7 +22,7 @@ function message(text){overlay.hidden=false;overlay.querySelector("p").textConte
 async function frame(){
   try{
     const r=await fetch("/frame",{headers,cache:"no-store"});
-    if(r.status===403){message("Buka tautan lengkap yang ditampilkan di PC.");return}
+    if(r.status===403){message("Open the full session link shown on your PC.");return}
     if(!r.ok) throw Error();
     const image=await createImageBitmap(await r.blob());
     if(canvas.width!==image.width||canvas.height!==image.height){
@@ -32,7 +32,7 @@ async function frame(){
     ctx.drawImage(image,0,0);image.close();
     if(!overlay.hidden) return;
     requestAnimationFrame(frame);
-  }catch{message("Buka game di emulator lalu coba lagi.")}
+  }catch{message("Open the game on the emulator and try again.")}
 }
 overlay.querySelector("button").onclick=async()=>{
   try{await document.documentElement.requestFullscreen()}catch{}
