@@ -2,7 +2,7 @@
 
 The first playable milestone is a park that opens, earns income and survives a restart in airplane mode. The next milestone is a complete progression path without real-money purchases.
 
-[Live checklist](https://github.com/ZaXSeT/RCT4-offline-mod/issues/1) · [Build and test instructions](README.md) · [Status data](docs/status.json)
+[Live checklist](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build and test instructions](README.md) · [Status data](docs/status.json)
 
 ## Status
 

@@ -4,7 +4,7 @@ An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android
 
 **The server passed an offline save test on Android 17. Full gameplay is still unverified.** The game engine requires 32-bit ARM support.
 
-[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline-mod/issues/1) · [Build instructions](#build-on-windows) · [Test results](#test-results)
+[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build instructions](#build-on-windows) · [Test results](#test-results)
 
 ## Status
 
