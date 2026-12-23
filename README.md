@@ -24,7 +24,9 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 The test park started with 100,000 coins and 1,000 tickets. Panning to open land before selecting **Build → Attractions → Roundabout** enabled placement. The exported save showed 98,500 coins, 35 objects and construction at cell (2, 0). The game was force-stopped during the 30-second build.
 
-On the next launch the server measured **31 seconds** since the last save and credited **19 coins**, bringing the balance to 98,519. The debugger matched every object ID, position and rotation, along with level, XP and 1,000 tickets. Tapping the completion check raised the park to level 2. The next export confirmed 30 XP, 1,005 tickets, 35 objects and 98,519 coins. The crash buffer stayed empty through the restart. Connecting the queue and verifying guest use remain open.
+On the next launch the server measured **31 seconds** since the last save and credited **19 coins**, bringing the balance to 98,519. The debugger matched every object ID, position and rotation, along with level, XP and 1,000 tickets. Tapping the completion check raised the park to level 2. The next export confirmed 30 XP, 1,005 tickets, 35 objects and 98,519 coins. The crash buffer stayed empty through the restart. A later cold start credited 126 coins after 155 seconds. The two 15-coin-per-minute producers contributed 38 each and the stand hit its 50-coin limit.
+
+**Road test, 0.2.1.** Seven new Road-1 tiles extended the existing path to the Roundabout. The park spent 350 coins and gained 21 XP. After a force-stop, the server credited 11 coins for 12 seconds away. All 42 objects, 51 XP and 1,005 tickets survived. The export showed 98,306 coins, 38 distinct road cells in one connected group and 109 visitors out of 1,000. No queue segments or ticket booths were present. The visitor counter and offline income alone cannot confirm that a guest boarded a ride.
 
 ### Installer and earlier guest tests
 
@@ -185,6 +187,16 @@ For a restart test, run `py -3 backup.py export --serial SERIAL` after the game 
 ```powershell
 py -3 debug.py --serial SERIAL --apk $apk --tools $tools --baseline backups/park-EXAMPLE.json --capture
 ```
+
+### Inspect a saved park
+
+Use two local exports to compare a restart without a connected device. The example assumes the local server reported a credit of 11 coins for that restart. Omit `--expected-credit` for a comparison with no expected change in coins.
+
+```powershell
+py -3 debug.py --snapshot backups/park-AFTER.json --baseline backups/park-BEFORE.json --expected-credit 11
+```
+
+A single `--snapshot` is enough to see the layout summary. The debugger groups unique road cells by shared edges, excludes diagonal neighbors and counts isolated cells, queue centers, queue pieces and ticket booths separately. A disconnected path can be intentional. Check the entrance and watch guests in the game to verify access.
 
 Use `--samples 3 --interval 15` to repeat checks with a 15-second pause between samples. Without an explicit baseline the first successful sample becomes the reference. A change triggers a warning so that normal gameplay can be distinguished from unexpected data loss. Skipped gameplay checks require visual confirmation. A failed check sets exit code 1. The debugger never installs, stops or edits the game.
 

@@ -39,6 +39,9 @@ A server response alone cannot pass this milestone.
 - [x] Reproduce missing starter archives on an existing guest. Update to 0.2.1, verify 39 recovered files and match all 34 objects after a 92-coin payout.
 - [x] Close both ZIP readers explicitly. Verify a fresh Armbat profile launches on the first attempt with no recorded crash. Build a Roundabout for 1,500 coins.
 - [x] Restart during Roundabout construction. Match 35 objects and the 19-coin gain in 31 seconds. Claim 30 XP and five tickets. Verify the next save and the crash buffer.
+- [x] Lay seven Road-1 tiles to the Roundabout for 350 coins and 21 XP. Restart and verify 42 objects, 38 connected road cells and an 11-coin payout.
+- [x] Compare exported parks without a device. Count visitors, road groups and queue pieces separately.
+- [ ] Connect an entrance and exit. Observe a guest queue, ride and leave, then repeat after a restart.
 - [ ] Repeat clean starts on more devices and test interruptions during unpacking.
 - [ ] Test direct installation on a physical device with 32-bit ARM support. Record Android version, ABI list, memory page size and build hash.
 - [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
@@ -95,7 +98,14 @@ Generate a local spreadsheet-compatible baseline from a supported original or of
 py -3 economy.py "D:\Input\RCT4Mobile-1.13.5-original.apk"
 ```
 
-The output is `build/economy-baseline.csv`. Ideal payback divides the coin price by the listed earnings per minute. Ideal time to capacity divides the money cap by the same rate. Blank cells indicate missing or zero values. These estimates exclude demand, downtime, operating costs and ticket prices. Validate them against observed income before changing values.
+The command accepts either supported base. It writes the packaged sample to `build/economy-baseline.csv` and the standard configuration model to `build/economy-standard.csv`. The latter includes road orientations and coaster material variants. Its 127 entries include 63 price conversions and 24 entries with positive rates and storage. Nine more list a rate but have zero storage, so they earn nothing while away.
+
+| Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Roundabout | 1,500 | 15 | 200 | 200 | 8 |
+| Ferris wheel | 5,000 | 50 | 800 | 750 | 7 |
+
+Both rides have a theoretical payback time of 100 minutes before storage limits. The last column assumes repeated absences long enough to reach the cap. Ideal times exclude downtime, demand and operating costs. Blank estimates indicate insufficient data or no offline payout. Compare actual earnings before tuning prices.
 
 ## 6. Release checks
 

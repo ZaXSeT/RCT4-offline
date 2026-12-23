@@ -1,12 +1,109 @@
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import debug
 
 
 class DebugTests(unittest.TestCase):
+    def test_guest_counts_and_road_components(self):
+        cells = [(0, 0), (0, 0), (1, 0), (1, -1), (2, 1), (4, 1), (4, 2)]
+        layout = [("road_1_0", x, y, 0) for x, y in cells]
+        layout.extend((item, n, 1, 0) for n, item in enumerate((
+            "queue_line_1_0", "queue_line_12_14", "queue_line_center", "queue_line_1",
+            "entrance_booth_1", "exit_booth_1", "photo_booth", "booth")))
+        result = debug.guest_summary({"visitors": 0, "max_visitors": 1000}, layout)
+        self.assertEqual(result, {"visitors": 0, "max_visitors": 1000, "queue_pieces": 2,
+                                  "queue_centers": 1, "ticket_booths": 1, "road_cells": 6,
+                                  "road_components": 3, "isolated_roads": 1})
+
+    def test_missing_counts_do_not_fail_comparison(self):
+        park = {"park_info": {}, "buildings_data": {}, "player_data": {
+            "level": 1, "xp_points": 0, "money": 10, "gameplay_time": 3}}
+        before = debug.summarize(json.dumps({"format": 1, "park": park}).encode())
+        self.assertIsNone(before["visitors"])
+        self.assertEqual(before["road_components"], 0)
+        detail = debug.snapshot_rows(before)[1][2]
+        self.assertIn("Visitor count unavailable", detail)
+        self.assertIn("capacity unavailable", detail)
+        park["park_info"] = {"visitors": 5, "max_visitors": 30}
+        after = debug.summarize(json.dumps({"format": 1, "park": park}).encode())
+        self.assertEqual(debug.compare(before, after)[0], "pass")
+
+    def test_saved_report_without_device_or_nested_tests(self):
+        park = {"park_info": {"visitors": 123, "max_visitors": 500, "park_name": "PRIVATE"},
+                "buildings_data": {"a": {"id": "road_1_0", "ownerCell": {"cellX": 4, "cellY": 6}}},
+                "player_data": {"level": 1, "xp_points": 0, "money": 10, "gameplay_time": 3}}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            export = root / "test.json"
+            export.write_text(json.dumps({"format": 1, "park": park}), encoding="utf-8")
+            with patch.object(debug, "ROOT", root), patch("debug.inspect_device") as device, \
+                 patch("debug_local.run") as suites, patch("sys.stdout", io.StringIO()), \
+                 patch("sys.argv", ["debug.py", "--snapshot", str(export), "--baseline", str(export)]):
+                self.assertEqual(debug.main(), 0)
+            device.assert_not_called()
+            suites.assert_not_called()
+            folder, = (root / "build/diagnostics").iterdir()
+            html = (folder / "index.html").read_text(encoding="utf-8")
+            self.assertIn("Visitors 123, capacity 500", html)
+            self.assertIn("Queue centers 0", html)
+            self.assertIn("Save comparison", html)
+            report = (folder / "report.json").read_text(encoding="utf-8")
+            self.assertNotIn("PRIVATE", html + report)
+            self.assertEqual(json.loads(report)[0]["snapshot"]["isolated_roads"], 1)
+
+    def test_expected_credit_comparison(self):
+        park = {"park_info": {}, "buildings_data": [], "player_data": {
+            "level": 1, "xp_points": 0, "money": 100, "gameplay_time": 3}}
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            before, after = source / "before.json", source / "after.json"
+            before.write_text(json.dumps({"format": 1, "park": park}), encoding="utf-8")
+            park["player_data"]["money"] += 1234
+            after.write_text(json.dumps({"format": 1, "park": park}), encoding="utf-8")
+            for expected, state in ((None, "warn"), (0, "warn"), (1234, "pass"), (2147483647, "warn")):
+                root = source / str(expected)
+                args = ["debug.py", "--snapshot", str(after), "--baseline", str(before)]
+                if expected is not None:
+                    args.extend(["--expected-credit", str(expected)])
+                with self.subTest(expected=expected), patch.object(debug, "ROOT", root), \
+                     patch("sys.argv", args), patch("sys.stdout", io.StringIO()):
+                    self.assertEqual(debug.main(), 0)
+                    folder, = (root / "build/diagnostics").iterdir()
+                    result = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+                    row = result[0]["checks"][-1]
+                    self.assertEqual(row[:2], [state, "Save comparison"])
+                    if expected is None:
+                        self.assertNotIn("User-specified", row[2])
+                    else:
+                        self.assertIn(f"User-specified credit of {expected:,} coins", row[2])
+                        self.assertIn("No live payout check", row[2])
+
+    def test_reject_invalid_expected_credit(self):
+        both = ["--snapshot", "a", "--baseline", "b"]
+        for flags, value in ((both, "-1"), (both, "2147483648"), (both, "1.5"),
+                             (["--snapshot", "a"], "1"), ([], "0"),
+                             (["--serial", "ignored", "--baseline", "b"], "0")):
+            args = ["debug.py", *flags, "--expected-credit", value]
+            with self.subTest(args=args), patch("sys.stderr", io.StringIO()) as stderr, \
+                 patch("sys.argv", args), self.assertRaises(SystemExit) as exit_code:
+                debug.main()
+            self.assertEqual(exit_code.exception.code, 2)
+            self.assertIn("--expected-credit", stderr.getvalue().splitlines()[-1])
+
+    def test_snapshot_rejects_device_options(self):
+        for flags in (["--capture"], ["--armbat"], ["--serial", "ignored"], ["--samples", "2"]):
+            with self.subTest(flags=flags), patch("sys.stderr", io.StringIO()) as stderr, \
+                 patch("sys.argv", ["debug.py", "--snapshot", "unused.json", *flags]), \
+                 self.assertRaises(SystemExit) as exit_code:
+                debug.main()
+            self.assertEqual(exit_code.exception.code, 2)
+            self.assertIn("--serial", stderr.getvalue())
+
     def test_layout_comparison(self):
         buildings = [{"id": key, "ownerCell": {"cellX": n, "cellY": 2}, "rotation": 1}
                      for n, key in enumerate(["ferris_wheel", "road_1_0"])]

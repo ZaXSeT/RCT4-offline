@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="1603" viewBox="0 0 920 1603" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 83%, Offline progress 100%, Offline server 92%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 60%</desc>
+<desc id="desc">Playable park 92%, Offline progress 100%, Offline server 92%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 60%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
 <text x="896" y="39" font-size="13" font-weight="400" text-anchor="end" fill="#9baec4">Updated 2026-12-23   /   Green = done, amber = partial (half), grey = pending</text>
 <rect x="24" y="64" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="97" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Playable park</text>
-<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">83%</text>
+<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">92%</text>
 <rect x="44" y="110" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="110" width="693.33" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="110" width="762.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="145" r="6" fill="#3fb950"/>
 <text x="68" y="150" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Launch the game</text>
 <text x="876" y="150" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Silent build reached park selection on Android 7.1 ARM32</text>
 <circle cx="52" cy="172" r="6" fill="#3fb950"/>
 <text x="68" y="177" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Enter the park offline</text>
 <text x="876" y="177" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Interactive park on ARM32 with sound and water off</text>
-<circle cx="52" cy="199" r="6" fill="#d29922"/>
+<circle cx="52" cy="199" r="6" fill="#3fb950"/>
 <text x="68" y="204" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build rides and paths</text>
-<text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Ferris wheel and six roads built, guest access pending</text>
+<text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Roundabout and seven new paths saved on Android 17</text>
 <circle cx="52" cy="226" r="6" fill="#d29922"/>
 <text x="68" y="231" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Run the park</text>
 <text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Three rides operational and train running, guest use pending</text>
@@ -90,7 +90,7 @@
 <text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Armbat loaded 32 art packs on the first launch</text>
 <circle cx="52" cy="1033" r="6" fill="#d29922"/>
 <text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
-<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Roundabout finished, 35 objects kept and 19 coins earned</text>
+<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 42 objects, 38 connected roads and 51 XP after restart</text>
 <circle cx="52" cy="1060" r="6" fill="#d29922"/>
 <text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
 <text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
@@ -130,7 +130,7 @@
 <text x="876" y="1495" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 2 awarded five tickets, full unlock audit pending</text>
 <circle cx="52" cy="1517" r="6" fill="#d29922"/>
 <text x="68" y="1522" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Balance the economy</text>
-<text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Early costs and income measured, longer playtests pending</text>
+<text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 24 income entries modeled, longer playtests pending</text>
 <circle cx="52" cy="1544" r="6" fill="#d29922"/>
 <text x="68" y="1549" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
 <text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level, XP, tickets and layout kept, late unlocks untested</text>

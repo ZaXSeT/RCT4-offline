@@ -6,7 +6,7 @@
       "items": [
         ["done", "Launch the game", "Silent build reached park selection on Android 7.1 ARM32"],
         ["done", "Enter the park offline", "Interactive park on ARM32 with sound and water off"],
-        ["partial", "Build rides and paths", "Ferris wheel and six roads built, guest access pending"],
+        ["done", "Build rides and paths", "Roundabout and seven new paths saved on Android 17"],
         ["partial", "Run the park", "Three rides operational and train running, guest use pending"],
         ["done", "Design a coaster", "Built an eight-part wooden loop and reloaded the track"],
         ["done", "Save and resume", "Reloaded 42 objects, a custom track, 198 XP and 1,000 tickets"]
@@ -40,7 +40,7 @@
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["done", "Android 17 clean start", "Armbat loaded 32 art packs on the first launch"],
-        ["partial", "Android 17", "Roundabout finished, 35 objects kept and 19 coins earned"],
+        ["partial", "Android 17", "42 objects, 38 connected roads and 51 XP after restart"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
         ["partial", "64-bit-only gameplay", "Armbat saved level 2 and 1,005 tickets, phone test pending"]
       ]
@@ -60,7 +60,7 @@
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
         ["partial", "Remove purchases", "Billing permission removed, full screen audit pending"],
         ["partial", "Replace paid rewards", "Level 2 awarded five tickets, full unlock audit pending"],
-        ["partial", "Balance the economy", "Early costs and income measured, longer playtests pending"],
+        ["partial", "Balance the economy", "24 income entries modeled, longer playtests pending"],
         ["partial", "Protect existing parks", "Level, XP, tickets and layout kept, late unlocks untested"]
       ]
     }

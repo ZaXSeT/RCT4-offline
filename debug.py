@@ -18,6 +18,37 @@ ROOT = Path(__file__).resolve().parent
 ERRORS = (OSError, subprocess.SubprocessError, RuntimeError, ValueError, KeyError, TypeError)
 
 
+def guest_summary(info, layout):
+    """Count saved tiles, not route accessibility or actual ride usage."""
+    def count(key):
+        value = info.get(key)
+        return value if type(value) is int and value >= 0 else None
+
+    roads = {(x, y) for key, x, y, _ in layout if key.startswith("road_")}
+    cells = len(roads)
+    components = isolated = 0
+    while roads:
+        stack = [roads.pop()]
+        components += 1
+        size = 0
+        while stack:
+            x, y = stack.pop()
+            size += 1
+            for cell in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if cell in roads:
+                    roads.remove(cell)
+                    stack.append(cell)
+        if size == 1:
+            isolated += 1
+    return {
+        "visitors": count("visitors"), "max_visitors": count("max_visitors"),
+        "queue_pieces": sum(1 for key, *_ in layout if re.fullmatch(r"queue_line_[0-9]+_[0-9]+", key)),
+        "queue_centers": sum(key == "queue_line_center" for key, *_ in layout),
+        "ticket_booths": sum(key in ("booth", "ticket_booth") for key, *_ in layout),
+        "road_cells": cells, "road_components": components, "isolated_roads": isolated,
+    }
+
+
 def summarize(data):
     park = json.loads(backup.validate(data))["park"]
     player = park["player_data"]
@@ -37,7 +68,27 @@ def summarize(data):
                    tracks=hashlib.sha256(json.dumps(tracks).encode()).hexdigest(),
                    tickets=player.get("premium"),
                    layout=hashlib.sha256(json.dumps(layout).encode()).hexdigest())
+    summary.update(guest_summary(park["park_info"], layout))
     return summary
+
+
+def snapshot_rows(profile):
+    premium = profile["tickets"]
+    balance = f"{premium:,} tickets" if type(premium) is int else "Tickets unavailable"
+    visitors = profile["visitors"]
+    capacity = profile["max_visitors"]
+    guests = f"Visitors {visitors:,}" if visitors is not None else "Visitor count unavailable"
+    limit = f"capacity {capacity:,}" if capacity is not None else "capacity unavailable"
+    return [
+        ("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
+         "{balance} / {buildings} objects / {paths} roads / Ferris wheels {wheels} / "
+         "Coasters {coasters} / {rails} rail entries".format(balance=balance, **profile)),
+        ("pass", "Guest and road counts", "{guests}, {limit} / "
+         "Queue pieces {queue_pieces} / Queue centers {queue_centers} / "
+         "Ticket booths {ticket_booths} / Road cells {road_cells} / "
+         "Road groups {road_components} / Isolated cells {isolated_roads}. "
+         "Check boarding in the game.".format(guests=guests, limit=limit, **profile)),
+    ]
 
 
 def compare(before, after, credit=0):
@@ -163,11 +214,7 @@ def inspect_device(args, folder, number, baseline):
             profile = summarize(backup.export(args.adb, args.serial, check_health))
             rows.append(("pass", "Local server", "Health and park state returned over loopback"))
             rows.append(starter_check(health))
-            premium = profile["tickets"]
-            balance = f"{premium:,} tickets" if type(premium) is int else "Tickets unavailable"
-            rows.append(("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
-                         "{balance} / {buildings} objects / {paths} roads / Ferris wheels {wheels} / "
-                         "Coasters {coasters} / {rails} rail entries".format(balance=balance, **profile)))
+            rows.extend(snapshot_rows(profile))
             credit, away = health.get("offlineCoins"), health.get("awaySeconds")
             if type(credit) is int and type(away) is int and credit >= 0 and away >= 0:
                 rows.append(("pass", "Last cold launch", f"{away:,} seconds since save / {credit:,} coins awarded"))
@@ -235,23 +282,54 @@ def main():
     parser.add_argument("--tools", type=Path)
     parser.add_argument("--json-jar", type=Path, help="Local org.json JAR for offline economy tests")
     parser.add_argument("--adb", default="adb")
-    parser.add_argument("--serial", help="Include a running game on this ADB device")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--serial", help="Include a running game on this ADB device")
+    source.add_argument("--snapshot", type=Path, help="Inspect a saved backup.py export without ADB")
     parser.add_argument("--armbat", action="store_true", help="Check the Armbat guest and its loopback server")
     parser.add_argument("--capture", action="store_true", help="Save local screen captures")
     parser.add_argument("--baseline", type=Path, help="Compare to a local backup.py export")
+    parser.add_argument("--expected-credit", type=int, metavar="COINS",
+                        help="Expected coin increase between --baseline and --snapshot (default 0)")
     parser.add_argument("--samples", type=int, default=1)
     parser.add_argument("--interval", type=int, default=15, help="Seconds between samples")
     args = parser.parse_args()
     if not 1 <= args.samples <= 60 or args.interval < 1:
         parser.error("Use 1 to 60 samples and a positive interval")
-    if not args.serial and (args.baseline or args.capture or args.armbat or args.samples != 1):
+    if not args.serial and (args.capture or args.armbat or args.samples != 1):
         parser.error("Device checks require --serial")
-    baseline = summarize(args.baseline.read_bytes()) if args.baseline else None
+    if args.baseline and not (args.serial or args.snapshot):
+        parser.error("--baseline requires --serial or --snapshot")
+    if args.expected_credit is not None:
+        if not (args.snapshot and args.baseline):
+            parser.error("--expected-credit requires both --snapshot and --baseline")
+        if not 0 <= args.expected_credit <= 2_147_483_647:
+            parser.error("--expected-credit must be between 0 and 2147483647")
+
+    def load_export(path):
+        try:
+            with path.open("rb") as stream:
+                return summarize(stream.read(backup.LIMIT + 1))
+        except ERRORS as error:
+            parser.error(f"Cannot read park export ({type(error).__name__}). Check the file and format.")
+
+    baseline = load_export(args.baseline) if args.baseline else None
+    profile = load_export(args.snapshot) if args.snapshot else None
     folder = ROOT / "build" / "diagnostics" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
     folder.mkdir(parents=True)
     print(folder / "index.html", flush=True)
-    groups = [{"title": "Local checks", "checks": debug_local.run(args.apk, args.tools, args.json_jar)}]
-    if not args.serial:
+    groups = []
+    if not args.snapshot or args.apk or args.tools or args.json_jar:
+        groups.append({"title": "Local checks", "checks": debug_local.run(args.apk, args.tools, args.json_jar)})
+    if args.snapshot:
+        rows = snapshot_rows(profile)
+        if baseline is not None:
+            result, label, detail = compare(baseline, profile, args.expected_credit or 0)
+            if args.expected_credit is not None:
+                detail = (f"User-specified credit of {args.expected_credit:,} coins. "
+                          f"No live payout check. {detail}")
+            rows.append((result, label, detail))
+        groups.append({"title": "Saved park", "checks": rows, "snapshot": profile})
+    elif not args.serial:
         groups.append({"title": "Android", "checks": [("skip", "Device checks", "No --serial supplied")]})
     counts = report(folder, groups)
     if args.serial:
