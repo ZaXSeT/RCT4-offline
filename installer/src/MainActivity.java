@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
             label(body, "ARM32 required to play", 20, INK, true);
             label(body, "You can build here. Transfer the saved APK to a compatible ARM32 device or guest.", 15, SOFT, false);
         }
-        label(body, "Standard economy  •  Sound and water off", 14, INK, true);
+        label(body, "Standard economy  •  Music, effects and water", 14, INK, true);
         label(body, "Keep this installer for updates. Removing it erases its signing key. Back up any existing park before changing installations.", 14, SOFT, false);
         setContentView(scroll);
         finishStep(ready.isFile() ? "Your build for version " + installer.versionName + " is ready to save." :

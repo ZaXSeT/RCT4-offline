@@ -9,6 +9,58 @@ import debug
 
 
 class DebugTests(unittest.TestCase):
+    def test_water_counts_distinct_exact_integer_positions_only(self):
+        cells = [{"x": -1, "y": 2, "wtr": True}, {"x": 0, "y": 0, "wtr": True}]
+        valid = debug.water_summary({"Cells": cells})
+        self.assertEqual(valid["water_tiles"], 2)
+        self.assertEqual(len(valid["water_layout"]), 64)
+        cells.extend([cells[0], None, {}, {"x": -1, "y": 3, "wtr": 1},
+                      {"x": 3, "y": 2, "wtr": False}, {"x": "2", "y": 0, "wtr": True},
+                      {"x": 4, "y": 2.0, "wtr": True}, {"x": False, "y": 3, "wtr": True}])
+        self.assertEqual(debug.water_summary({"Cells": cells[::-1]}), valid)
+        self.assertEqual(debug.water_summary({"Cells": []})["water_tiles"], 0)
+        for missing in (None, {}, {"Cells": None}, {"Cells": {}}):
+            self.assertIsNone(debug.water_summary(missing)["water_layout"])
+
+    def test_water_comparison_detects_relocation_at_equal_count(self):
+        park = {"park_info": {}, "buildings_data": [], "player_data": {
+            "level": 1, "xp_points": 0, "money": 10, "gameplay_time": 3}}
+
+        def profile():
+            return debug.summarize(json.dumps({"format": 1, "park": park}).encode())
+
+        absent = profile()
+        self.assertIsNone(absent["water_tiles"])
+        self.assertIn(("skip", "Saved water tiles"), [r[:2] for r in debug.snapshot_rows(absent)])
+        park["map_data"] = {"Cells": [{"x": 7, "y": 2, "wtr": True}]}
+        before = profile()
+        self.assertEqual(debug.compare(absent, before)[0], "pass")
+        row = next(r for r in debug.snapshot_rows(before) if r[1] == "Saved water tiles")
+        self.assertIn("Distinct positions 1", row[2])
+        self.assertIn("Verify water rendering", row[2])
+        park["map_data"]["Cells"][0]["x"] += 1
+        after = profile()
+        self.assertEqual(before["water_tiles"], after["water_tiles"])
+        self.assertNotEqual(before["water_layout"], after["water_layout"])
+        result = debug.compare(before, after)
+        self.assertEqual(result[0], "warn")
+        self.assertIn("water tile positions", result[2])
+
+    def test_opensles_error_requires_matching_process_block(self):
+        error = "opensles: player source or sink not understood"
+        unrelated = ">>> dev.armbat <<<\n" + error
+        guest = ">>> dev.armbat:guest <<<\n"
+        game = "Process: com.atari.mobile.rct4m, PID: 7\n"
+        self.assertEqual(debug.crash_check(error, True)[0], "pass")
+        self.assertEqual(debug.crash_check(guest + error)[0], "pass")
+        self.assertEqual(debug.crash_check(game + error, True)[0], "pass")
+        self.assertNotIn("OpenSL ES", debug.crash_check(guest + unrelated, True)[2])
+        for log, armbat in ((guest + error, True), (game + error, False)):
+            state, _, hint = debug.crash_check(log, armbat)
+            self.assertEqual(state, "warn")
+            self.assertIn("OpenSL ES", hint)
+            self.assertIn("--silent", hint)
+
     def test_rail_links_and_repairs(self):
         rails = [{"railRef": str(i), "prevRailRef": (i-1) % 8, "nextRailRef": (i+1) % 8}
                  for i in range(8)]

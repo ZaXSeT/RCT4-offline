@@ -10,6 +10,21 @@ class Modules {
 }
 
 class OfflineServer {
+    static final TestContext ctx = new TestContext();
+
+    static class TestContext extends Context {
+        String packageName = "com.atari.mobile.rct4m";
+        String template;
+
+        @Override public String getPackageName() { return packageName; }
+        TestContext getAssets() { return this; }
+        InputStream open(String name) throws IOException {
+            assert name.equals("Bundle/Tycoon/map.txt");
+            if (template == null) throw new FileNotFoundException();
+            return new ByteArrayInputStream(template.getBytes("UTF-8"));
+        }
+    }
+
     static File root;
     static int reads;
     static File filesDir() {

@@ -64,15 +64,18 @@ def run(apk: Path | None = None, tools: Path | None = None,
         economy = ("skip", "Offline economy", "Supply --json-jar to run the Java park tests")
         if json_jar:
             jar = str(json_jar.resolve())
-            economy = _commands("Offline economy", "Income, time limits, prices, construction and save checks passed",
+            economy = _commands("Offline economy", "Income, time limits, prices, pond and save checks passed",
                                 ["javac", "-cp", jar, "-d", classes, "src/ParkRules.java",
                                  "src/ParkFiles.java", "src/TextureCache.java",
                                  "src/OfflineProgress.java", "tests/ParkRulesTest.java",
+                                 "src/StarterPond.java", "tests/StarterPondTest.java",
                                  "tests/OfflineProgressTest.java", *sorted((ROOT / "tests/fixtures").rglob("*.java"))],
                                 ["java", "-ea", "-cp", classes + pathsep + jar,
                                  "com.atari.mobile.rct4m.ParkRulesTest"],
                                 ["java", "-ea", "-cp", classes + pathsep + jar,
-                                 "com.atari.mobile.rct4m.OfflineProgressTest"])
+                                 "com.atari.mobile.rct4m.OfflineProgressTest"],
+                                ["java", "-ea", "-cp", classes + pathsep + jar,
+                                 "com.atari.mobile.rct4m.StarterPondTest"])
     results = [
         java,
         economy,

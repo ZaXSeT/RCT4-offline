@@ -19,7 +19,6 @@ AUDIO = "assets/park-audio.conf"
 VARIANT = "assets/rct4m_variant.txt"
 WATER = "lib/armeabi/librct.so"
 CORE = {"classes.dex", "classes3.dex", "AndroidManifest.xml", "resources.arsc", WATER, AUDIO, VARIANT}
-SILENT = b"[general]\ndrivers = null\n"
 NAME = "RCT4-Offline-Installer.apk"
 
 
@@ -59,11 +58,11 @@ def verify_change(name, source, target):
             raise ValueError("Invalid code input")
         return
     prescribed = {
-        AUDIO: lambda _: SILENT,
+        AUDIO: lambda _: build.MODERN_AUDIO,
         VARIANT: lambda _: b"standard",
         "AndroidManifest.xml": build.remove_billing,
         "resources.arsc": build.label_resources,
-        WATER: lambda data: build.omit_water_batch(build.omit_ambient_audio(build.prefer_null_audio(data))),
+        WATER: build.modern_engine,
     }
     if name in prescribed:
         expected = prescribed[name](source)
@@ -72,7 +71,7 @@ def verify_change(name, source, target):
     else:
         raise ValueError("Unexpected change: " + name)
     if target != expected:
-        raise ValueError("Use the standard silent build without water: " + name)
+        raise ValueError("Expected the --modern build: " + name)
 
 
 def entries(archive):
@@ -92,7 +91,7 @@ def make_delta(base, game, dest):
             raise ValueError("Unexpected APK file list")
         keys = sorted(n for n in right if left.get(n) != right[n])
         if not CORE <= set(keys):
-            raise ValueError("Rebuild with --silent --no-water first")
+            raise ValueError("Rebuild with --modern first")
         with gzip.GzipFile(filename="", mode="wb", fileobj=dest, mtime=0, compresslevel=6) as out:
             out.write(b"RCTP1001" + struct.pack(">I", len(keys)))
             for name in keys:

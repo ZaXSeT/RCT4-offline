@@ -32,6 +32,10 @@ A server response alone cannot pass this milestone.
 
 ## 2. Validate Android compatibility
 
+- [x] Preserve water rendering on the Android 17 emulator by skipping only empty draws. Compare two frames with a stationary camera.
+- [x] Play local music and native effects offline. Record 44.1 kHz output, mute music, test effects and restore the music slider.
+- [x] Restore the water decoration in new and cached configurations. Select, expand and sell water. Reload two ponds with 14 tiles and compare their coordinates.
+- [ ] Verify the first tile from Decorations saves without another edit. Check sound, water and app switching on physical hardware.
 - [x] On Android 17 API 37, install the patcher and export the game in airplane mode. Verify direct ARM32 installation fails on a 64-bit-only image.
 - [x] Open the exported APK through Armbat 0.2.2. Recover a truncated hostel image and three missing building directories. Verify the saved 104-coin payout and build a Ferris wheel for 5,000 coins.
 - [x] Force-stop Armbat. Confirm 35 objects retained their positions and rotations and 1,000 tickets survived. Check the second payout of 24 coins over 37 seconds.
@@ -80,6 +84,7 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Claim the level 2 ticket award in airplane mode. The balance increased from 1,000 to 1,005 without a purchase.
 - [x] Test both balance shortcuts in the restored level 3 park. No offers appeared and neither balances nor the purchase counter changed.
 - [x] Remove both balance shortcuts in 0.2.2. Tap the balances and old button positions before and after restart in Armbat.
+- [x] Remove the music purchase panel from Settings in 0.2.3 and verify both volume controls remain visible.
 - [x] Earn level 3 and 4 rewards with no purchases. Both awarded 500 coins and 15 tickets. Confirm 261 XP and 1,035 tickets in the level 4 save.
 - [ ] Check every remaining pack, promotion, payment prompt and rewarded offer. Test late-game unlocks.
 - [ ] Investigate intermittent missing level-up text in the Android 17 guest.
@@ -126,7 +131,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.2.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.2)
+[Release notes](docs/release-0.2.3.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.3)
 
 ## 7. Windows EXE
 

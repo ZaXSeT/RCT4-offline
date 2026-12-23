@@ -2,9 +2,9 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.2/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.2.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.3/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.3.md)
 
-**Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy. Sound and water rendering are off.
+**Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
 **Android 17 emulator test passed in airplane mode.** Armbat 0.2.2 launched a new park on the first attempt. Two fresh profiles also [recovered saved parks](#recover-a-saved-park-and-edit-a-coaster), including a level 3 park with an editable wooden coaster. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
@@ -21,6 +21,10 @@ Each bar measures completed checks in its own section. A partial check counts as
 ## Test results
 
 ### Android 17 with Armbat
+
+**Version 0.2.3 adds sound and animated water.** Adjust **Music** and **Sounds** separately in Settings. One local track loops after the park loads. The music purchase panel is gone. The emulator captured 44.1 kHz audio with music on and with only effects enabled.
+
+The first park starts with a 12-tile pond. Existing parks keep their layout. Tap a pond to expand it or open **Build → Decorations → All → Water** to create another. Finish with **Add Water → Done** and wait for an autosave. See the [water controls and first-tile limitation](installer/README.md#music-and-water). A cold launch kept both ponds, all 14 water tiles, 34 objects and 1,000 tickets. The park earned 16 coins for 24 seconds away. Some launches under load showed an Armbat response warning. Selecting **Wait** let the test continue.
 
 **Version 0.2.2.** In airplane mode, installer 0.2.1 updated in place. The new export retained its signing certificate and matched all 1,708 payload entries of the PC build. The level 2 park kept all 42 objects and received 1,119 coins for 2,089 seconds away. Both balance shortcuts disappeared. Tapping their former positions and the balances left the park open.
 
@@ -129,7 +133,7 @@ For attractions and coasters without a configured maintenance interval, the buil
 You can [build the APK on your phone](installer/README.md) or use the [desktop builder](#build-on-windows). Do not switch signing keys on a device with an existing park.
 
 1. Use a test device without an existing RCT4M installation. A different signing key can prevent updates. Back up existing parks before making any changes. Uninstalling the app can erase local saves.
-2. Copy one APK from the local build folder to the device and open it. Use **RCT4-Offline.apk** to reproduce the ARM32 test. **Park-Local.apk** retains sound and water but has not passed the park test. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
+2. Copy one APK from the local build folder to the device and open it. Use **RCT4-Offline.apk** for the current release. The earlier ARM32 test used **Park-Local-Silent-NoWater.apk**. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
 3. Enable airplane mode, turn off Wi-Fi and start the game. Allow time for the first extraction. The server starts automatically.
 4. Select **Keep park** when prompted. The latest build disables automatic Google+ sign-in. Allow placeholders to finish loading. Use **Build**, then **Attractions**. Pan to open land before selecting a ride. Confirm when the placement button is enabled. Select a road and use **One more** to extend it.
 5. Close the game and open it again offline. Check that the same park and changes are present.
@@ -167,16 +171,16 @@ $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 $tools = "$sdk\build-tools\35.0.0"
 $android = "$sdk\platforms\android-35\android.jar"
 py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android
-py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android --silent --no-water
+py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android --modern
 ```
 
-The first command creates `build/Park-Local.apk`. The second creates `build/RCT4-Offline.apk`. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the standard economy. The optional `--unlimited` flag selects the input's sandbox variant and skips offline earnings. Store changes apply to both variants.
+The first command creates `build/Park-Local.apk`. The second creates `build/RCT4-Offline.apk` with Android music playback, native sound effects and a check for empty water draws. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the standard economy. The optional `--unlimited` flag selects the input's sandbox variant and skips offline earnings. Store changes apply to both variants.
 
 ### Emulator troubleshooting
 
 Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. For an experimental silent build, add `--silent` to the same build command. The result is `build/Park-Local-Silent.apk`. It selects the OpenAL null output driver and skips the separate OpenSL ES ambient music player. The regular build leaves audio unchanged. Both variants share the same package and signing key. Install only one at a time.
 
-For the specific water rendering crash above, combine `--silent --no-water` to produce `build/RCT4-Offline.apk`. This diagnostic variant skips the engine's water batch draw call. Water surfaces may be invisible. The default APK retains water rendering. Neither option changes CPU architecture.
+If the modern profile fails on an older emulator, use `--silent --no-water` alone to produce `build/Park-Local-Silent-NoWater.apk`. This diagnostic variant skips the engine's water batch draw call. Water surfaces may be invisible. The default APK retains water rendering. Neither option changes CPU architecture.
 
 ### How the server works
 
@@ -220,6 +224,8 @@ py -3 debug.py --serial SERIAL --apk $apk --tools $tools --baseline backups/park
 ```
 
 ### Inspect a saved park
+
+The debugger counts distinct water tiles and compares their coordinates across saves. Check the ripples in the game itself. A save can verify the layout but cannot show that the renderer or speakers work.
 
 Use two local exports to compare a restart without a connected device. The example assumes the local server reported a credit of 11 coins for that restart. Omit `--expected-credit` for a comparison with no expected change in coins.
 

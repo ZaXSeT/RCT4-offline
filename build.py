@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 BASE = "3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915"
 ORIGINAL = "ece2e030d3e826d8120309bc6faf88e3ea628f5c36dcd2dc17966395e17e084b"
 PACKAGE = Path("com/atari/mobile/rct4m")
+MODERN_AUDIO = b"# park-music-v1\n"
 
 
 def label_resources(data):
@@ -108,13 +109,42 @@ def prefer_null_audio(data):
 
 
 def omit_ambient_audio(data):
-    """Skip the independent OpenSL ES player in the silent profile."""
+    """Skip the old OpenSL ES player without touching the effects mixer."""
     # O5BundleAmbientSound::Load is void. Without a player, Play, Pause,
     # SetVolume and Stop already leave the unloaded instance alone.
     offset = 0x3C1DCC
     if data[offset:offset+8] != bytes.fromhex("f0b56b4ba5b0c469"):
         raise ValueError("Unexpected ambient audio loader")
     return data[:offset] + bytes.fromhex("7047") + data[offset+2:]
+
+
+def modern_engine(data):
+    """Preserve the native water pass and OpenAL effects on the pinned client."""
+    data = omit_ambient_audio(data)
+    start = 0x4D4738
+    draw = start + 0xEC
+    if (data[start:start+8] != bytes.fromhex("4f4bf0b57b441b68")
+            or data[draw:draw+16] != bytes.fromhex("0623a96804200a1c5a430023111c194a")):
+        raise ValueError("Unexpected water draw call")
+    # A zero-quad draw can reach the GLES encoder without an index buffer.
+    # Thumb: load count, skip the call when zero, otherwise draw 6 indices
+    # per quad as before. Both paths continue through the normal cleanup.
+    guard = bytes.fromhex("a968002906d00623594304200023194a")
+    return data[:draw] + guard + data[draw+16:]
+
+
+def patch_new_park(raw):
+    # Only the new park path. The recovery path also calls startingState.
+    anchor = """    invoke-static {v0}, Lcom/atari/mobile/rct4m/Modules;->startingState(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+"""
+    if raw.count(anchor) != 1:
+        raise ValueError("Unexpected starter park builder")
+    return raw.replace(anchor, anchor + """
+    invoke-static {v3}, Lcom/atari/mobile/rct4m/StarterPond;->apply(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+""")
 
 
 def close_extracted_archives(raw):
@@ -243,7 +273,7 @@ def assemble(tmp, base, apktool, tools, android):
     return-void
 """ + raw[stop:], encoding="utf-8")
     modules = target / "Modules.smali"
-    raw = modules.read_text(encoding="utf-8")
+    raw = patch_new_park(modules.read_text(encoding="utf-8"))
     begin = raw.index(".method static configJson()")
     stop = raw.index(".end method", begin)
     anchor = "    :try_end_6"
@@ -301,7 +331,10 @@ def main():
     parser.add_argument("--unlimited", action="store_true", help="Keep the base sandbox economy")
     parser.add_argument("--silent", action="store_true", help="Request the OpenAL null output backend")
     parser.add_argument("--no-water", action="store_true", help="Skip drawing water on legacy ARM emulators")
+    parser.add_argument("--modern", action="store_true", help="Enable park music, effects and water rendering")
     args = parser.parse_args()
+    if args.modern and (args.silent or args.no_water or args.unlimited):
+        parser.error("--modern requires the standard economy, sound and water")
     sha = digest(args.base)
     if sha == ORIGINAL:
         parser.error("Stock 1.13.5 lacks the offline adapter and expansion data. See README.")
@@ -314,14 +347,16 @@ def main():
         output = output.with_name(output.stem + "-Silent.apk")
     if args.no_water:
         output = output.with_name(output.stem + "-NoWater.apk")
-    if args.silent and args.no_water and not args.unlimited:
+    if args.modern:
         output = out / "RCT4-Offline.apk"
     with tempfile.TemporaryDirectory(dir=out) as work:
         tmp = Path(work)
         with ZipFile(args.base) as base:
             client, dex = assemble(tmp, base, args.apktool, args.tools, args.android_jar)
             with ZipFile(tmp / "unsigned.apk", "w") as z:
-                if args.silent:
+                if args.modern:
+                    z.writestr("assets/park-audio.conf", MODERN_AUDIO)
+                elif args.silent:
                     z.writestr("assets/park-audio.conf", b"[general]\ndrivers = null\n")
                 for item in base.infolist():
                     name = item.filename
@@ -337,7 +372,9 @@ def main():
                         data = dex
                     elif name == "lib/armeabi/librct.so":
                         data = base.read(item)
-                        if args.silent:
+                        if args.modern:
+                            data = modern_engine(data)
+                        elif args.silent:
                             data = omit_ambient_audio(prefer_null_audio(data))
                         if args.no_water:
                             data = omit_water_batch(data)

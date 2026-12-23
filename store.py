@@ -18,6 +18,7 @@ _HIDE = {
                             "TopRightContainer", "DownLeftContainer", "DownRightOfferwallContainer"},
     "BuildingColorIAPView.json": {"ButtonBuy", "RestorePurchasesLabel", "TestInAppButton"},
     "MusicPlayerSelectionItemView.json": {"PriceButton"},
+    "SettingsScreenView.json": {"OriginalMusicContainer"},
     "BuyMusicPackView.json": {"BuyButton", "PriceView"},
     "MenuBarButton.json": {"SaleBadge"},
     "MenuBarButtonCamera.json": {"SaleBadge"},

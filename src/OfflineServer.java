@@ -11,13 +11,14 @@ public final class OfflineServer {
     public static final String TAG = "ParkLocal";
     static Context ctx;
     private static ServerSocket listener;
+    private static boolean modern;
 
     static File filesDir() { return ctx.getFilesDir(); }
 
     public static synchronized void start(Context context) {
         if (listener != null) return;
         ctx = context.getApplicationContext();
-        configureAudio();
+        configureAudio(context);
         try {
             int repaired = TextureCache.recover(filesDir());
             if (repaired > 0) Log.i(TAG, "Restored building textures: " + repaired);
@@ -61,21 +62,29 @@ public final class OfflineServer {
         }
     }
 
-    // Opt-in workaround for devices whose audio service returns an invalid buffer.
-    private static void configureAudio() {
+    private static void configureAudio(Context context) {
         try (InputStream config = ctx.getAssets().open("park-audio.conf")) {
+            BufferedReader profile = new BufferedReader(new InputStreamReader(config, "UTF-8"));
+            String mode = profile.readLine();
+            if ("# park-music-v1".equals(mode) && profile.readLine() == null) {
+                // The modern profile keeps OpenAL effects and replaces only OpenSL music.
+                modern = true;
+                StarterPond.enable();
+                ParkMusic.start(context);
+                return;
+            }
+            if (!"[general]".equals(mode) || !"drivers = null".equals(profile.readLine())
+                    || profile.readLine() != null) return;
             File file = new File(filesDir(), "park-audio.conf");
             try (FileOutputStream output = new FileOutputStream(file)) {
-                byte[] block = new byte[256];
-                int size;
-                while ((size = config.read(block)) != -1) output.write(block, 0, size);
+                output.write("[general]\ndrivers = null\n".getBytes("UTF-8"));
             }
             android.system.Os.setenv("ALSOFT_CONF", file.getAbsolutePath(), true);
             Log.i(TAG, "Requested silent OpenAL backend");
         } catch (FileNotFoundException normalBuild) {
             // Standard builds leave the system audio settings unchanged.
         } catch (IOException | android.system.ErrnoException error) {
-            Log.w(TAG, "Could not configure silent audio", error);
+            Log.w(TAG, "Could not configure audio", error);
         }
     }
 
@@ -120,6 +129,7 @@ public final class OfflineServer {
         }
         Log.i(TAG, "RPC " + name);
         String result = Modules.respond(name, req.fields);
+        if (modern && "v3PushState".equals(name)) ParkMusic.ready();
         ParkHttp.reply(out, "200 OK", result);
     }
 }

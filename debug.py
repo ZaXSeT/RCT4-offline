@@ -87,6 +87,18 @@ def ride_summary(items, coasters):
     }
 
 
+def water_summary(map_data):
+    """Track distinct saved water positions independently of the renderer."""
+    cells = map_data.get("Cells") if isinstance(map_data, dict) else None
+    if not isinstance(cells, list):
+        return {"water_tiles": None, "water_layout": None}
+    positions = {(cell["x"], cell["y"]) for cell in cells
+                 if isinstance(cell, dict) and cell.get("wtr") is True
+                 and type(cell.get("x")) is int and type(cell.get("y")) is int}
+    return {"water_tiles": len(positions),
+            "water_layout": hashlib.sha256(json.dumps(sorted(positions)).encode()).hexdigest()}
+
+
 def summarize(data):
     park = json.loads(backup.validate(data))["park"]
     player = park["player_data"]
@@ -108,6 +120,7 @@ def summarize(data):
                    layout=hashlib.sha256(json.dumps(layout).encode()).hexdigest())
     summary.update(guest_summary(park["park_info"], layout))
     summary.update(ride_summary(items, coasters))
+    summary.update(water_summary(park.get("map_data")))
     return summary
 
 
@@ -128,6 +141,12 @@ def snapshot_rows(profile):
          "Road groups {road_components} / Isolated cells {isolated_roads}. "
          "Check boarding in the game.".format(guests=guests, limit=limit, **profile)),
     ]
+    water = profile.get("water_tiles")
+    if water is None:
+        rows.append(("skip", "Saved water tiles", "Map cells unavailable in this snapshot"))
+    else:
+        rows.append(("pass", "Saved water tiles",
+                     f"Distinct positions {water:,}. Verify water rendering on screen."))
     if profile["coasters"]:
         complete = profile["closed_loops"] == profile["coasters"]
         rows.append(("pass" if complete else "warn", "Coaster links",
@@ -143,6 +162,9 @@ def snapshot_rows(profile):
 def compare(before, after, credit=0):
     fields = ("layout", "tracks", "level", "xp_points", "tickets")
     changes = [key for key in fields if before[key] != after[key]]
+    if (before.get("water_layout") is not None and after.get("water_layout") is not None
+            and before["water_layout"] != after["water_layout"]):
+        changes.append("water tile positions")
     if before["money"] + credit != after["money"]:
         changes.append("money")
     if before["gameplay_time"] > after["gameplay_time"]:
@@ -188,6 +210,7 @@ def crash_check(log, armbat=False):
             ("close failed: EIO", "File close error — reopen and check extraction"),
             ("bad adaptive filter value", "Partial image in the texture cache — restart once to recover"),
             ("WaterBatch", "Water renderer — test --silent --no-water"),
+            ("opensles: player source or sink not understood", "OpenSL ES audio — test --silent"),
             ("Invalid audio buffer size", "OpenAL audio — test --silent"),
             ("Must Initialize Fabric", "Legacy analytics — rebuild with the current builder"),
             ("libndk_translation.so", "ARM translation — try an ARM32 runtime"),

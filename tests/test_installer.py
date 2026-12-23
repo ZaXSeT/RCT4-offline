@@ -77,7 +77,9 @@ class InstallerTest(unittest.TestCase):
                 installer.verify_change(key, b"a", b"b")
 
     def test_exact_audio_and_economy_settings(self):
-        installer.verify_change(installer.AUDIO, b"", installer.SILENT)
+        installer.verify_change(installer.AUDIO, b"", b"# park-music-v1\n")
+        with self.assertRaises(ValueError):
+            installer.verify_change(installer.AUDIO, b"", b"[general]\ndrivers = null\n")
         installer.verify_change(installer.VARIANT, b"unlimited", b"standard")
         with self.assertRaises(ValueError):
             installer.verify_change(installer.VARIANT, b"unlimited", b"wrong")

@@ -7,6 +7,19 @@ import store
 
 
 class StoreTests(unittest.TestCase):
+    def test_music_purchase_removed_but_volume_still_works(self):
+        slider = {"Touchable": True, "Map": {"Changed": "UpdateVolume"}}
+        pack = {"Children": {"BuyMusicButton": {"Map": {"Tap": "Buy"}}}}
+        view = {"MusicContainer": {"Children": {"OriginalMusicContainer": pack,
+                                                "MusicProgressView": slider}}}
+        data = store.patch_asset(store._VIEWS + "SettingsScreenView.json", json.dumps(view).encode())
+        music = json.loads(data)["MusicContainer"]["Children"]
+        self.assertEqual(music["MusicProgressView"], slider)
+        hidden = music["OriginalMusicContainer"]
+        self.assertFalse(hidden["Visible"])
+        self.assertFalse(hidden["Children"]["BuyMusicButton"]["Touchable"])
+        self.assertNotIn("Map", hidden["Children"]["BuyMusicButton"])
+
     def test_balance_shortcut_hidden_without_changing_digits_or_icon(self):
         path = store._VIEWS + "AmountFieldView.json"
         display = {

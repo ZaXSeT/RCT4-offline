@@ -38,6 +38,7 @@ final class OfflineProgress {
         try {
             JSONObject parsed = new JSONObject(raw);
             ParkRules.prices(parsed);
+            StarterPond.configure(parsed);
             return parsed.toString();
         } catch (JSONException invalid) {
             Log.w(TAG, "Unexpected configuration format");
@@ -64,6 +65,7 @@ final class OfflineProgress {
         if (!prefs.contains(CONFIG)) return;
         JSONObject config = new JSONObject(prefs.getString(CONFIG, "{}"));
         ParkRules.prices(config);
+        StarterPond.configure(config);
         SharedPreferences.Editor edit = prefs.edit().putString(CONFIG, config.toString());
         if (!prefs.contains(BUNDLE) || Modules.unlimited()) {
             edit.apply();
