@@ -18,7 +18,7 @@
         ["done", "Income rules", "Checked the hotel and ice cream stand rates in the live park"],
         ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
         ["done", "Credit coins on restart", "Earned 590 in 2,163 seconds, then 50 in 76 seconds"],
-        ["partial", "Construction time", "Timer checks passed, verify completion and XP in the game"],
+        ["done", "Construction time", "Octopus Ride finished while away, 108 to 198 XP on claim"],
         ["done", "Save protection", "JVM test recovered an interrupted write with one payout"]
       ]
     },

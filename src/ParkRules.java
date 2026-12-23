@@ -15,6 +15,13 @@ final class ParkRules {
         return (int)Math.min(capacity, Math.min(seconds, LIMIT) * perMinute / 60L);
     }
 
+    private static void serviceInterval(JSONObject item) throws JSONException {
+        if (item.optInt("breakdown_time_init") <= 0) item.put("breakdown_time_init", SERVICE_SECONDS);
+        if (item.optInt("breakdown_time_min") <= 0)
+            item.put("breakdown_time_min", Math.min(3600, item.getInt("breakdown_time_init")));
+        if (!item.has("breakdown_decay")) item.put("breakdown_decay", 0);
+    }
+
     // Apply the same prices to the downloaded configuration and the device cache.
     static void prices(JSONObject config) throws JSONException {
         JSONObject items = config.optJSONObject("buildings_list");
@@ -25,18 +32,18 @@ final class ParkRules {
             // The legacy configuration omits the breakdown interval, causing
             // newly repaired rides to break again within seconds.
             String type = item.optString("type");
-            if ("attraction".equals(type) || "coaster".equals(type)) {
-                if (item.optInt("breakdown_time_init") <= 0) item.put("breakdown_time_init", SERVICE_SECONDS);
-                if (item.optInt("breakdown_time_min") <= 0)
-                    item.put("breakdown_time_min", Math.min(3600, item.getInt("breakdown_time_init")));
-                if (!item.has("breakdown_decay")) item.put("breakdown_decay", 0);
-            }
+            if ("attraction".equals(type) || "coaster".equals(type)) serviceInterval(item);
             int tickets = item.optInt("price_premium");
             if (tickets > 0) {
                 long coins = item.optInt("price_money") + (long)tickets * COINS_PER_TICKET;
                 item.put("price_money", (int)Math.min(Integer.MAX_VALUE, coins));
                 item.put("price_premium", 0);
             }
+        }
+        JSONObject materials = config.optJSONObject("coaster_material_settings");
+        if (materials != null) for (Iterator<String> keys = materials.keys(); keys.hasNext();) {
+            JSONObject material = materials.optJSONObject(keys.next());
+            if (material != null) serviceInterval(material);
         }
         JSONObject shops = config.optJSONObject("shop_list");
         if (shops != null) for (Iterator<String> keys = shops.keys(); keys.hasNext();) {
@@ -81,11 +88,16 @@ final class ParkRules {
                 }
                 continue;
             }
-            if (!open || state != 64 || b.optLong("breakdownStart") > 0 || b.optBoolean("isUpgrade"))
+            if (!open || state != 64 || b.optBoolean("forceBreakdown") || b.optBoolean("isUpgrade"))
                 continue;
+            // A repaired ride can keep both historical breakdown timestamps.
+            long broken = Math.max(b.optLong("breakdownStart"), b.optLong("break_started"));
+            long maintained = b.optLong("last_maintained");
+            if (broken > 0 && (maintained <= broken || maintained > now)) continue;
             JSONObject item = items.optJSONObject(b.optString("id"));
             if (item == null) continue;
             long from = Math.max(since, b.optLong("collectTimeStamp"));
+            if (broken > 0) from = Math.max(from, maintained);
             int coins = income(now - from, item.optInt("profit_per_minute"), item.optInt("money_capacity"));
             coins = Math.min(coins, Integer.MAX_VALUE - balance - paid);
             if (coins > 0) {

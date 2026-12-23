@@ -24,6 +24,8 @@ public final class ParkRulesTest {
                 .put("wheel", item(50, 800).put("type", "attraction"))
                 .put("wood", item(0, 0).put("type", "coaster").put("breakdown_time_init", 900));
         JSONObject config = new JSONObject().put("buildings_list", items);
+        JSONObject material = new JSONObject();
+        config.put("coaster_material_settings", new JSONObject().put("wooden", material));
         JSONObject row = new JSONObject().put("id", "hotel").put("cost", "1T");
         config.put("shop_list", new JSONObject().put("hotels",
                 new JSONObject().put("items", new JSONArray().put(row))));
@@ -40,6 +42,7 @@ public final class ParkRulesTest {
         assert items.getJSONObject("wood").getInt("breakdown_time_init") == 900;
         assert items.getJSONObject("wood").getInt("breakdown_time_min") == 900;
         assert !items.getJSONObject("hotel").has("breakdown_time_init");
+        assert material.getInt("breakdown_time_init") == 14400;
         assert levels.getJSONObject("1").getInt("award_premium") == 0;
         assert levels.getJSONObject("2").getInt("award_premium") == 5;
         assert levels.getJSONObject("3").getInt("award_premium") == 7;
@@ -75,6 +78,20 @@ public final class ParkRulesTest {
         player.put("money", Integer.MAX_VALUE - 1);
         assert ParkRules.settle(park, player, config, NOW, NOW + 40000) == 1;
         assert player.getInt("money") == Integer.MAX_VALUE;
+
+        JSONObject repaired = building("wheel").put("breakdownStart", NOW - 800)
+                .put("break_started", NOW - 720).put("last_maintained", NOW - 60);
+        JSONObject ridePark = new JSONObject().put("park_info", park.getJSONObject("park_info"))
+                .put("buildings_data", new JSONArray().put(repaired));
+        player.put("money", 5000);
+        assert ParkRules.settle(ridePark, player, config, NOW - 900, NOW) == 50;
+        repaired.put("break_started", NOW + 1);
+        assert ParkRules.settle(ridePark, player, config, NOW, NOW + 60) == 0;
+        repaired.put("last_maintained", NOW + 2).put("forceBreakdown", true);
+        assert ParkRules.settle(ridePark, player, config, NOW, NOW + 60) == 0;
+        repaired.put("forceBreakdown", false).put("state", 128);
+        assert ParkRules.settle(ridePark, player, config, NOW, NOW + 60) == 0;
+        assert player.getInt("money") == 5050;
 
         Path dir = Files.createTempDirectory("park-test");
         Path file = dir.resolve("park.json");

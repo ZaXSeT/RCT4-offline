@@ -22,7 +22,7 @@ For the next test the virtual radio link was shut down. The debugger confirmed a
 
 The test build also restored the exported park in an isolated diagnostics app on a second ARM32 emulator. After restarting that app, the saved objects, rail data and player balances matched. See [recovery checks](cloud/README.md#test-a-restore-locally) for the timestamp exceptions and limits.
 
-The third run started a 180-second Octopus Ride build, closed the game during construction and installed a same-key update. On launch, the debugger confirmed 42 building entries, eight rail entries and **90,421 coins**. The 205-second interval earned 101 coins on top of the 90,320 saved balance.
+The third run started a 180-second Octopus Ride build, closed the game during construction and installed a same-key update. On launch, the debugger confirmed 42 building entries, eight rail entries and **90,421 coins**. The 205-second interval earned 101 coins on top of the 90,320 saved balance. The ride showed a green check. Tapping it raised XP from 108 to 198. The next export confirmed the 90 XP award and the claimed flag.
 
 | Environment | Observed result |
 | --- | --- |

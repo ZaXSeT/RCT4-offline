@@ -20,7 +20,7 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Test the eight-hour cap, per-building limits, clock rollback, closed parks and duplicate payments with synthetic saves.
 - [x] Compare a cold launch with the previous park. The game displayed 95K and the debugger confirmed a gain of 590 coins in 2,163 seconds.
 - [x] Repeat with the virtual radio link shut down. Airplane mode was on, both radios were off and there was no default route. The next 76 seconds added 50 coins.
-- [ ] Close the game during construction, return after the timer expires and collect XP exactly once.
+- [x] Close the game during a 180-second build. After 205 seconds, finish Octopus Ride with the green check and verify 90 XP, a single claim and 101 extra coins in the export.
 - [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
 - [ ] Edit the existing coaster, reconnect the track and keep the train running with guests.

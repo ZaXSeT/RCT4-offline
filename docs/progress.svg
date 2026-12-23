@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="1361" viewBox="0 0 920 1361" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 83%, Offline progress 90%, Offline server 92%, Android compatibility 42%, Gameplay without microtransactions 60%</desc>
+<desc id="desc">Playable park 83%, Offline progress 100%, Offline server 92%, Android compatibility 42%, Gameplay without microtransactions 60%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
@@ -30,9 +30,9 @@
 <text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Reloaded 41 objects, a custom track, XP and tickets offline</text>
 <rect x="24" y="333" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="366" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Offline progress</text>
-<text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">90%</text>
+<text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">100%</text>
 <rect x="44" y="379" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="379" width="748.8" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="379" width="832.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="414" r="6" fill="#3fb950"/>
 <text x="68" y="419" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Income rules</text>
 <text x="876" y="419" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Checked the hotel and ice cream stand rates in the live park</text>
@@ -42,9 +42,9 @@
 <circle cx="52" cy="468" r="6" fill="#3fb950"/>
 <text x="68" y="473" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Credit coins on restart</text>
 <text x="876" y="473" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Earned 590 in 2,163 seconds, then 50 in 76 seconds</text>
-<circle cx="52" cy="495" r="6" fill="#d29922"/>
+<circle cx="52" cy="495" r="6" fill="#3fb950"/>
 <text x="68" y="500" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Construction time</text>
-<text x="876" y="500" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Timer checks passed, verify completion and XP in the game</text>
+<text x="876" y="500" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Octopus Ride finished while away, 108 to 198 XP on claim</text>
 <circle cx="52" cy="522" r="6" fill="#3fb950"/>
 <text x="68" y="527" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save protection</text>
 <text x="876" y="527" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - JVM test recovered an interrupted write with one payout</text>
