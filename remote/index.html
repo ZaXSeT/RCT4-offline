@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Park Local</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#091a25;color:white;font:16px system-ui;display:grid;place-items:center;height:100dvh;overflow:hidden}
+canvas{display:block;max-height:100dvh;max-width:100vw;touch-action:none;user-select:none;object-fit:contain}
+aside{position:fixed;text-align:center;padding:24px;max-width:380px;background:#123146;border-radius:20px}
+button{font:inherit;color:#112a36;background:#9ee9ce;font-weight:bold;border:none;border-radius:32px;padding:14px 24px}
+p{line-height:1.5;margin:12px auto 20px}
+</style>
+<canvas hidden></canvas>
+<aside><strong>Park Local</strong><p>Putar HP ke posisi mendatar lalu mulai bermain.</p><button>Mulai</button></aside>
+<script>
+const canvas=document.querySelector("canvas"), overlay=document.querySelector("aside");
+const ctx=canvas.getContext("2d"), key=location.hash.slice(1);
+const headers={"X-Park-Key":key};
+let down=null;
+function message(text){overlay.hidden=false;overlay.querySelector("p").textContent=text}
+async function frame(){
+  try{
+    const r=await fetch("/frame",{headers,cache:"no-store"});
+    if(r.status===403){message("Buka tautan lengkap yang ditampilkan di PC.");return}
+    if(!r.ok) throw Error();
+    const image=await createImageBitmap(await r.blob());
+    if(canvas.width!==image.width||canvas.height!==image.height){
+      canvas.width=image.width;canvas.height=image.height;
+      canvas.style.width="min(100vw,"+(100*image.width/image.height)+"dvh)";
+    }
+    ctx.drawImage(image,0,0);image.close();
+    if(!overlay.hidden) return;
+    requestAnimationFrame(frame);
+  }catch{message("Buka game di emulator lalu coba lagi.")}
+}
+overlay.querySelector("button").onclick=async()=>{
+  try{await document.documentElement.requestFullscreen()}catch{}
+  overlay.hidden=true;canvas.hidden=false;frame();
+};
+function point(e){
+  const b=canvas.getBoundingClientRect();
+  return [Math.round((e.clientX-b.left)/b.width*(canvas.width-1)),Math.round((e.clientY-b.top)/b.height*(canvas.height-1))];
+}
+canvas.onpointerdown=e=>{
+  if(e.isPrimary){down=[...point(e),Date.now()];canvas.setPointerCapture(e.pointerId)}
+};
+canvas.onpointercancel=()=>{down=null};
+canvas.onpointerup=e=>{
+  if(!e.isPrimary||!down)return;
+  const [x,y,time]=down;down=null;
+  fetch("/touch",{method:"POST",headers,body:JSON.stringify([x,y,...point(e),Math.min(1500,Date.now()-time)])}).catch(()=>{});
+};
+canvas.oncontextmenu=e=>e.preventDefault();
+</script>
+</html>

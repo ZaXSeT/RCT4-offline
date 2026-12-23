@@ -1,0 +1,18 @@
+# Local build inputs, keys and game data
+*.apk
+*.xapk
+*.obb
+*.jks
+*.keystore
+*.zip
+*.jar
+*.class
+*.dex
+*.idsig
+*.log
+*.so
+*.pem
+*.p12
+.private/
+build/
+__pycache__/
