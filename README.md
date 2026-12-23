@@ -6,7 +6,7 @@ An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy. Sound and water rendering are off.
 
-**Android 17 emulator test passed in airplane mode.** With Armbat 0.2.2, a new park launched on the first attempt, completed a ride across a restart and reached level 2. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
+**Android 17 emulator test passed in airplane mode.** Armbat 0.2.2 launched a new park on the first attempt. Two fresh profiles also [recovered saved parks](#recover-a-saved-park-and-edit-a-coaster), including a level 3 park with an editable wooden coaster. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
 [Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
@@ -38,7 +38,20 @@ With Wi-Fi and data off, the first restart added 104 coins over 218 seconds. The
 
 During development, a second test moved the guest files aside while keeping the runtime's preferences. With 0.2.0, Armbat closed once with a ZIP close error (`EIO`). Reopening the game finished extraction. The new park saved normally, but four starter packs still showed loading placeholders across another restart. On the same guest, **a 0.2.1 test build rebuilt all four archives and prepared 39 files**. The roads, hostel, gift shop and ice cream stand rendered. All 34 object positions and rotations matched. The balance rose from 100,019 to 100,111 in 168 seconds.
 
-**Do not rely on copying the Armbat folder as a backup.** When the previous folder was put back, runtime preferences still pointed to the second park. Both test saves were preserved separately. In a controlled emulator test, replaying the saved park and player data through the local game server restored level 2. The game saved again with the same 35 objects, 90 XP, 1,005 tickets and 95,128 coins. This test used a lab snapshot. The public backup tool only tests restores in the isolated diagnostics app.
+**Do not rely on copying the Armbat folder as a backup.** When the previous folder was put back, runtime preferences still pointed to the second park. Both test saves were preserved separately. In a controlled emulator test, replaying the saved park and player data through the local game server restored level 2. The game saved again with the same 35 objects, 90 XP, 1,005 tickets and 95,128 coins. This test used a lab snapshot. Use a [fresh emulator for a recovery test](cloud/README.md#recover-a-park-in-a-fresh-android-emulator).
+
+### Recover a saved park and edit a coaster
+
+Two new Android 17 emulators ran Armbat 0.2.2 with the same game exported by installer 0.2.1. Each started with a separate local export in the first park slot. Neither test used a cloud account.
+
+| Save | First game autosave | Play and restart |
+| --- | --- | --- |
+| Level 2, Roundabout | 42 objects, 51 XP, 1,005 tickets and 98,306 coins | Collected 50 coins. Two restarts earned 15 coins each. Final balance 98,386. |
+| Level 3, wooden coaster from Android 7.1.1 | 42 objects, eight rails, 198 XP, 1,000 tickets and 91,103 coins | Replaced one rail for five coins. A restart awarded 26 coins after 18 seconds. Final balance 91,124. |
+
+Both initial loads matched the exported park and player data, apart from server timestamps. The first load had no prior offline clock. On the first Roundabout restart the mobile data setting still read on despite airplane mode and no external default route. The next restart and the coaster test passed the debugger's airplane mode, Wi-Fi, mobile data and routing checks.
+
+The Ferris wheel and coaster needed repairs when the older park resumed. In the coaster editor, removing a piece opened a gap. Reconnecting it, saving and selecting **Build** changed rail reference 4 to 8 and updated both neighbors. The next launch preserved the edited loop. The train moved around the track, and all three rides reported an operating state after repairs. Guest boarding is still unverified. The debugger checks reciprocal rail links and reports repairs separately from layout changes.
 
 This emulator occasionally showed a black screen or an Android wait dialog during startup. Selecting **Wait** allowed loading to continue. The game appeared in a letterboxed region on a 1080 × 1920 display. A 540 × 960 test showed cropped loading graphics. Frame rate, extended play and physical phones still need testing.
 
@@ -87,7 +100,7 @@ These examples assume both buildings were operating the entire time. Time since 
 
 ### Playing without purchases
 
-The builder removes the Android billing permission, disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. The plus buttons by the balances were still visible. The Armbat test showed six centered tiles in two rows. Attractions listed a Ferris wheel for 5,000 coins and a Roundabout for 1,500 coins. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
+The builder removes the Android billing permission, disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. In 0.2.1 both balance plus buttons still opened an empty Resources screen with a loading indicator. No offers appeared during the test. Closing both screens left the balances unchanged and the purchase counter at zero. The Armbat test showed six centered tiles in two rows. Attractions listed a Ferris wheel for 5,000 coins and a Roundabout for 1,500 coins. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
 
 The first balance pass converts each ticket in a building price to **250 coins** on top of its original coin price. Level rewards after level one grant at least five tickets in the configuration. Existing ticket balances are kept. These are experimental settings for playtesting. Other ticket costs, including shortcuts, need individual checks.
 
@@ -180,7 +193,7 @@ py -3 debug.py --serial SERIAL --armbat --capture
 
 Guest mode checks the guest process and the game server identity before capturing the foreground guest activity. Android 17 can leave a default route through `dummy0` in airplane mode. The debugger ignores that interface and flags external default routes. A historical crash warning may refer to an earlier run. The starter cache check counts nonempty primary image and atlas pairs. Inspect the screen for missing textures even when all four are present.
 
-The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It compares building positions, rotations, coaster rails, level, XP, tickets and coins. A moving train and ride condition still need visual checks. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
+The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It compares building positions, rotations, coaster rails, level, XP, tickets and coins. The report checks whether each coaster forms a single closed loop and flags saved maintenance states. Confirm train movement and guest boarding on screen. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
 
 For a restart test, run `py -3 backup.py export --serial SERIAL` after the game saves. Close the game completely, wait a few minutes in airplane mode and open the same park again. Supply the exact path printed by the export command. Compare before playing or collecting anything. The expected balance is the exported balance plus the last cold launch's reported earnings. A different amount triggers a warning.
 

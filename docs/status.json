@@ -8,7 +8,7 @@
         ["done", "Enter the park offline", "Interactive park on ARM32 with sound and water off"],
         ["done", "Build rides and paths", "Roundabout and seven new paths saved on Android 17"],
         ["partial", "Run the park", "Three rides operational and train running, guest use pending"],
-        ["done", "Design a coaster", "Built an eight-part wooden loop and reloaded the track"],
+        ["done", "Design a coaster", "Replaced a rail and reloaded all eight connected pieces"],
         ["done", "Save and resume", "Reloaded 42 objects, a custom track, 198 XP and 1,000 tickets"]
       ]
     },
@@ -30,7 +30,7 @@
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
         ["done", "Configuration and world map", "v2Checksums and getWorldMap returned data"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
-        ["partial", "Backup and recovery", "Level 2 recovered in the lab, phone restore pending"]
+        ["done", "Backup and recovery", "Two parks restored and played in fresh Android 17 emulators"]
       ]
     },
     {
@@ -42,7 +42,7 @@
         ["done", "Android 17 clean start", "Armbat loaded 32 art packs on the first launch"],
         ["partial", "Android 17", "42 objects, 38 connected roads and 51 XP after restart"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
-        ["partial", "64-bit-only gameplay", "Armbat saved level 2 and 1,005 tickets, phone test pending"]
+        ["partial", "64-bit-only gameplay", "Level 3 coaster runs in Armbat, phone recovery untested"]
       ]
     },
     {
@@ -58,7 +58,7 @@
       "name": "Gameplay without microtransactions",
       "items": [
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
-        ["partial", "Remove purchases", "Billing permission removed, full screen audit pending"],
+        ["partial", "Remove purchases", "Billing disabled, balance buttons open an empty store"],
         ["partial", "Replace paid rewards", "Level 2 awarded five tickets, full unlock audit pending"],
         ["partial", "Balance the economy", "24 income entries modeled, longer playtests pending"],
         ["partial", "Protect existing parks", "Level, XP, tickets and layout kept, late unlocks untested"]

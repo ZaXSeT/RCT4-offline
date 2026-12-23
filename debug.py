@@ -49,6 +49,44 @@ def guest_summary(info, layout):
     }
 
 
+def closed_loop(rails):
+    """Check that every rail occurs once in a single loop with reciprocal links."""
+    if not isinstance(rails, list) or not rails:
+        return False
+
+    def ref(rail, field):
+        value = rail.get(field)
+        return str(value) if type(value) in (str, int) and str(value) else None
+
+    links = {}
+    for rail in rails:
+        if not isinstance(rail, dict):
+            return False
+        key = ref(rail, "railRef")
+        if key is None or key in links:
+            return False
+        links[key] = (ref(rail, "prevRailRef"), ref(rail, "nextRailRef"))
+    start = current = next(iter(links))
+    seen = set()
+    while current not in seen:
+        seen.add(current)
+        following = links[current][1]
+        if following not in links or links[following][0] != current:
+            return False
+        current = following
+    return current == start and len(seen) == len(links)
+
+
+def ride_summary(items, coasters):
+    # A maintenance state is independent of the saved track geometry.
+    rides = [item for item in items if "breakdown_rate" in item] + list(coasters)
+    return {
+        "closed_loops": sum(closed_loop(c["RailsList"]) for c in coasters),
+        "under_repair": sum(r.get("state") == 128 or bool(r.get("forceBreakdown")) for r in rides),
+        "operating_coasters": sum(c.get("state") == 64 and not c.get("forceBreakdown") for c in coasters),
+    }
+
+
 def summarize(data):
     park = json.loads(backup.validate(data))["park"]
     player = park["player_data"]
@@ -69,6 +107,7 @@ def summarize(data):
                    tickets=player.get("premium"),
                    layout=hashlib.sha256(json.dumps(layout).encode()).hexdigest())
     summary.update(guest_summary(park["park_info"], layout))
+    summary.update(ride_summary(items, coasters))
     return summary
 
 
@@ -79,7 +118,7 @@ def snapshot_rows(profile):
     capacity = profile["max_visitors"]
     guests = f"Visitors {visitors:,}" if visitors is not None else "Visitor count unavailable"
     limit = f"capacity {capacity:,}" if capacity is not None else "capacity unavailable"
-    return [
+    rows = [
         ("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
          "{balance} / {buildings} objects / {paths} roads / Ferris wheels {wheels} / "
          "Coasters {coasters} / {rails} rail entries".format(balance=balance, **profile)),
@@ -89,6 +128,16 @@ def snapshot_rows(profile):
          "Road groups {road_components} / Isolated cells {isolated_roads}. "
          "Check boarding in the game.".format(guests=guests, limit=limit, **profile)),
     ]
+    if profile["coasters"]:
+        complete = profile["closed_loops"] == profile["coasters"]
+        rows.append(("pass" if complete else "warn", "Coaster links",
+                     "Closed rail loops {closed_loops}/{coasters}. "
+                     "Check train movement on screen.".format(**profile)))
+    if profile["coasters"] or profile["under_repair"]:
+        rows.append(("warn" if profile["under_repair"] else "pass", "Ride maintenance",
+                     "Operating coasters {operating_coasters}/{coasters}. "
+                     "Buildings or coasters flagged for repair {under_repair}.".format(**profile)))
+    return rows
 
 
 def compare(before, after, credit=0):

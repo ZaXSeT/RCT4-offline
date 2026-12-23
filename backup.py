@@ -99,7 +99,7 @@ def save(data):
     return target
 
 
-def _restore_body(data):
+def _restore_park(data):
     park = json.loads(validate(data))["park"]
     player = park["player_data"]
     info = park["park_info"]
@@ -119,6 +119,12 @@ def _restore_body(data):
         if (not isinstance(cell, dict) or not isinstance(item.get("id"), str)
                 or any(type(cell.get(key)) is not int for key in ("cellX", "cellY"))):
             raise ValueError("Invalid building data.")
+    return park
+
+
+def _restore_body(data):
+    park = _restore_park(data)
+    player = park["player_data"]
     body = urlencode({
         "parkId": "1",
         "restoreTest": "1",
@@ -128,6 +134,43 @@ def _restore_body(data):
     if len(body) > LIMIT:
         raise ValueError("Encoded restore exceeds the server's 8 MiB limit.")
     return body
+
+
+def prepare_restore(data):
+    """Reconstruct the two server files for slot 1 without touching a device."""
+    park = _restore_park(data)
+    # OfflineProgress.mirror stores player data separately. The adapter generates
+    # sync_timestamp when joining the files on read. Keep park_sync_timestamp.
+    player = park.pop("player_data")
+    park.pop("sync_timestamp", None)
+    outputs = {
+        "rct4m_park_1.json": json.dumps(park, ensure_ascii=False, allow_nan=False,
+                                        separators=(",", ":")).encode(),
+        "rct4m_state_1.txt": json.dumps(player, ensure_ascii=False, allow_nan=False,
+                                        separators=(",", ":")).encode(),
+    }
+    if FOLDER.resolve() != FOLDER.absolute():
+        raise ValueError("Use a local backups directory without redirects.")
+    FOLDER.mkdir(mode=0o700, exist_ok=True)
+    target = FOLDER / f"restore-{uuid4()}"
+    target.mkdir(mode=0o700)
+    created = []
+    try:
+        for name, payload in outputs.items():
+            path = target / name
+            with path.open("xb") as stream:
+                created.append(path)
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if path.read_bytes() != payload:
+                raise OSError("Prepared file failed verification.")
+    except BaseException:
+        for path in created:
+            path.unlink(missing_ok=True)
+        target.rmdir()
+        raise
+    return target
 
 
 def _probe(run, call, *, saved):
@@ -203,6 +246,8 @@ def main():
     local = commands.add_parser("export")
     local.add_argument("--adb", default="adb")
     local.add_argument("--serial", required=True)
+    prepare = commands.add_parser("prepare-restore", help="Create local server files for an empty test install")
+    prepare.add_argument("file", type=Path)
     restore = commands.add_parser("restore-test", help="Write only to an empty emulator test app")
     restore.add_argument("file", type=Path)
     restore.add_argument("--adb", default="adb")
@@ -215,6 +260,16 @@ def main():
     args = cli.parse_args()
     if args.action == "export":
         save(export(args.adb, args.serial))
+        return
+    if args.action == "prepare-restore":
+        try:
+            if not args.file.is_file():
+                cli.error("Expected a local snapshot file.")
+            with args.file.open("rb") as f:
+                data = f.read(LIMIT + 1)
+            print(prepare_restore(data))
+        except (OSError, ValueError, RuntimeError) as error:
+            cli.error(str(error))
         return
     if args.action == "restore-test":
         try:

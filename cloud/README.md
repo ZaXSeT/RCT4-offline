@@ -15,6 +15,31 @@ py -3 backup.py export --serial SERIAL
 
 The command reads the state returned by `v3PullState` through a temporary ADB port forward. It writes a new JSON file in `backups/`. Verify the park name and building data locally before relying on the file. This step works without a cloud account.
 
+## Recover a park in a fresh Android emulator
+
+This procedure uses a **new disposable Android 17 emulator** running Armbat 0.2.2. The game must never have run in this emulator. Armbat keeps preferences outside the game folder. Removing that folder from a used emulator can leave a different park active. Keep the source device and its original export intact.
+
+1. Inspect your local JSON export with `py -3 debug.py --snapshot backups/park-EXAMPLE.json`. Confirm the first park, XP, balances, ride count and track length.
+2. In the new emulator, open Armbat and finish its storage setup. Place your locally built game at `/sdcard/armbat/RCT4-Offline.apk`. Leave the game closed. Turn on airplane mode and disable both Wi-Fi and mobile data.
+3. Run `adb devices` and use the new emulator's exact serial below. The first command closes only the test launcher. The second prepares a local copy in a unique `backups/restore-…` directory. It checks the emulator, running processes and shared storage, uploads the two files into a temporary folder and publishes the folder after both checksums match.
+
+```powershell
+adb -s emulator-5554 shell am force-stop dev.armbat
+py -3 restore_armbat.py backups/park-EXAMPLE.json --serial emulator-5554
+```
+
+4. Launch RCT4 Offline in Armbat. Wait until the game shows your park and saves automatically. Compare it with the source export before collecting coins or building anything.
+
+```powershell
+py -3 debug.py --serial emulator-5554 --armbat --baseline backups/park-EXAMPLE.json --capture
+```
+
+5. Play briefly, wait for another save and export again. Close the guest completely, open the park again, then compare with that second export. The initial import has no previous local offline clock. Subsequent cold launches can award coins.
+
+The script refuses an existing game directory. It cannot detect every previous installation, so always start with a new emulator. If a check fails, keep both backups and retry on a new test profile. Do not clear data on the source device. These files contain private game data. Never commit or share them.
+
+For local preparation alone, run `py -3 backup.py prepare-restore backups/park-EXAMPLE.json`. This writes `rct4m_park_1.json` and `rct4m_state_1.txt` to a new directory on your PC. It never contacts ADB or a cloud service. Only the first park slot has been tested. Additional parks, phone migration and merging saves remain unverified.
+
 ## Test a restore locally
 
 Use a fresh, disposable Android emulator with **Server-Test.apk** built from the current source. Keep the game off this emulator. The smoke test writes its own park, so use a separate fresh emulator for recovery. This test accepts a local export or a previously downloaded snapshot. The Worker is never contacted.

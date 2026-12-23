@@ -9,6 +9,26 @@ import debug
 
 
 class DebugTests(unittest.TestCase):
+    def test_rail_links_and_repairs(self):
+        rails = [{"railRef": str(i), "prevRailRef": (i-1) % 8, "nextRailRef": (i+1) % 8}
+                 for i in range(8)]
+        ride = {"RailsList": rails[::-1], "state": 64}
+        self.assertEqual(debug.ride_summary([{"state": 128, "breakdown_rate": 3600}], [ride]),
+                         {"closed_loops": 1, "operating_coasters": 1, "under_repair": 1})
+        ride["forceBreakdown"] = True
+        self.assertEqual(debug.ride_summary([], [ride]),
+                         {"closed_loops": 1, "operating_coasters": 0, "under_repair": 1})
+
+    def test_disconnected_and_incomplete_rail_links(self):
+        rails = [{"railRef": i, "prevRailRef": (i-1) % 4, "nextRailRef": (i+1) % 4}
+                 for i in range(4)]
+        self.assertTrue(debug.closed_loop(rails))
+        for invalid in ([], [None], [{}], rails[1:], rails + [rails[1]],
+                        rails + [{"railRef": 8, "prevRailRef": 8, "nextRailRef": 8}],
+                        rails[:-1] + [dict(rails[-1], prevRailRef=0)],
+                        rails[:-1] + [dict(rails[-1], nextRailRef=False)]):
+            self.assertFalse(debug.closed_loop(invalid))
+
     def test_guest_counts_and_road_components(self):
         cells = [(0, 0), (0, 0), (1, 0), (1, -1), (2, 1), (4, 1), (4, 2)]
         layout = [("road_1_0", x, y, 0) for x, y in cells]

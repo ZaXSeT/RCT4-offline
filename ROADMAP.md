@@ -25,7 +25,8 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Check a fifth cold start after renaming the app. The debugger measured 2,149 coins over 1,999 seconds and preserved all 42 objects.
 - [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
-- [ ] Edit the existing coaster, reconnect the track and keep the train running with guests.
+- [x] Edit and reconnect the existing wooden coaster in Android 17. Verify the new rail and both neighboring links after a restart. Watch the train move again.
+- [ ] Observe guests boarding and leaving the coaster during sustained operation.
 
 A server response alone cannot pass this milestone.
 
@@ -57,7 +58,8 @@ A server response alone cannot pass this milestone.
 - [x] Verify the exported snapshot against a park modified through game controls.
 - [x] Restore a real export to a separate Android 7.1.1 diagnostics app. Restart that app and verify the park and player data with the read-only comparison.
 - [x] Verify that a folder copy alone can conflict with runtime preferences. In a lab guest, replay a level 2 snapshot and verify all 35 objects after the next autosave.
-- [ ] Restore an exported park into an empty test installation and verify gameplay.
+- [x] [Recover two exported parks in separate fresh Android 17 test installations](cloud/README.md#recover-a-park-in-a-fresh-android-emulator). Verify the first autosave, collect from a stand, edit a coaster and check cold launches.
+- [ ] Repeat recovery on a physical phone with a separate test profile. Additional park slots remain untested.
 - [ ] After offline play works, test an optional owner-hosted backup over HTTPS. Confirm the game still works when the service is unavailable.
 - [x] Simulate a failed file replacement. Verify that the old contents remain readable.
 - [x] Simulate an interruption between the two server writes in a JVM test. Recover the missing files from committed preferences and verify the payout appears once.
@@ -76,7 +78,8 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Check the updated Android cache. All 127 building entries have zero ticket cost and levels 2–60 grant at least five tickets each in the configuration.
 - [x] Open the six-tile marketplace through Armbat and select a Ferris wheel from Attractions.
 - [x] Claim the level 2 ticket award in airplane mode. The balance increased from 1,000 to 1,005 without a purchase.
-- [ ] Check every store button, pack, promotion, payment prompt and rewarded offer in the game.
+- [x] Test both balance shortcuts in the restored level 3 park. No offers appeared and neither balances nor the purchase counter changed.
+- [ ] Remove the empty Resources screen reached from the coin and ticket plus buttons. Check every remaining pack, promotion, payment prompt and rewarded offer.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
 
