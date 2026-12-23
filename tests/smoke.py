@@ -45,10 +45,13 @@ def main():
         print(name, "OK")
         return result
 
-    if not adb("shell", "pm", "path", PACKAGE):
+    if adb("shell", "getprop", "ro.kernel.qemu") != "1":
+        parser.error("Use a dedicated Android emulator for this writable test.")
+    packages = adb("shell", "pm", "list", "packages", "-u").splitlines()
+    if "package:" + PACKAGE not in packages:
         parser.error("Install Server-Test.apk first.")
-    if "com.atari.mobile.rct4m" in adb("shell", "ps", "-A"):
-        parser.error("Close the game first to keep its save separate.")
+    if "package:com.atari.mobile.rct4m" in packages:
+        parser.error("Use a separate emulator without the game to protect real parks.")
     adb("shell", "am", "force-stop", PACKAGE)
     port = adb("forward", "tcp:0", "tcp:8192")
     try:
@@ -64,12 +67,16 @@ def main():
         park = json.loads(rpc("v3PullState")["data"])
         label = "Park " + secrets.token_hex(4)
         park["park_info"].update(park_name=label, encoded_park_name=base64.b64encode(label.encode()).decode())
+        elapsed = int(park["player_data"]["gameplay_time"]) + 404
+        park["player_data"]["gameplay_time"] = elapsed
         rpc("v3PushState", parkId="1", parkState=json.dumps(park),
             playerState=json.dumps(park["player_data"]))
         adb("shell", "am", "force-stop", PACKAGE)
         start()
         restored = json.loads(rpc("v3PullState")["data"])
-        if restored["park_info"]["park_name"] != label or restored["buildings_data"] != park["buildings_data"]:
+        if (restored["park_info"]["park_name"] != label
+                or int(restored["player_data"]["gameplay_time"]) != elapsed
+                or restored["buildings_data"] != park["buildings_data"]):
             raise RuntimeError("Restored state mismatch")
         print("Park persisted across restart")
     finally:

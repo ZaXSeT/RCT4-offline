@@ -24,6 +24,16 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def omit_water_batch(data):
+    """Optional ARM emulator workaround for a GLES encoder crash during map drawing."""
+    # WaterBatch::Render() in the pinned input is a void Thumb function.
+    # Return before binding any buffers, keeping the simulation unchanged.
+    offset = 0x4D4738
+    if data[offset:offset+8] != bytes.fromhex("4f4bf0b57b441b68"):
+        raise ValueError("Unknown water renderer")
+    return data[:offset] + bytes.fromhex("7047") + data[offset+2:]
+
+
 def assemble(tmp, base, apktool, tools, android):
     classes = tmp / "classes"
     classes.mkdir()
@@ -100,6 +110,8 @@ def sign(tmp, tools, output):
     folder.mkdir(mode=0o700, exist_ok=True)
     key = folder / "park.p12"
     pwd = folder / "password"
+    if pwd.exists() and not key.is_file():
+        raise SystemExit("Restore the matching .private/park.p12 before building an update.")
     if not key.exists() and not pwd.exists():
         with pwd.open("x", encoding="ascii") as f:
             f.write(secrets.token_hex(24))
@@ -128,6 +140,7 @@ def main():
     parser.add_argument("--android-jar", type=Path, required=True)
     parser.add_argument("--unlimited", action="store_true", help="Keep the base sandbox economy")
     parser.add_argument("--silent", action="store_true", help="Request the OpenAL null output backend")
+    parser.add_argument("--no-water", action="store_true", help="Skip drawing water on legacy ARM emulators")
     args = parser.parse_args()
     sha = digest(args.base)
     if sha == ORIGINAL:
@@ -139,6 +152,8 @@ def main():
     output = out / ("Park-Sandbox.apk" if args.unlimited else "Park-Local.apk")
     if args.silent:
         output = output.with_name(output.stem + "-Silent.apk")
+    if args.no_water:
+        output = output.with_name(output.stem + "-NoWater.apk")
     with tempfile.TemporaryDirectory(dir=out) as work:
         tmp = Path(work)
         with ZipFile(args.base) as base:
@@ -154,6 +169,8 @@ def main():
                         data = client
                     elif name == "classes3.dex":
                         data = dex
+                    elif name == "lib/armeabi/librct.so" and args.no_water:
+                        data = omit_water_batch(base.read(item))
                     elif name == "assets/rct4m_variant.txt" and not args.unlimited:
                         data = b"standard"
                     else:

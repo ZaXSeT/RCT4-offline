@@ -1,0 +1,49 @@
+# Private park snapshots
+
+The game keeps running on the phone. This optional Worker accepts a copy of one park from your PC and returns an ID for later download. The APK never contacts it. There is no automatic upload, multiplayer, game streaming or in-game restore.
+
+**Status.** A local Wrangler build and Miniflare KV test passed with synthetic data. The downloaded bytes matched the upload and unauthenticated access failed. Live hosting and restoring a downloaded snapshot into a playable park remain unverified. Keep the original park. An export can contain server defaults if the game has not saved yet. A single snapshot may omit map slots, settings and unsaved changes.
+
+## Export locally
+
+From the repository root, open the game on a compatible Android device, wait for an in-game save and close the diagnostics app. With USB debugging enabled, run the following commands. Replace SERIAL with the device ID.
+
+```powershell
+adb devices
+py -3 backup.py export --serial SERIAL
+```
+
+The command reads the state returned by `v3PullState` through a temporary ADB port forward. It writes a new JSON file in `backups/`. Verify the park name and building data locally before relying on the file. This step works without a cloud account.
+
+## Optional hosting
+
+[Cloudflare Workers Free](https://www.cloudflare.com/products/workers/) offers a no-card signup. Check [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [KV limits](https://developers.cloudflare.com/kv/platform/limits/) before deploying. At the time of testing the free plan listed 100,000 Worker requests per day, 1,000 KV writes per day and 1 GB of KV storage. The Worker limits each snapshot to 8 MiB and expires it after 30 days. One daily export at the maximum size uses about 240 MiB in a month. Large saves may hit the free CPU limit.
+
+Each upload sends the park data over HTTPS to your Cloudflare account. Anyone with your private token and a backup ID can retrieve that copy. Keep the token in a password manager and the IDs private. The service does not encrypt the snapshot on the client. Never upload APKs, credentials, logs or game assets.
+
+Use a free Cloudflare account and Node.js 24. Run these commands from the repository root.
+
+```powershell
+cd cloud
+node --test worker.test.mjs
+npx wrangler login
+npx wrangler kv namespace create PARKS
+Copy-Item wrangler.example.json wrangler.jsonc
+```
+
+Replace the placeholder in `wrangler.jsonc` with the namespace ID printed by Wrangler. Choose a unique Worker name if needed. Generate a random token of at least 32 characters with your password manager. Deploy, then paste the token into Wrangler's secret prompt. Requests fail until the secret is set.
+
+```powershell
+npx wrangler deploy
+npx wrangler secret put PARK_TOKEN
+cd ..
+```
+
+Use your own Worker hostname, the exported file path and the UUID returned by the upload. Enter the token at the prompt. Test first with a disposable park. The download creates a separate local file. Compare both files before relying on the service. KV changes can take time to propagate.
+
+```powershell
+py -3 backup.py upload park-backup.example.workers.dev backups/park-EXAMPLE.json
+py -3 backup.py download park-backup.example.workers.dev BACKUP-UUID
+```
+
+To stop using the service, keep your local exports, then remove the Worker and its dedicated KV namespace through the Cloudflare dashboard. Never expose the game's port 8192 to the internet.

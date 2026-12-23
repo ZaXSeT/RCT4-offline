@@ -4,7 +4,7 @@ An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android
 
 **The server passed an offline save test on Android 17. Full gameplay is still unverified.** The game engine requires 32-bit ARM support.
 
-[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build instructions](#build-on-windows) · [Test results](#test-results)
+[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build instructions](#build-on-windows) · [Test results](#test-results) · [Private backups](cloud/README.md)
 
 ## Status
 
@@ -19,7 +19,7 @@ Each bar measures completed checks in its own section. A partial check counts as
 | Android 17, API 37, isolated server test | In airplane mode, the test app unpacked 92 asset packs. Registration, login, configuration, world map, save and load requests returned data. The test park name, play time and a count of 41 building entries survived a forced restart. |
 | Android 17, 64-bit-only emulator | The game APK failed to install with `INSTALL_FAILED_NO_MATCHING_ABIS`. |
 | Android 11, x86 and x86_64 emulators | The game installed and the server started. The native engine crashed in `libndk_translation.so`. |
-| Android 7.1.1, ARM32 software emulator | The regular build hit an invalid audio buffer size. The silent build reached park selection. Both choices stalled during loading. A crash trace showed an uninitialized Fabric analytics call. The builder now disables those callbacks. |
+| Android 7.1.1, ARM32 software emulator | The silent build reached park selection. After disabling the legacy Fabric callbacks, the game reached the map renderer. The emulator crashed inside `libGLESv2_enc.so` during `WaterBatch::Render`. The alternative guest renderer could not initialize the framebuffer. |
 | Physical Android devices | Direct play requires a compatible ARM runtime. Testing is pending. |
 
 ## Try a local build
@@ -42,7 +42,14 @@ py -3 check_device.py -s SERIAL
 
 Look for `armeabi` or `armeabi-v7a` before testing installation. A phone that supports only `arm64-v8a` cannot load this engine directly. Raising the target SDK leaves the machine code unchanged. See [Android's 64-bit guidance](https://developer.android.com/google/play/requirements/64-bit).
 
-One experimental option is a [virtual Android environment with 32-bit app support](https://www.vphoneos.com/help/android/32bit-android/). Select Mixed or ARM32, import the APK into the guest and test with networking disabled. RCT4M compatibility and offline availability inside that environment remain unverified. Use a clean test profile without personal accounts.
+### Test on an ARM64-only phone
+
+These two options are **unverified for this game**. Use a clean test profile without personal accounts or sensitive files.
+
+1. On Android 12 or newer with an ARM64 CPU, [Armbat](https://armbat.dev/en/install) accepts legacy `armeabi` games. It requests access to all files. If you trust the runtime, use its **+** button to select `Park-Local-Silent.apk` directly. The [runtime requirements](https://f-droid.org/en/packages/dev.armbat/) include OpenGL ES 2.0.
+2. An alternative is a [virtual Android environment with 32-bit app support](https://www.vphoneos.com/help/android/32bit-android/). Set up a Mixed or ARM32 guest and install the APK inside it.
+
+After setup, switch the phone to airplane mode and disable Wi-Fi. Start the game from the runtime. Verify a park opens, place a ride, then quit and reopen the same park offline. Record the Android and runtime versions, the APK variant and the last working screen. Armbat stores diagnostic output at `/sdcard/armbat/logs/current.log`. Keep raw logs private.
 
 ## Build on Windows
 
@@ -59,9 +66,11 @@ py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\ap
 
 The signed output is `build/Park-Local.apk`. Keep `.private` backed up securely for subsequent local updates. The default selects the community base's standard variant. Starting balances, progression and store behavior may differ from the original service. The optional `--unlimited` flag preserves the input's sandbox variant. Removing the store and balancing standard play are [planned work](ROADMAP.md#4-remove-microtransactions).
 
-### Audio troubleshooting
+### Emulator troubleshooting
 
 Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. For an experimental silent build, add `--silent` to the same build command. The result is `build/Park-Local-Silent.apk`. It requests the OpenAL null output driver through an app-local configuration file. The regular build leaves audio unchanged. Both variants share the same package and signing key. Install only one at a time.
+
+For the specific water rendering crash above, combine `--silent --no-water` to produce `build/Park-Local-Silent-NoWater.apk`. This diagnostic variant skips the engine's water batch draw call. Water surfaces may be invisible. The default APK retains water rendering. Neither option changes CPU architecture.
 
 ### How the server works
 
@@ -71,9 +80,13 @@ Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. 
 - The local input supplies the protocol handlers, asset reader, storage adapter, client redirect and expansion data. The [stubs](stubs/) declare compile-time interfaces only.
 - Other apps on the same device may reach the loopback port. Do not expose it to the internet.
 
+### Optional private server
+
+The in-app server handles offline gameplay without a hosting account. [Private park snapshots](cloud/README.md) describes a separate, optional Cloudflare Workers API for saving a copy of one park. It runs only when you deploy it. The PC tool transfers data manually. The Android game has no cloud dependency.
+
 ## Test the server independently
 
-Use a dedicated test emulator. The smoke test changes the test park name and restarts the diagnostics app. Close the game first. Replace SERIAL with the emulator ID.
+Use a separate Android emulator without the game installed. The smoke test changes the test park name and play time, restarts the diagnostics app and checks those fields and building data. Replace SERIAL with the emulator ID.
 
 ```powershell
 py -3 probe.py --tools $tools --android-jar $android

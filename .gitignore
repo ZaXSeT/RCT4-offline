@@ -16,3 +16,9 @@
 .private/
 build/
 __pycache__/
+backups/
+.wrangler/
+.dev.vars*
+.env*
+wrangler.jsonc
+node_modules/

@@ -1,0 +1,7 @@
+{
+  "name": "park-backup",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [{ "binding": "PARKS", "id": "REPLACE_WITH_YOUR_NAMESPACE_ID" }]
+}

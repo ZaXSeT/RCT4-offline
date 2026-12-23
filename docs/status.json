@@ -5,7 +5,7 @@
       "name": "Playable park",
       "items": [
         ["done", "Launch the game", "Silent build reached park selection on Android 7.1 ARM32"],
-        ["todo", "Enter the park offline", "Waiting for a rendered, interactive park"],
+        ["partial", "Enter the park offline", "Map rendering started, emulator crashed drawing water"],
         ["todo", "Build rides and paths", "Place a ride and connect it to the entrance"],
         ["todo", "Run the park", "Admit guests and collect income"],
         ["todo", "Design a coaster", "Build, test and reopen a custom track"],
@@ -20,7 +20,7 @@
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
         ["done", "Configuration and world map", "v2Checksums and getWorldMap returned data"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
-        ["todo", "Backup and recovery", "Restore after a clean install and an interrupted save"]
+        ["partial", "Backup and recovery", "Local API test passed, in-game restore pending"]
       ]
     },
     {
