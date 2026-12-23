@@ -1,6 +1,6 @@
 # RCT4 Offline Installer
 
-[Download the Android installer](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.0/RCT4-Offline-Installer.apk) · [Release notes](../docs/release-0.2.0.md)
+[Download the Android installer](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.1/RCT4-Offline-Installer.apk) · [Release notes](../docs/release-0.2.1.md)
 
 The installer builds a private game APK from a compatible copy you supply. It runs on Android 8 or later and requests no network, installation or broad storage permissions. Android's file picker handles both the input and the destination. The game itself still uses the original 32-bit ARM engine.
 
@@ -12,6 +12,10 @@ The installer builds a private game APK from a compatible copy you supply. It ru
 4. Keep the app open. When the build finishes, tap **Save RCT4-Offline.apk** and choose Downloads. Keep your input unchanged.
 5. Use Files to open the saved APK on a compatible Android 7+ ARM32 device, or transfer it to a suitable guest. See [device tests](../README.md#test-results). Turn on airplane mode, switch off Wi-Fi and open **RCT4 Offline**. The first start can take a few minutes.
 6. Keep the installer and its app data on the device used to build the game. Use that same installation to make future updates.
+
+**Updating from 0.2.0** — Install the update over the existing installer. Select the same base again and save the new build locally. An older export stays in its original folder. Check the filename and timestamp before opening it.
+
+**If Armbat closes during extraction**, reopen the game and allow the cache to finish loading. If you see placeholders after the park loads, close the game fully and reopen it once. Preserve your save and avoid clearing app data. See the [guest test notes](../README.md#android-17-with-armbat).
 
 Supported input SHA-256 is `3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915`.
 

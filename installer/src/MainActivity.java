@@ -2,6 +2,8 @@ package dev.zaxset.rct4offline.installer;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -43,7 +45,14 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        ready = new File(getCacheDir(), "v2-" + NAME);
+        PackageInfo installer;
+        try {
+            installer = getPackageManager().getPackageInfo(getPackageName(), 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException("Cannot read installer version", e);
+        }
+        // A cache entry can survive an installer update. Only offer this release's build.
+        ready = new File(getCacheDir(), "v" + installer.versionCode + "-" + NAME);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(DARK);
         scroll.setFitsSystemWindows(true);
@@ -51,7 +60,7 @@ public final class MainActivity extends Activity {
         int gutter = dp(24);
         body.setPadding(gutter, dp(26), gutter, dp(26));
         scroll.addView(body);
-        label(body, "OFFLINE INSTALLER   /   0.2.0", 12, MINT, true).setLetterSpacing(0.11f);
+        label(body, "OFFLINE INSTALLER   /   " + installer.versionName, 12, MINT, true).setLetterSpacing(0.11f);
         label(body, "RCT4 Offline", 34, INK, true);
         label(body, "Create a game APK on this device using your own offline base. No internet needed.", 16, SOFT, false);
         LinearLayout panel = column();
@@ -81,13 +90,21 @@ public final class MainActivity extends Activity {
             if (abi.equals("armeabi") || abi.equals("armeabi-v7a")) arm = true;
         }
         label(body, "02   /   DEVICE SUPPORT", 12, arm ? MINT : GOLD, true).setLetterSpacing(0.09f);
-        label(body, arm ? "ARM32 detected" : "ARM32 required to play", 20, INK, true);
-        label(body, arm ? "Open the saved APK in Files to install. Compatibility varies by device."
-                : "You can build here. To play, transfer the result to a compatible ARM32 device or guest.", 15, SOFT, false);
+        if (arm) {
+            label(body, "ARM32 detected", 20, INK, true);
+            label(body, "Open the saved APK in Files to install. Compatibility varies by device.", 15, SOFT, false);
+        } else if (Build.VERSION.SDK_INT >= 31
+                && java.util.Arrays.asList(Build.SUPPORTED_64_BIT_ABIS).contains("arm64-v8a")) {
+            label(body, "ARM64 only", 20, INK, true);
+            label(body, "To try the game, tap + in Armbat and choose the saved APK. Armbat requests access to all files. Tested only in an Android 17 emulator.", 15, SOFT, false);
+        } else {
+            label(body, "ARM32 required to play", 20, INK, true);
+            label(body, "You can build here. Transfer the saved APK to a compatible ARM32 device or guest.", 15, SOFT, false);
+        }
         label(body, "Standard economy  •  Sound and water off", 14, INK, true);
         label(body, "Keep this installer for updates. Removing it erases its signing key. Back up any existing park before changing installations.", 14, SOFT, false);
         setContentView(scroll);
-        finishStep(ready.isFile() ? "Your previous build is ready to save." :
+        finishStep(ready.isFile() ? "Your build for version " + installer.versionName + " is ready to save." :
                 "Allow 900 MB of free space. Your source stays unchanged.", false);
     }
 
@@ -139,7 +156,7 @@ public final class MainActivity extends Activity {
             try {
                 if (request == PICK) {
                     createGame(uri);
-                    done("Ready. Save the APK to Downloads, then open it in Files on a compatible device.", false);
+                    done("Ready. Save the APK to Downloads, then follow the device instructions below.", false);
                 } else {
                     stage("Saving your game APK…");
                     try (InputStream in = new FileInputStream(ready);

@@ -2,11 +2,11 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.0/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.0.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.1/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.1.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy. Sound and water rendering are off.
 
-**Android 17 can build the APK offline.** On the Android 17 emulator, Armbat 0.2.2 opened a playable park in airplane mode. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
+**Android 17 emulator test passed in airplane mode.** With Armbat 0.2.2, a new park launched on the first attempt, completed a ride across a restart and reached level 2. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
 [Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
@@ -20,11 +20,23 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
-The Android 17 installer rejected an unsupported APK and exported a game APK using the supported base in airplane mode. The device kept its signing key across an installer update. All 1,708 uncompressed payload entries matched the desktop build byte for byte. [Check an export](installer/README.md#check-a-phone-export).
+**Clean install, 0.2.1.** An Android 17 API 37 emulator had a fresh Armbat 0.2.2 profile, airplane mode on and both Wi-Fi and mobile data off. The installer was updated from 0.2.0 before importing the game. The new build closed both ZIP readers explicitly. The guest extracted 32 art packs, prepared 39 starter files and reached the park on the first launch. The first save arrived about 50 seconds after the server started. The crash buffer was empty.
+
+The test park started with 100,000 coins and 1,000 tickets. Panning to open land before selecting **Build → Attractions → Roundabout** enabled placement. The exported save showed 98,500 coins, 35 objects and construction at cell (2, 0). The game was force-stopped during the 30-second build.
+
+On the next launch the server measured **31 seconds** since the last save and credited **19 coins**, bringing the balance to 98,519. The debugger matched every object ID, position and rotation, along with level, XP and 1,000 tickets. Tapping the completion check raised the park to level 2. The next export confirmed 30 XP, 1,005 tickets, 35 objects and 98,519 coins. The crash buffer stayed empty through the restart. Connecting the queue and verifying guest use remain open.
+
+### Installer and earlier guest tests
+
+On Android 17, the installer rejected an unsupported APK and exported a game APK using the supported base in airplane mode. The device kept its signing key across an installer update. All 1,708 uncompressed payload entries matched the desktop build byte for byte. [Check an export](installer/README.md#check-a-phone-export).
 
 The test used an API 37 x86_64 emulator with ARM64 translation, Armbat 0.2.2 and the APK exported by the installer. This runtime already had a park from earlier builds. The new build recovered 33 missing or incomplete files from four cached archives. The hostel image matched the source checksum. Roads, the gift shop and the ice cream stand appeared again.
 
-With Wi-Fi and data off, the first restart added 104 coins over 218 seconds. The save recorded 100,104 coins and 34 objects. Panning to empty land, opening **Build → Attractions** and confirming a Ferris wheel cost 5,000 coins. The next save held 95,104 coins, 1,000 tickets and 35 objects. The wheel was under construction at cell (5, 0). After a force-stop and a second cold launch, the balance rose by 24 coins to **95,128**. The server measured 37 seconds. All 35 object IDs, positions and rotations still matched, including the wheel. Tickets remained at 1,000.
+With Wi-Fi and data off, the first restart added 104 coins over 218 seconds. The save recorded 100,104 coins and 34 objects. Panning to empty land, opening **Build → Attractions** and confirming a Ferris wheel cost 5,000 coins. The next save held 95,104 coins, 1,000 tickets and 35 objects. The wheel was under construction at cell (5, 0). After a force-stop and a second cold launch, the balance rose by 24 coins to **95,128**. The server measured 37 seconds. All 35 object IDs, positions and rotations still matched, including the wheel. Tickets remained at 1,000. After the 180-second timer finished, tapping the green check brought the park to **level 2 with 90 XP and 1,005 tickets**. The save still held all 35 objects and 95,128 coins.
+
+During development, a second test moved the guest files aside while keeping the runtime's preferences. With 0.2.0, Armbat closed once with a ZIP close error (`EIO`). Reopening the game finished extraction. The new park saved normally, but four starter packs still showed loading placeholders across another restart. On the same guest, **a 0.2.1 test build rebuilt all four archives and prepared 39 files**. The roads, hostel, gift shop and ice cream stand rendered. All 34 object positions and rotations matched. The balance rose from 100,019 to 100,111 in 168 seconds.
+
+**Do not rely on copying the Armbat folder as a backup.** When the previous folder was put back, runtime preferences still pointed to the second park. Both test saves were preserved separately. In a controlled emulator test, replaying the saved park and player data through the local game server restored level 2. The game saved again with the same 35 objects, 90 XP, 1,005 tickets and 95,128 coins. This test used a lab snapshot. The public backup tool only tests restores in the isolated diagnostics app.
 
 This emulator occasionally showed a black screen or an Android wait dialog during startup. Selecting **Wait** allowed loading to continue. The game appeared in a letterboxed region on a 1080 × 1920 display. A 540 × 960 test showed cropped loading graphics. Frame rate, extended play and physical phones still need testing.
 
@@ -55,7 +67,7 @@ The fifth launch used the renamed game on Android 7.1.1. After 1,999 seconds the
 
 ### Recover interrupted downloads
 
-If the game stops during extraction, a partial PNG can crash the next launch. The startup check looks for missing or shorter PNG and JSON entries in the cached hostel, gift shop, ice cream stand and first road packs. It requires an intact local ZIP. An existing file must match the beginning of the archived copy. The check verifies size and CRC before replacing the incomplete file. It leaves park saves alone.
+If the game stops during extraction, a partial PNG can crash the next launch. The startup check looks for missing or shorter PNG and JSON entries in the cached hostel, gift shop, ice cream stand and first road packs. Starting in 0.2.1, the unpack worker also asks the local adapter to regenerate absent starter ZIPs from the bundled building sheets. This helps when a runtime remembers the download but has lost the files. The repair step requires an intact local ZIP. An existing file must match the beginning of the archived copy. The check verifies size and CRC before replacing the incomplete file. It leaves park saves alone.
 
 ## Offline earnings
 
@@ -135,7 +147,7 @@ For the specific water rendering crash above, combine `--silent --no-water` to p
 
 ### How the server works
 
-- [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. It reports the app package, save presence and last launch's elapsed seconds and earnings.
+- [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. It reports the app package, save presence, starter image and atlas pair count, elapsed seconds and earnings on the last launch.
 - [OfflineProgress.java](src/OfflineProgress.java) records the balance and clock in a single local preferences commit, then updates the server copies. An interrupted copy can be retried without awarding the same interval twice.
 - [ParkHttp.java](src/ParkHttp.java) reads query parameters and form submissions, limits request sizes and returns JSON.
 - [build.py](build.py) replaces the local HTTP implementation, skips legacy AppsFlyer and Crashlytics startup calls, disables analytics callbacks in the event tracker, rebuilds the APK and verifies its signature. Other third-party SDKs remain present. Use airplane mode for offline tests.
@@ -157,6 +169,14 @@ py -3 debug.py --apk $apk --tools $tools --json-jar "D:\Tools\json-20240303.jar"
 adb devices
 py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
 ```
+
+For a game running inside Armbat, add `--armbat` to the device command.
+
+```powershell
+py -3 debug.py --serial SERIAL --armbat --capture
+```
+
+Guest mode checks the guest process and the game server identity before capturing the foreground guest activity. Android 17 can leave a default route through `dummy0` in airplane mode. The debugger ignores that interface and flags external default routes. A historical crash warning may refer to an earlier run. The starter cache check counts nonempty primary image and atlas pairs. Inspect the screen for missing textures even when all four are present.
 
 The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It compares building positions, rotations, coaster rails, level, XP, tickets and coins. A moving train and ride condition still need visual checks. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
 

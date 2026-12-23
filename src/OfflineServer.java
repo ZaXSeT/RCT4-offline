@@ -41,6 +41,26 @@ public final class OfflineServer {
         worker.start();
     }
 
+    // Called on the client's common exit after every extraction attempt.
+    public static void closeArchive(java.util.zip.ZipFile archive) {
+        if (archive == null) return;
+        try {
+            archive.close();
+        } catch (IOException error) {
+            Log.w(TAG, "Archive close failed after extraction", error);
+        }
+    }
+
+    // Called on the base's unpack worker, never on the UI thread.
+    static void finishTextures() {
+        try {
+            int count = TextureCache.prepare(filesDir(), Assets::synthesize);
+            if (count > 0) Log.i(TAG, "Prepared starter texture files: " + count);
+        } catch (IOException | RuntimeException error) {
+            Log.w(TAG, "Starter textures unavailable: " + error.getClass().getSimpleName());
+        }
+    }
+
     // Opt-in workaround for devices whose audio service returns an invalid buffer.
     private static void configureAudio() {
         try (InputStream config = ctx.getAssets().open("park-audio.conf")) {

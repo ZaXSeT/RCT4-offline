@@ -54,13 +54,39 @@ def compare(before, after, credit=0):
     return "pass", "Save comparison", "Objects, tracks, level, XP, tickets and coins match the baseline"
 
 
-def crash_check(log):
+def has_default_route(routes):
+    # Android 17 can retain a dummy interface even with both radios disabled.
+    return any(not re.match(r"^default dev dummy0(?: |$)", line)
+               for line in routes.splitlines() if line.startswith("default "))
+
+
+def game_window(windows, armbat):
+    component = (r"dev\.armbat/(?:dev\.armbat)?\.GuestActivity(?=[}\s]|$)"
+                 if armbat else re.escape(PACKAGE) + "/")
+    return any("mCurrentFocus=" in line and re.search(r"(?<![\w.])" + component, line)
+               for line in windows.splitlines())
+
+
+def starter_check(health):
+    count = health.get("starterPacks")
+    name = "Starter textures"
+    if type(count) is not int or not 0 <= count <= 4:
+        return "skip", name, "Starter cache information requires game patch 0.2.1 or later"
+    if count < 4:
+        return "warn", name, f"{count}/4 image and atlas pairs present. Wait for extraction and reopen the game."
+    return "pass", name, "4/4 primary image and atlas pairs present. Confirm rendering on screen."
+
+
+def crash_check(log, armbat=False):
     name = "Recent crash log"
-    blocks = re.split(r"(?=>>> [\w.]+ <<<|Process: [\w.]+, PID:)", log)
+    package = "dev.armbat:guest" if armbat else PACKAGE
+    blocks = re.split(r"(?=>>> [\w.:]+ <<<|Process: [\w.:]+, PID:)", log)
     own = "\n".join(b[:24000] for b in blocks if b.startswith(
-        (f">>> {PACKAGE} <<<", f"Process: {PACKAGE}, PID:")))
+        (f">>> {package} <<<", f"Process: {package}, PID:")))
     if own:
         for marker, hint in (
+            ("close failed: EIO", "File close error — reopen and check extraction"),
+            ("bad adaptive filter value", "Partial image in the texture cache — restart once to recover"),
             ("WaterBatch", "Water renderer — test --silent --no-water"),
             ("Invalid audio buffer size", "OpenAL audio — test --silent"),
             ("Must Initialize Fabric", "Legacy analytics — rebuild with the current builder"),
@@ -85,9 +111,16 @@ def inspect_device(args, folder, number, baseline):
     def shell(cmd, timeout=45):
         return adb("shell", cmd, timeout=timeout).decode("utf-8", "replace").strip()
 
+    armbat = getattr(args, "armbat", False)
+    process = "dev.armbat:guest" if armbat else PACKAGE
+    health = {}
+
     def focused():
-        windows = shell("dumpsys window windows | grep mCurrentFocus")
-        return PACKAGE + "/" in windows
+        if armbat and (health.get("package") != PACKAGE or health.get("ready") is not True
+                       or shell("pidof " + process) != pid):
+            return False
+        windows = shell("dumpsys window | grep mCurrentFocus")
+        return game_window(windows, armbat)
 
     try:
         if adb("get-state").strip() != b"device":
@@ -96,8 +129,8 @@ def inspect_device(args, folder, number, baseline):
             "getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.product.cpu.abilist"
         ).splitlines()
         arm = {"armeabi", "armeabi-v7a"}.intersection(abis.split(","))
-        rows.append(("pass" if arm else "warn", "Android runtime",
-                     f"Android {version} / API {api} / {abis}" + ("" if arm else " / No direct ARM32 support")))
+        rows.append(("pass" if arm or armbat else "warn", "Android runtime",
+                     f"Android {version} / API {api} / {abis}" + (" / Armbat guest" if armbat else "" if arm else " / No direct ARM32 support")))
     except ERRORS:
         return [("fail", "Android runtime", "Check adb devices, serial and USB authorization")], None, None
 
@@ -105,15 +138,14 @@ def inspect_device(args, folder, number, baseline):
         routes = shell("ip route show table all")
         mode = shell("settings get global airplane_mode_on; settings get global wifi_on; "
                      "settings get global mobile_data", timeout=150).splitlines()
-        offline = mode == ["1", "0", "0"] and bool(routes) and not re.search(
-            r"(?m)^default (via|dev) ", routes)
+        offline = mode == ["1", "0", "0"] and bool(routes) and not has_default_route(routes)
         rows.append(("pass" if offline else "warn", "Offline settings",
-                     "Airplane mode on, Wi-Fi and mobile data off, no default route detected"
+                     "Airplane mode on, Wi-Fi and mobile data off, no external default route detected"
                      if offline else "Offline conditions not confirmed. Check radios and default routes."))
     except ERRORS:
         rows.append(("warn", "Offline settings", "Could not verify radio state"))
     try:
-        pid = shell("pidof " + PACKAGE)
+        pid = shell("pidof " + process)
         if not pid:
             raise RuntimeError()
         rows.append(("pass", "Game process", "Process running"))
@@ -123,9 +155,14 @@ def inspect_device(args, folder, number, baseline):
         try:
             if shell("pidof dev.park.localtest || true"):
                 raise RuntimeError("Close the server test app first")
-            health = {}
-            profile = summarize(backup.export(args.adb, args.serial, health.update))
+            def check_health(value):
+                if armbat and (value.get("package") != PACKAGE or value.get("ready") is not True):
+                    raise RuntimeError("The RCT4 Offline guest did not respond")
+                health.update(value)
+
+            profile = summarize(backup.export(args.adb, args.serial, check_health))
             rows.append(("pass", "Local server", "Health and park state returned over loopback"))
+            rows.append(starter_check(health))
             premium = profile["tickets"]
             balance = f"{premium:,} tickets" if type(premium) is int else "Tickets unavailable"
             rows.append(("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
@@ -157,7 +194,7 @@ def inspect_device(args, folder, number, baseline):
                 rows.append(("warn", "Screen capture", "Game focus or PNG capture not confirmed"))
     try:
         log = shell("logcat -b crash -d", timeout=65)
-        rows.append(crash_check(log[-200000:]))
+        rows.append(crash_check(log[-200000:], armbat))
     except ERRORS:
         rows.append(("warn", "Recent crash log", "Crash buffer unavailable or timed out"))
     return rows, profile, frame
@@ -199,6 +236,7 @@ def main():
     parser.add_argument("--json-jar", type=Path, help="Local org.json JAR for offline economy tests")
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--serial", help="Include a running game on this ADB device")
+    parser.add_argument("--armbat", action="store_true", help="Check the Armbat guest and its loopback server")
     parser.add_argument("--capture", action="store_true", help="Save local screen captures")
     parser.add_argument("--baseline", type=Path, help="Compare to a local backup.py export")
     parser.add_argument("--samples", type=int, default=1)
@@ -206,7 +244,7 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.samples <= 60 or args.interval < 1:
         parser.error("Use 1 to 60 samples and a positive interval")
-    if not args.serial and (args.baseline or args.capture or args.samples != 1):
+    if not args.serial and (args.baseline or args.capture or args.armbat or args.samples != 1):
         parser.error("Device checks require --serial")
     baseline = summarize(args.baseline.read_bytes()) if args.baseline else None
     folder = ROOT / "build" / "diagnostics" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")

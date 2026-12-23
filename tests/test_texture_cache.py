@@ -13,7 +13,18 @@ package com.atari.mobile.rct4m;
 import java.io.File;
 public class RecoverTest {
     public static void main(String[] args) throws Exception {
-        System.out.println(TextureCache.recover(new File(args[0])));
+        File root = new File(args[0]);
+        if (args.length == 1) {
+            System.out.println(TextureCache.recover(root));
+            return;
+        }
+        int prepared = TextureCache.prepare(root, (textures, filename) -> {
+            if (!textures.getName().equals("Textures")) throw new AssertionError();
+            if (filename.equals("ice_cream_stand_high.zip")) throw new java.io.IOException();
+            if (filename.equals("road_1_high.zip")) throw new AssertionError("Existing ZIP requested");
+            return java.nio.file.Files.readAllBytes(new File(root, filename).toPath());
+        });
+        System.out.println(prepared + "/" + TextureCache.available(root));
     }
 }
 """
@@ -21,6 +32,32 @@ public class RecoverTest {
 
 @unittest.skipUnless(shutil.which("javac") and shutil.which("java"), "JDK required")
 class TextureCacheTest(unittest.TestCase):
+    def test_create_missing_packs_after_extraction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "Bundle/Tycoon/Textures/buildings"
+            folder.mkdir(parents=True)
+            (folder / "road_1.zip").write_bytes(b"existing")
+            with ZipFile(root / "hostel_high.zip", "w") as archive:
+                for name in ("hostel.json", "spritesheet.json", "spritesheet.png"):
+                    archive.writestr("hostel/" + name, b"synthetic")
+            with ZipFile(root / "gift_shop_high.zip", "w") as archive:
+                archive.writestr("hostel/spritesheet.png", b"wrong directory")
+            harness = root / "RecoverTest.java"
+            harness.write_text(HARNESS)
+            subprocess.run(["javac", "--release", "8", "-d", tmp,
+                            ROOT / "src/TextureCache.java", harness], check=True)
+            command = ["java", "-cp", tmp, "com.atari.mobile.rct4m.RecoverTest", tmp, "prepare"]
+            self.assertEqual(subprocess.check_output(command).strip(), b"0/0")
+            (folder / "buildings_0_v16").mkdir()
+            self.assertEqual(subprocess.check_output(command).strip(), b"3/1")
+            self.assertEqual(subprocess.check_output(command).strip(), b"0/1")
+            self.assertEqual((folder / "hostel/spritesheet.png").read_bytes(), b"synthetic")
+            self.assertEqual((folder / "road_1.zip").read_bytes(), b"existing")
+            self.assertFalse((folder / "gift_shop.zip").exists())
+            self.assertFalse((folder / "ice_cream_stand.zip").exists())
+            self.assertFalse(list(folder.rglob("*.tmp")))
+
     def test_restore_only_partial_and_missing_entries(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

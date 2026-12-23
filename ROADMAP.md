@@ -34,8 +34,12 @@ A server response alone cannot pass this milestone.
 - [x] On Android 17 API 37, install the patcher and export the game in airplane mode. Verify direct ARM32 installation fails on a 64-bit-only image.
 - [x] Open the exported APK through Armbat 0.2.2. Recover a truncated hostel image and three missing building directories. Verify the saved 104-coin payout and build a Ferris wheel for 5,000 coins.
 - [x] Force-stop Armbat. Confirm 35 objects retained their positions and rotations and 1,000 tickets survived. Check the second payout of 24 coins over 37 seconds.
-- [ ] Verify first launch on a completely fresh Armbat profile and assess loading time, graphics and input on a physical phone.
-
+- [x] Finish the Ferris wheel in the Android 17 guest. Verify 90 XP, level 2 and a five-ticket reward in the save.
+- [x] Detect Armbat guest crashes, check foreground activity and count the four primary texture pairs in the debugger.
+- [x] Reproduce missing starter archives on an existing guest. Update to 0.2.1, verify 39 recovered files and match all 34 objects after a 92-coin payout.
+- [x] Close both ZIP readers explicitly. Verify a fresh Armbat profile launches on the first attempt with no recorded crash. Build a Roundabout for 1,500 coins.
+- [x] Restart during Roundabout construction. Match 35 objects and the 19-coin gain in 31 seconds. Claim 30 XP and five tickets. Verify the next save and the crash buffer.
+- [ ] Repeat clean starts on more devices and test interruptions during unpacking.
 - [ ] Test direct installation on a physical device with 32-bit ARM support. Record Android version, ABI list, memory page size and build hash.
 - [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
 - [ ] Evaluate [Armbat and an ARM32 guest](README.md#test-on-an-arm64-only-phone) on a 64-bit-only phone. Repeat the park test with networking disabled.
@@ -49,6 +53,7 @@ A server response alone cannot pass this milestone.
 - [x] Add a versioned local snapshot exporter and test a [private backup server](cloud/README.md) locally with synthetic data.
 - [x] Verify the exported snapshot against a park modified through game controls.
 - [x] Restore a real export to a separate Android 7.1.1 diagnostics app. Restart that app and verify the park and player data with the read-only comparison.
+- [x] Verify that a folder copy alone can conflict with runtime preferences. In a lab guest, replay a level 2 snapshot and verify all 35 objects after the next autosave.
 - [ ] Restore an exported park into an empty test installation and verify gameplay.
 - [ ] After offline play works, test an optional owner-hosted backup over HTTPS. Confirm the game still works when the service is unavailable.
 - [x] Simulate a failed file replacement. Verify that the old contents remain readable.
@@ -67,6 +72,7 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Test price conversion and level rewards in Java. Verify that applying the same prices twice leaves costs stable.
 - [x] Check the updated Android cache. All 127 building entries have zero ticket cost and levels 2–60 grant at least five tickets each in the configuration.
 - [x] Open the six-tile marketplace through Armbat and select a Ferris wheel from Attractions.
+- [x] Claim the level 2 ticket award in airplane mode. The balance increased from 1,000 to 1,005 without a purchase.
 - [ ] Check every store button, pack, promotion, payment prompt and rewarded offer in the game.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
@@ -102,7 +108,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.0.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.0)
+[Release notes](docs/release-0.2.1.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.1)
 
 ## Updating the chart
 

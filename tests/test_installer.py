@@ -21,6 +21,29 @@ class InstallerTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build.label_resources(invalid)
 
+    def test_both_zip_overloads_close_after_extraction(self):
+        sample = """.method public unzip(Ljava/lang/String;Ljava/io/File;%s)V
+    .locals 7
+    :try_start_0
+    new-instance v3, Ljava/util/zip/ZipFile;
+    invoke-direct {v3, p1}, Ljava/util/zip/ZipFile;-><init>(Ljava/lang/String;)V
+    :exit
+    return-void
+.end method
+"""
+        readers = sample % "" + sample % "Z"
+        patched = build.close_extracted_archives(readers)
+        self.assertEqual(patched.count("->closeArchive("), 2)
+        for method in patched.split(".end method")[:2]:
+            self.assertLess(method.index("const/4 v7"), method.index(":try_start_0"))
+            self.assertLess(method.index("-><init>"), method.index("move-object v7, v3"))
+            self.assertLess(method.index(":exit"), method.index("->closeArchive"))
+            self.assertLess(method.index("->closeArchive"), method.index("return-void"))
+        for invalid in (sample % "Z", patched, readers.replace("v3", "v7"),
+                        readers.replace(":exit", ":exit\n    return-void")):
+            with self.assertRaises(ValueError):
+                build.close_extracted_archives(invalid)
+
     def test_unknown_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             build.remove_billing(bytes(64))

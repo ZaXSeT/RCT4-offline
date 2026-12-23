@@ -117,6 +117,31 @@ def omit_ambient_audio(data):
     return data[:offset] + bytes.fromhex("7047") + data[offset+2:]
 
 
+def close_extracted_archives(raw):
+    """Close both client ZIP readers before the expansion file can be removed."""
+    constructor = "    invoke-direct {v3, p1}, Ljava/util/zip/ZipFile;-><init>(Ljava/lang/String;)V"
+    release = "    invoke-static {v7}, Lcom/atari/mobile/rct4m/OfflineServer;->closeArchive(Ljava/util/zip/ZipFile;)V"
+
+    def patch(match):
+        method = match[0]
+        if (any(method.count(anchor) != 1 for anchor in (
+                "    .locals 7\n", "    :try_start_0\n", constructor, "    return-void\n"))
+                or re.search(r"\bv(?:[7-9]|[1-9]\d+)\b", method)):
+            raise ValueError("Unexpected ZIP reader registers")
+        # v3 can be uninitialized on a constructor exception. v7 is null until
+        # the constructor succeeds and is live on both paths to the common exit.
+        return (method.replace("    .locals 7\n", "    .locals 8\n")
+                .replace("    :try_start_0\n", "    const/4 v7, 0x0\n    :try_start_0\n")
+                .replace(constructor, constructor + "\n    move-object v7, v3")
+                .replace("    return-void\n", release + "\n    return-void\n"))
+
+    result, count = re.subn(r"^\.method public unzip\(Ljava/lang/String;Ljava/io/File;Z?\)V\n"
+                            r"[\s\S]*?^\.end method", patch, raw, flags=re.MULTILINE)
+    if count != 2:
+        raise ValueError("Unexpected ZIP reader count")
+    return result
+
+
 def assemble(tmp, base, apktool, tools, android):
     classes = tmp / "classes"
     classes.mkdir()
@@ -181,6 +206,8 @@ def assemble(tmp, base, apktool, tools, android):
     lines = callback.read_text(encoding="utf-8").splitlines()
     callback.write_text("\n".join(line for line in lines if "->initCrashlytics()V" not in line)
                         + "\n", encoding="utf-8")
+    reader = folder / "ZipHelper.smali"
+    reader.write_text(close_extracted_archives(reader.read_text(encoding="utf-8")), encoding="utf-8")
     store.patch_client(folder)
     run("java", "-Xmx900m", "-jar", apktool, "b", main, "-o", tmp / "clean.apk")
     with ZipFile(tmp / "clean.apk") as z:
@@ -190,6 +217,21 @@ def assemble(tmp, base, apktool, tools, android):
     server = decode("server", (tmp / "classes.dex").read_bytes())
     target = original / "smali" / PACKAGE
     store.remove_adapter_shop(target)
+    # Reuse the offline base's own pack generator after its extraction worker
+    # finishes. Some guest runtimes retain download flags after cache loss.
+    assets = target / "Assets.smali"
+    factory = ".method private static synthesize(Ljava/io/File;Ljava/lang/String;)[B"
+    raw = assets.read_text(encoding="utf-8")
+    if raw.count(factory) != 1:
+        raise ValueError("Unexpected offline pack generator")
+    assets.write_text(raw.replace(factory, factory.replace("private ", "")), encoding="utf-8")
+    worker = target / "Assets$1.smali"
+    raw = worker.read_text(encoding="utf-8")
+    unpack = "    invoke-static {}, Lcom/atari/mobile/rct4m/Assets;->access$000()V"
+    if raw.count(unpack) != 1:
+        raise ValueError("Unexpected extraction worker")
+    worker.write_text(raw.replace(unpack, unpack +
+        "\n    invoke-static {}, Lcom/atari/mobile/rct4m/OfflineServer;->finishTextures()V"), encoding="utf-8")
     state = target / "State.smali"
     raw = state.read_text(encoding="utf-8")
     signature = ".method static declared-synchronized write(Ljava/lang/String;Ljava/lang/String;)V"

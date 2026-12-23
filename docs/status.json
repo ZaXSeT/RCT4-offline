@@ -30,7 +30,7 @@
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
         ["done", "Configuration and world map", "v2Checksums and getWorldMap returned data"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
-        ["partial", "Backup and recovery", "Restored a real park in diagnostics, game recovery pending"]
+        ["partial", "Backup and recovery", "Level 2 recovered in the lab, phone restore pending"]
       ]
     },
     {
@@ -39,9 +39,10 @@
         ["done", "Local APK build", "Signed package verified with APK Signature Schemes v1 to v3"],
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
-        ["partial", "Android 17", "Armbat recovered 33 files, then paid 104 and 24 coins"],
+        ["done", "Android 17 clean start", "Armbat loaded 32 art packs on the first launch"],
+        ["partial", "Android 17", "Roundabout finished, 35 objects kept and 19 coins earned"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
-        ["partial", "64-bit-only gameplay", "Armbat kept 35 objects and a wheel, phone test pending"]
+        ["partial", "64-bit-only gameplay", "Armbat saved level 2 and 1,005 tickets, phone test pending"]
       ]
     },
     {
@@ -50,7 +51,7 @@
         ["done", "Build without game files", "27 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "Installer kept its signing key, phone game upgrade pending"]
+        ["partial", "Check updates", "0.2.1 kept the signing key, physical device test pending"]
       ]
     },
     {
@@ -58,7 +59,7 @@
       "items": [
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
         ["partial", "Remove purchases", "Billing permission removed, full screen audit pending"],
-        ["partial", "Replace paid rewards", "127 coin-only building entries, full unlock audit pending"],
+        ["partial", "Replace paid rewards", "Level 2 awarded five tickets, full unlock audit pending"],
         ["partial", "Balance the economy", "Early costs and income measured, longer playtests pending"],
         ["partial", "Protect existing parks", "Level, XP, tickets and layout kept, late unlocks untested"]
       ]

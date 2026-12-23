@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1576" viewBox="0 0 920 1576" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1603" viewBox="0 0 920 1603" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 83%, Offline progress 100%, Offline server 92%, Android compatibility 50%, Android installer preview 88%, Gameplay without microtransactions 60%</desc>
+<desc id="desc">Playable park 83%, Offline progress 100%, Offline server 92%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 60%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
@@ -70,12 +70,12 @@
 <text x="876" y="769" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Park name and 41 building entries survived restart</text>
 <circle cx="52" cy="791" r="6" fill="#d29922"/>
 <text x="68" y="796" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Backup and recovery</text>
-<text x="876" y="796" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Restored a real park in diagnostics, game recovery pending</text>
-<rect x="24" y="844" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="876" y="796" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 2 recovered in the lab, phone restore pending</text>
+<rect x="24" y="844" width="872" height="280" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="877" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android compatibility</text>
-<text x="876" y="877" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">50%</text>
+<text x="876" y="877" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">57%</text>
 <rect x="44" y="890" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="890" width="416.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="890" width="475.43" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="925" r="6" fill="#3fb950"/>
 <text x="68" y="930" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Local APK build</text>
 <text x="876" y="930" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signed package verified with APK Signature Schemes v1 to v3</text>
@@ -85,51 +85,54 @@
 <circle cx="52" cy="979" r="6" fill="#6e7681"/>
 <text x="68" y="984" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Direct installation</text>
 <text x="876" y="984" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test on a physical Android device with ARM32 support</text>
-<circle cx="52" cy="1006" r="6" fill="#d29922"/>
-<text x="68" y="1011" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
-<text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Armbat recovered 33 files, then paid 104 and 24 coins</text>
+<circle cx="52" cy="1006" r="6" fill="#3fb950"/>
+<text x="68" y="1011" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17 clean start</text>
+<text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Armbat loaded 32 art packs on the first launch</text>
 <circle cx="52" cy="1033" r="6" fill="#d29922"/>
-<text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
-<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
+<text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
+<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Roundabout finished, 35 objects kept and 19 coins earned</text>
 <circle cx="52" cy="1060" r="6" fill="#d29922"/>
-<text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
-<text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Armbat kept 35 objects and a wheel, phone test pending</text>
-<rect x="24" y="1113" width="872" height="199" rx="9" fill="#161b22" stroke="#30363d"/>
-<text x="44" y="1146" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android installer preview</text>
-<text x="876" y="1146" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">88%</text>
-<rect x="44" y="1159" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1159" width="728.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
-<circle cx="52" cy="1194" r="6" fill="#3fb950"/>
-<text x="68" y="1199" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build without game files</text>
-<text x="876" y="1199" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 27 patch records and no bundled game or expansion</text>
+<text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
+<text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
+<circle cx="52" cy="1087" r="6" fill="#d29922"/>
+<text x="68" y="1092" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
+<text x="876" y="1092" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Armbat saved level 2 and 1,005 tickets, phone test pending</text>
+<rect x="24" y="1140" width="872" height="199" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="1173" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android installer preview</text>
+<text x="876" y="1173" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">88%</text>
+<rect x="44" y="1186" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="1186" width="728.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="1221" r="6" fill="#3fb950"/>
-<text x="68" y="1226" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check the input</text>
-<text x="876" y="1226" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Unsupported APK rejected on Android 17 in airplane mode</text>
+<text x="68" y="1226" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build without game files</text>
+<text x="876" y="1226" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 27 patch records and no bundled game or expansion</text>
 <circle cx="52" cy="1248" r="6" fill="#3fb950"/>
-<text x="68" y="1253" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Export a signed APK</text>
-<text x="876" y="1253" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
-<circle cx="52" cy="1275" r="6" fill="#d29922"/>
-<text x="68" y="1280" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
-<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Installer kept its signing key, phone game upgrade pending</text>
-<rect x="24" y="1328" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
-<text x="44" y="1361" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
-<text x="876" y="1361" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">60%</text>
-<rect x="44" y="1374" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1374" width="499.2" height="10" rx="5" fill="#3fb950" stroke="none"/>
-<circle cx="52" cy="1409" r="6" fill="#3fb950"/>
-<text x="68" y="1414" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
-<text x="876" y="1414" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
-<circle cx="52" cy="1436" r="6" fill="#d29922"/>
-<text x="68" y="1441" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Remove purchases</text>
-<text x="876" y="1441" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Billing permission removed, full screen audit pending</text>
+<text x="68" y="1253" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check the input</text>
+<text x="876" y="1253" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Unsupported APK rejected on Android 17 in airplane mode</text>
+<circle cx="52" cy="1275" r="6" fill="#3fb950"/>
+<text x="68" y="1280" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Export a signed APK</text>
+<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
+<circle cx="52" cy="1302" r="6" fill="#d29922"/>
+<text x="68" y="1307" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
+<text x="876" y="1307" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.1 kept the signing key, physical device test pending</text>
+<rect x="24" y="1355" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="1388" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
+<text x="876" y="1388" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">60%</text>
+<rect x="44" y="1401" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="1401" width="499.2" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<circle cx="52" cy="1436" r="6" fill="#3fb950"/>
+<text x="68" y="1441" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
+<text x="876" y="1441" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
 <circle cx="52" cy="1463" r="6" fill="#d29922"/>
-<text x="68" y="1468" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
-<text x="876" y="1468" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 127 coin-only building entries, full unlock audit pending</text>
+<text x="68" y="1468" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Remove purchases</text>
+<text x="876" y="1468" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Billing permission removed, full screen audit pending</text>
 <circle cx="52" cy="1490" r="6" fill="#d29922"/>
-<text x="68" y="1495" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Balance the economy</text>
-<text x="876" y="1495" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Early costs and income measured, longer playtests pending</text>
+<text x="68" y="1495" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
+<text x="876" y="1495" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 2 awarded five tickets, full unlock audit pending</text>
 <circle cx="52" cy="1517" r="6" fill="#d29922"/>
-<text x="68" y="1522" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
-<text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level, XP, tickets and layout kept, late unlocks untested</text>
+<text x="68" y="1522" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Balance the economy</text>
+<text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Early costs and income measured, longer playtests pending</text>
+<circle cx="52" cy="1544" r="6" fill="#d29922"/>
+<text x="68" y="1549" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
+<text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level, XP, tickets and layout kept, late unlocks untested</text>
 </g>
 </svg>

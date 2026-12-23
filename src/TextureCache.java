@@ -9,6 +9,60 @@ import java.util.zip.ZipFile;
 final class TextureCache {
     private static final int MAX_BYTES = 16 * 1024 * 1024;
 
+    private static final String[] STARTERS = {"hostel", "ice_cream_stand", "gift_shop", "road_1"};
+
+    interface Generator {
+        byte[] create(File textures, String filename) throws IOException;
+    }
+
+    // If a guest still has download flags but lost its cache, the client never
+    // requests these ZIPs again. Generate only absent packs from local sheets.
+    static int prepare(File files, Generator generator) throws IOException {
+        File root = new File(files.getCanonicalFile(), "Bundle/Tycoon/Textures/buildings");
+        if (!root.equals(root.getCanonicalFile()) || !root.isDirectory()) return 0;
+        File source = new File(root, "buildings_0_v16");
+        if (!source.equals(source.getCanonicalFile()) || !source.isDirectory()) return 0;
+        boolean created = false;
+        for (String dir : STARTERS) {
+            File pack = new File(root, dir + ".zip");
+            if (pack.exists() || !pack.equals(pack.getCanonicalFile())) continue;
+            try {
+                byte[] data = generator.create(root.getParentFile(), dir + "_high.zip");
+                if (data == null || data.length == 0 || data.length > MAX_BYTES) continue;
+                File temp = File.createTempFile("starter-", ".tmp", root);
+                try {
+                    try (OutputStream stream = new FileOutputStream(temp)) {
+                        stream.write(data);
+                    }
+                    // Do not publish a partial archive or an unrelated pack.
+                    try (ZipFile archive = new ZipFile(temp)) {
+                        if (archive.size() > 64 || archive.getEntry(dir + "/spritesheet.png") == null
+                                || archive.getEntry(dir + "/spritesheet.json") == null
+                                || archive.getEntry(dir + "/" + dir +
+                                        ("road_1".equals(dir) ? "_0" : "") + ".json") == null) continue;
+                    }
+                    if (!pack.exists() && temp.renameTo(pack)) created = true;
+                } finally {
+                    temp.delete();
+                }
+            } catch (IOException ignored) {
+                // Allow other starter packs to finish and retry on a later launch.
+            }
+        }
+        return created ? recover(files) : 0;
+    }
+
+    static int available(File files) {
+        int count = 0;
+        File root = new File(files, "Bundle/Tycoon/Textures/buildings");
+        for (String dir : STARTERS) {
+            File folder = new File(root, dir);
+            if (new File(folder, "spritesheet.png").length() > 0
+                    && new File(folder, "spritesheet.json").length() > 0) count++;
+        }
+        return count;
+    }
+
     static int recover(File files) throws IOException {
         File root = new File(files.getCanonicalFile(), "Bundle/Tycoon/Textures/buildings");
         if (!root.equals(root.getCanonicalFile())) return 0;
@@ -16,7 +70,7 @@ final class TextureCache {
         // The starter park downloads these individual archives separately from
         // the versioned, multi-building packs. Never scan or extract other ZIPs.
         long remaining = 48L * 1024 * 1024;
-        for (String dir : new String[]{"hostel", "ice_cream_stand", "gift_shop", "road_1"}) {
+        for (String dir : STARTERS) {
             File pack = new File(root, dir + ".zip");
             File folder = new File(root, dir);
             try {

@@ -30,6 +30,7 @@ final class OfflineProgress {
     static String health(Context ctx) throws JSONException {
         return new JSONObject().put("service", "park-local").put("ready", true)
                 .put("package", ctx.getPackageName()).put("hasSave", hasSave())
+                .put("starterPacks", TextureCache.available(ctx.getFilesDir()))
                 .put("offlineCoins", coins).put("awaySeconds", seconds).toString();
     }
 

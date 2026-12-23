@@ -53,6 +53,46 @@ class DebugTests(unittest.TestCase):
         log += "\n>>> com.atari.mobile.rct4m <<<\nWaterBatch"
         self.assertIn("--no-water", debug.crash_check(log)[2])
 
+    def test_guest_java_and_native_crashes(self):
+        log = ("FATAL EXCEPTION: FinalizerDaemon\nProcess: dev.armbat:guest, PID: 345\n"
+               "java.io.UncheckedIOException: close failed: EIO (I/O error)")
+        self.assertEqual(debug.crash_check(log)[0], "pass")
+        result = debug.crash_check(log, armbat=True)
+        self.assertEqual(result[0], "warn")
+        self.assertIn("extraction", result[2])
+        native = ">>> dev.armbat:guest <<<\nbad adaptive filter value"
+        self.assertIn("texture", debug.crash_check(native, armbat=True)[2])
+        other = "Process: dev.armbat, PID: 2\n" + ">>> unrelated:guest <<<\nWaterBatch"
+        self.assertEqual(debug.crash_check(other, armbat=True)[0], "pass")
+        self.assertNotIn("Water", debug.crash_check(">>> dev.armbat:guest <<<\n" + other, True)[2])
+
+    def test_only_the_game_window_counts(self):
+        focus = "  mCurrentFocus=Window{1234 u0 %s}"
+        game = focus % "com.atari.mobile.rct4m/.Game"
+        guest = focus % "dev.armbat/dev.armbat.GuestActivity"
+        self.assertTrue(debug.game_window(guest, True))
+        self.assertFalse(debug.game_window(guest, False))
+        self.assertTrue(debug.game_window(game, False))
+        self.assertFalse(debug.game_window(game, True))
+        for name in (".MainActivity", ".GuestActivityOther", "dev.armbat.Other"):
+            self.assertFalse(debug.game_window(focus % ("dev.armbat/" + name), True))
+        self.assertFalse(debug.game_window(guest.replace("mCurrentFocus", "mLastFocus"), True))
+
+    def test_airplane_routes(self):
+        dummy = "default dev dummy0 table dummy proto static metric 1024\n"
+        self.assertFalse(debug.has_default_route(dummy + "local ::1 dev lo"))
+        for route in ("default via 10.0.2.2 dev eth0", "default dev wlan0",
+                      "default dev dummy01", "default via fe80::1 dev rmnet0"):
+            self.assertTrue(debug.has_default_route(dummy + route))
+
+    def test_starter_cache_readiness(self):
+        for invalid in (None, True, -1, 5):
+            self.assertEqual(debug.starter_check({"starterPacks": invalid})[0], "skip")
+        self.assertEqual(debug.starter_check({})[0], "skip")
+        for count in range(4):
+            self.assertEqual(debug.starter_check({"starterPacks": count})[0], "warn")
+        self.assertEqual(debug.starter_check({"starterPacks": 4})[0], "pass")
+
     def test_private_report(self):
         with tempfile.TemporaryDirectory() as path:
             folder = Path(path)

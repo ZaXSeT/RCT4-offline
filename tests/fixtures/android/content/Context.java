@@ -8,5 +8,8 @@ public class Context {
         assert name.equals("rct") && mode == MODE_PRIVATE;
         return store;
     }
+    public java.io.File getFilesDir() {
+        return new java.io.File(System.getProperty("java.io.tmpdir"), "absent-test-textures");
+    }
     public String getPackageName() { return "com.atari.mobile.rct4m"; }
 }
