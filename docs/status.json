@@ -7,17 +7,17 @@
         ["done", "Launch the game", "Silent build reached park selection on Android 7.1 ARM32"],
         ["done", "Enter the park offline", "Interactive park on ARM32 with sound and water off"],
         ["partial", "Build rides and paths", "Ferris wheel and six roads built, guest access pending"],
-        ["partial", "Run the park", "Collected income and ran a train, frequent breakdowns seen"],
+        ["partial", "Run the park", "Three rides operational and train running, guest use pending"],
         ["done", "Design a coaster", "Built an eight-part wooden loop and reloaded the track"],
-        ["done", "Save and resume", "Reloaded 41 objects, a custom track, XP and tickets offline"]
+        ["done", "Save and resume", "Reloaded 42 objects, a custom track, 198 XP and 1,000 tickets"]
       ]
     },
     {
       "name": "Offline progress",
       "items": [
-        ["done", "Income rules", "Checked the hotel and ice cream stand rates in the live park"],
+        ["done", "Income rules", "Checked a hostel, an ice cream stand and two working rides"],
         ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
-        ["done", "Credit coins on restart", "Earned 590 in 2,163 seconds, then 50 in 76 seconds"],
+        ["done", "Credit coins on restart", "Four launches earned 590, 50, 101 and 682 coins"],
         ["done", "Construction time", "Octopus Ride finished while away, 108 to 198 XP on claim"],
         ["done", "Save protection", "JVM test recovered an interrupted write with one payout"]
       ]
@@ -40,7 +40,7 @@
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["partial", "Android 17", "Server passed, 64-bit-only emulator rejected the game"],
-        ["partial", "Browser controls", "Live frame and tap requests worked, high latency on ARM32"],
+        ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
         ["todo", "64-bit-only gameplay", "Verify a playable session on a 64-bit-only phone"]
       ]
     },

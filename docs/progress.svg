@@ -21,13 +21,13 @@
 <text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Ferris wheel and six roads built, guest access pending</text>
 <circle cx="52" cy="226" r="6" fill="#d29922"/>
 <text x="68" y="231" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Run the park</text>
-<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Collected income and ran a train, frequent breakdowns seen</text>
+<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Three rides operational and train running, guest use pending</text>
 <circle cx="52" cy="253" r="6" fill="#3fb950"/>
 <text x="68" y="258" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Design a coaster</text>
 <text x="876" y="258" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Built an eight-part wooden loop and reloaded the track</text>
 <circle cx="52" cy="280" r="6" fill="#3fb950"/>
 <text x="68" y="285" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
-<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Reloaded 41 objects, a custom track, XP and tickets offline</text>
+<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Reloaded 42 objects, a custom track, 198 XP and 1,000 tickets</text>
 <rect x="24" y="333" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="366" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Offline progress</text>
 <text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">100%</text>
@@ -35,13 +35,13 @@
 <rect x="44" y="379" width="832.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="414" r="6" fill="#3fb950"/>
 <text x="68" y="419" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Income rules</text>
-<text x="876" y="419" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Checked the hotel and ice cream stand rates in the live park</text>
+<text x="876" y="419" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Checked a hostel, an ice cream stand and two working rides</text>
 <circle cx="52" cy="441" r="6" fill="#3fb950"/>
 <text x="68" y="446" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Limits and clock checks</text>
 <text x="876" y="446" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Tested storage caps, eight hours, clock rollback and repeat reads</text>
 <circle cx="52" cy="468" r="6" fill="#3fb950"/>
 <text x="68" y="473" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Credit coins on restart</text>
-<text x="876" y="473" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Earned 590 in 2,163 seconds, then 50 in 76 seconds</text>
+<text x="876" y="473" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Four launches earned 590, 50, 101 and 682 coins</text>
 <circle cx="52" cy="495" r="6" fill="#3fb950"/>
 <text x="68" y="500" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Construction time</text>
 <text x="876" y="500" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Octopus Ride finished while away, 108 to 198 XP on claim</text>
@@ -90,7 +90,7 @@
 <text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Server passed, 64-bit-only emulator rejected the game</text>
 <circle cx="52" cy="1033" r="6" fill="#d29922"/>
 <text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
-<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Live frame and tap requests worked, high latency on ARM32</text>
+<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
 <circle cx="52" cy="1060" r="6" fill="#6e7681"/>
 <text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
 <text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Verify a playable session on a 64-bit-only phone</text>

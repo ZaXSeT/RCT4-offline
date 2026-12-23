@@ -17,7 +17,7 @@ p{line-height:1.5;margin:12px auto 20px}
 const canvas=document.querySelector("canvas"), overlay=document.querySelector("aside");
 const ctx=canvas.getContext("2d"), key=location.hash.slice(1);
 const headers={"X-Park-Key":key};
-let down=null;
+let down=null, pending=false;
 function message(text){overlay.hidden=false;overlay.querySelector("p").textContent=text}
 async function frame(){
   try{
@@ -43,13 +43,18 @@ function point(e){
   return [Math.round((e.clientX-b.left)/b.width*(canvas.width-1)),Math.round((e.clientY-b.top)/b.height*(canvas.height-1))];
 }
 canvas.onpointerdown=e=>{
-  if(e.isPrimary){down=[...point(e),Date.now()];canvas.setPointerCapture(e.pointerId)}
+  if(e.isPrimary&&overlay.hidden&&!pending){down=[...point(e),Date.now()];canvas.setPointerCapture(e.pointerId)}
 };
 canvas.onpointercancel=()=>{down=null};
-canvas.onpointerup=e=>{
-  if(!e.isPrimary||!down)return;
+canvas.onpointerup=async e=>{
+  if(!e.isPrimary||!down||!overlay.hidden)return;
   const [x,y,time]=down;down=null;
-  fetch("/touch",{method:"POST",headers,body:JSON.stringify([x,y,...point(e),Math.min(1500,Date.now()-time)])}).catch(()=>{});
+  pending=true;
+  try {
+    const response=await fetch("/touch",{method:"POST",headers,body:JSON.stringify([x,y,...point(e),Math.min(1500,Date.now()-time)])});
+    if(!response.ok)message(response.status===400?"Check the emulator rotation and retry.":"Check the emulator and return to the park.");
+  } catch {message("Connection lost. Check the emulator before retrying.")}
+  finally {pending=false}
 };
 canvas.oncontextmenu=e=>e.preventDefault();
 </script>

@@ -24,6 +24,8 @@ The test build also restored the exported park in an isolated diagnostics app on
 
 The third run started a 180-second Octopus Ride build, closed the game during construction and installed a same-key update. On launch, the debugger confirmed 42 building entries, eight rail entries and **90,421 coins**. The 205-second interval earned 101 coins on top of the 90,320 saved balance. The ride showed a green check. Tapping it raised XP from 108 to 198. The next export confirmed the 90 XP award and the claimed flag.
 
+The fourth launch kept 198 XP and earned **682 coins in 331 seconds**. The balance reached 91,103. The repaired Ferris wheel and the new Octopus Ride earned 275 each, the hostel earned 82 and the stand earned 50. The custom track and all 42 object positions still matched the previous save.
+
 | Environment | Observed result |
 | --- | --- |
 | Android 7.1.1 ARM32, API 25, Google APIs, SwiftShader indirect | `Park-Local-Silent-NoWater.apk` passed park entry, touch controls, construction, leveling and one offline restart. The emulator ran slowly. A Google Play Games installation prompt could be dismissed. |
@@ -53,7 +55,7 @@ The builder disables Google and Amazon purchase calls, removes the community pur
 
 The first balance pass converts each ticket in a building price to **250 coins** on top of its original coin price. Level rewards after level one grant at least five tickets in the configuration. Existing ticket balances are kept. These are experimental settings for playtesting. Other ticket costs, including shortcuts, need individual checks.
 
-For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. These settings were present in the Android cache during the third test. An existing broken ride still needs a manual repair. Tap its wrench in the park.
+For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 
 ## Try a local build
 
@@ -172,6 +174,8 @@ py -3 remote/play.py --serial emulator-5554 --bind 192.168.1.10
 ```
 
 Replace the example serial and IP with the emulator ID and PC's private address. Open the complete session link printed in the terminal on a phone connected to the same Wi-Fi. Rotate to landscape and tap **Start**. The server checks the session key and the foreground window before each request. Tap and single-finger swipe input are sent on release. Frame rate is limited. Audio and multitouch are unavailable. Press Ctrl+C to stop. End-to-end gameplay through this interface remains unverified.
+
+On a portrait Android emulator running the game in landscape at rotation 1, add `--emulator-mouse` to send gestures through the emulator console. This avoids starting Android's input command for every tap. The option rejects other rotations. The browser waits for each gesture to finish before accepting another. Use the default mode for other displays.
 
 ## Credits
 

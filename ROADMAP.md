@@ -10,7 +10,7 @@ The first playable milestone is a park that opens, earns income and survives a r
 
 ## 1. Verify the park on an emulator
 
-The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water disabled. A Ferris wheel, six new road tiles and a custom wooden coaster survived a force-stop. Repairing the coaster briefly restored the train. Sustained operation and guest access still need testing. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only.
+The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water disabled. A Ferris wheel, six new road tiles and a custom wooden coaster survived a force-stop. After adding maintenance settings to the coaster materials, a repaired train ran with a 3,600-second service interval. Sustained operation and guest access still need testing. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only.
 
 - [x] Verify the local server independently from native rendering.
 - [x] Launch in airplane mode and interact with the park selection dialog on ARM32.
@@ -20,6 +20,7 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Test the eight-hour cap, per-building limits, clock rollback, closed parks and duplicate payments with synthetic saves.
 - [x] Compare a cold launch with the previous park. The game displayed 95K and the debugger confirmed a gain of 590 coins in 2,163 seconds.
 - [x] Repeat with the virtual radio link shut down. Airplane mode was on, both radios were off and there was no default route. The next 76 seconds added 50 coins.
+- [x] Repair the Ferris wheel and confirm the next payout includes 275 coins from the wheel and 275 from Octopus Ride. The total was 682 coins after 331 seconds, with no duplicate XP.
 - [x] Close the game during a 180-second build. After 205 seconds, finish Octopus Ride with the green check and verify 90 XP, a single claim and 101 extra coins in the export.
 - [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
@@ -32,7 +33,7 @@ A server response alone cannot pass this milestone.
 - [ ] Test direct installation on a physical device with 32-bit ARM support. Record Android version, ABI list, memory page size and build hash.
 - [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
 - [ ] Evaluate [Armbat and an ARM32 guest](README.md#test-on-an-arm64-only-phone) on a 64-bit-only phone. Repeat the park test with networking disabled.
-- [x] Test browser control requests against the running game. The local frame took 12.2 seconds and a tap request took 42.2 seconds. A system prompt interrupted the next frame.
+- [x] Test browser control requests against the running game. The first local frame took 12.2 seconds and a tap request took 42.2 seconds. A system prompt interrupted the next frame. On a later run with `--emulator-mouse`, the tap request took 1.8 seconds and opened the marketplace. The two frames took 4.4 and 3.4 seconds. Emulator load varied between runs.
 - [ ] Test sustained input and frame delivery in a phone browser. The ARM32 software emulator is too slow for comfortable remote play.
 - [ ] Repeat installation, launch, save and upgrade tests on every new Android release before marking it supported.
 

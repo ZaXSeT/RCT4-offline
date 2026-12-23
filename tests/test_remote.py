@@ -3,12 +3,29 @@ from http.server import ThreadingHTTPServer
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 import unittest
+from unittest.mock import Mock, patch
 import struct
 
-from remote.play import View, KEY, gesture, local
+from remote.play import View, KEY, gesture, local, emulator_mouse
 
 
 class RemoteTests(unittest.TestCase):
+    @patch("remote.play.sleep")
+    def test_emulator_mouse(self, pause):
+        run = Mock(return_value=b"OK\r\n")
+        size = (960, 540)
+        tap = gesture([917, 509, 917, 509, 90], size)
+        with self.assertRaises(ValueError):
+            emulator_mouse(run, tap, size, b"mRotation=0")
+        run.assert_not_called()
+        emulator_mouse(run, tap, size, b"mRotation=1")
+        self.assertEqual(run.call_args_list[0].args, ("emu", "event", "mouse", "30", "917", "0", "1"))
+        self.assertEqual(run.call_args.args[-1], "0")
+        run.side_effect = [b"OK", OSError(), b"OK"]
+        with self.assertRaises(OSError):
+            emulator_mouse(run, gesture([100, 300, 420, 100, 200], size), size, b"mRotation=1")
+        self.assertEqual(run.call_args.args[-1], "0")
+
     def test_guard(self):
         for address in ("0.0.0.0", "8.8.8.8", "example.org"):
             with self.assertRaises(ValueError):

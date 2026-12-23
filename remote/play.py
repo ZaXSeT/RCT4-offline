@@ -10,6 +10,7 @@ import secrets
 import struct
 import subprocess
 from threading import Lock
+from time import sleep
 from PIL import Image
 
 PAGE = Path(__file__).with_name("index.html").read_bytes()
@@ -47,6 +48,33 @@ def gesture(data, size):
     if abs(x-u) + abs(y-v) < 8 and ms < 400:
         return ["tap", str(x), str(y)]
     return ["swipe", str(x), str(y), str(u), str(v), str(max(ms, 50))]
+
+
+def emulator_mouse(run, action, size, windows):
+    """Use the Android emulator console for a portrait AVD rotated to landscape."""
+    width, height = size
+    if width <= height or not re.search(rb"\bmRotation=1\b", windows):
+        raise ValueError("Requires a landscape frame at rotation 1")
+    x, y = map(int, action[1:3])
+    u, v, ms = (x, y, 120) if action[0] == "tap" else map(int, action[3:])
+
+    def event(a, b, down):
+        result = run("emu", "event", "mouse", str(height - 1 - b), str(a), "0", str(down))
+        if not result.startswith(b"OK"):
+            raise OSError("Mouse input was rejected")
+
+    steps = 0 if (x, y) == (u, v) else min(10, max(2, ms // 60))
+    a, b = x, y
+    try:
+        event(a, b, 1)
+        if steps == 0:
+            sleep(ms / 1000)
+        for n in range(1, steps + 1):
+            sleep(ms / (1000 * steps))
+            a, b = round(x + (u - x) * n / steps), round(y + (v - y) * n / steps)
+            event(a, b, 1)
+    finally:
+        event(a, b, 0)
 
 
 class View(BaseHTTPRequestHandler):
@@ -90,7 +118,11 @@ class View(BaseHTTPRequestHandler):
                 if not any(b"mCurrentFocus=" in s and GAME in s for s in windows.splitlines()):
                     return self.send(409)
                 if touch:
-                    run("shell", "input", *gesture(action, self.server.size))
+                    action = gesture(action, self.server.size)
+                    if getattr(self.server, "emulator_mouse", False):
+                        emulator_mouse(run, action, self.server.size, windows)
+                    else:
+                        run("shell", "input", *action)
                     return self.send(204)
                 image, self.server.size = jpeg(run("exec-out", "screencap"))
             self.send(200, image, "image/jpeg")
@@ -105,6 +137,8 @@ def main():
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--serial", required=True)
     parser.add_argument("--bind", type=local, default="127.0.0.1")
+    parser.add_argument("--emulator-mouse", action="store_true",
+                        help="Use emulator console gestures on a portrait AVD at rotation 1")
     args = parser.parse_args()
     if not re.fullmatch(r"emulator-[0-9]{4,5}", args.serial):
         parser.error("Only a dedicated local Android emulator is supported.")
@@ -117,6 +151,7 @@ def main():
     with ThreadingHTTPServer((args.bind, 8765), View) as server:
         server.run_adb = adb
         server.size = (0, 0)
+        server.emulator_mouse = args.emulator_mouse
         print(f"Private session: http://{args.bind}:8765/#{KEY}", flush=True)
         try:
             server.serve_forever()
