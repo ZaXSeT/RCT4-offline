@@ -17,6 +17,7 @@ public final class OfflineServer {
     public static synchronized void start(Context context) {
         if (listener != null) return;
         ctx = context.getApplicationContext();
+        configureAudio();
         try {
             listener = new ServerSocket(PORT, 16, InetAddress.getByName("127.0.0.1"));
         } catch (IOException error) {
@@ -27,6 +28,24 @@ public final class OfflineServer {
         Thread worker = new Thread(OfflineServer::run, "park-local");
         worker.setDaemon(true);
         worker.start();
+    }
+
+    // Opt-in workaround for devices whose audio service returns an invalid buffer.
+    private static void configureAudio() {
+        try (InputStream config = ctx.getAssets().open("park-audio.conf")) {
+            File file = new File(filesDir(), "park-audio.conf");
+            try (FileOutputStream output = new FileOutputStream(file)) {
+                byte[] block = new byte[256];
+                int size;
+                while ((size = config.read(block)) != -1) output.write(block, 0, size);
+            }
+            android.system.Os.setenv("ALSOFT_CONF", file.getAbsolutePath(), true);
+            Log.i(TAG, "Requested silent OpenAL backend");
+        } catch (FileNotFoundException normalBuild) {
+            // Standard builds leave the system audio settings unchanged.
+        } catch (IOException | android.system.ErrnoException error) {
+            Log.w(TAG, "Could not configure silent audio", error);
+        }
     }
 
     private static void run() {

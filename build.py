@@ -114,6 +114,7 @@ def main():
     parser.add_argument("--tools", type=Path, required=True, help="Android build-tools folder")
     parser.add_argument("--android-jar", type=Path, required=True)
     parser.add_argument("--unlimited", action="store_true", help="Keep the base sandbox economy")
+    parser.add_argument("--silent", action="store_true", help="Request the OpenAL null output backend")
     args = parser.parse_args()
     sha = digest(args.base)
     if sha == ORIGINAL:
@@ -123,11 +124,15 @@ def main():
     out = ROOT / "build"
     out.mkdir(exist_ok=True)
     output = out / ("Park-Sandbox.apk" if args.unlimited else "Park-Local.apk")
+    if args.silent:
+        output = output.with_name(output.stem + "-Silent.apk")
     with tempfile.TemporaryDirectory(dir=out) as work:
         tmp = Path(work)
         with ZipFile(args.base) as base:
             client, dex = assemble(tmp, base, args.apktool, args.tools, args.android_jar)
             with ZipFile(tmp / "unsigned.apk", "w") as z:
+                if args.silent:
+                    z.writestr("assets/park-audio.conf", b"[general]\ndrivers = null\n")
                 for item in base.infolist():
                     name = item.filename
                     if name.startswith("META-INF/"):

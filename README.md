@@ -59,6 +59,10 @@ py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\ap
 
 The signed output is `build/Park-Local.apk`. Keep `.private` backed up securely for subsequent local updates. The default selects the community base's standard variant. Starting balances, progression and store behavior may differ from the original service. The optional `--unlimited` flag preserves the input's sandbox variant. Removing the store and balancing standard play are [planned work](ROADMAP.md#4-remove-microtransactions).
 
+### Audio troubleshooting
+
+Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. For an experimental silent build, add `--silent` to the same build command. The result is `build/Park-Local-Silent.apk`. It requests the OpenAL null output driver through an app-local configuration file. The regular build leaves audio unchanged. Both variants share the same package and signing key. Install only one at a time.
+
 ### How the server works
 
 - [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. The replacement server exposes no remote debug route.
