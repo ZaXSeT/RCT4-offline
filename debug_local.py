@@ -66,9 +66,12 @@ def run(apk: Path | None = None, tools: Path | None = None,
             jar = str(json_jar.resolve())
             economy = _commands("Offline economy", "Income, time limits, prices, construction and save checks passed",
                                 ["javac", "-cp", jar, "-d", classes, "src/ParkRules.java",
-                                 "src/ParkFiles.java", "tests/ParkRulesTest.java"],
+                                 "src/ParkFiles.java", "src/OfflineProgress.java", "tests/ParkRulesTest.java",
+                                 "tests/OfflineProgressTest.java", *sorted((ROOT / "tests/fixtures").rglob("*.java"))],
                                 ["java", "-ea", "-cp", classes + pathsep + jar,
-                                 "com.atari.mobile.rct4m.ParkRulesTest"])
+                                 "com.atari.mobile.rct4m.ParkRulesTest"],
+                                ["java", "-ea", "-cp", classes + pathsep + jar,
+                                 "com.atari.mobile.rct4m.OfflineProgressTest"])
     results = [
         java,
         economy,

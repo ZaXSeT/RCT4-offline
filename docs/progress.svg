@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="1361" viewBox="0 0 920 1361" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 67%, Offline progress 80%, Offline server 92%, Android compatibility 42%, Gameplay without microtransactions 60%</desc>
+<desc id="desc">Playable park 83%, Offline progress 90%, Offline server 92%, Android compatibility 42%, Gameplay without microtransactions 60%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
 <text x="896" y="39" font-size="13" font-weight="400" text-anchor="end" fill="#9baec4">Updated 2026-12-23   /   Green = done, amber = partial (half), grey = pending</text>
 <rect x="24" y="64" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="97" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Playable park</text>
-<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">67%</text>
+<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">83%</text>
 <rect x="44" y="110" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="110" width="554.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="110" width="693.33" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="145" r="6" fill="#3fb950"/>
 <text x="68" y="150" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Launch the game</text>
 <text x="876" y="150" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Silent build reached park selection on Android 7.1 ARM32</text>
@@ -21,18 +21,18 @@
 <text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Ferris wheel and six roads built, guest access pending</text>
 <circle cx="52" cy="226" r="6" fill="#d29922"/>
 <text x="68" y="231" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Run the park</text>
-<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Collected from an ice cream stand, ride operation pending</text>
-<circle cx="52" cy="253" r="6" fill="#6e7681"/>
+<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Collected income and ran a train, frequent breakdowns seen</text>
+<circle cx="52" cy="253" r="6" fill="#3fb950"/>
 <text x="68" y="258" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Design a coaster</text>
-<text x="876" y="258" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, test and reopen a custom track</text>
+<text x="876" y="258" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Built an eight-part wooden loop and reloaded the track</text>
 <circle cx="52" cy="280" r="6" fill="#3fb950"/>
 <text x="68" y="285" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
-<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Reloaded level 3, 108 XP and all 41 objects offline</text>
+<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Reloaded 41 objects, a custom track, XP and tickets offline</text>
 <rect x="24" y="333" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="366" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Offline progress</text>
-<text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">80%</text>
+<text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">90%</text>
 <rect x="44" y="379" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="379" width="665.6" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="379" width="748.8" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="414" r="6" fill="#3fb950"/>
 <text x="68" y="419" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Income rules</text>
 <text x="876" y="419" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Checked the hotel and ice cream stand rates in the live park</text>
@@ -41,13 +41,13 @@
 <text x="876" y="446" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Tested storage caps, eight hours, clock rollback and repeat reads</text>
 <circle cx="52" cy="468" r="6" fill="#3fb950"/>
 <text x="68" y="473" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Credit coins on restart</text>
-<text x="876" y="473" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 94,750 to 95,340 coins after 36 minutes and 3 seconds</text>
+<text x="876" y="473" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Earned 590 in 2,163 seconds, then 50 in 76 seconds</text>
 <circle cx="52" cy="495" r="6" fill="#d29922"/>
 <text x="68" y="500" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Construction time</text>
 <text x="876" y="500" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Timer checks passed, verify completion and XP in the game</text>
-<circle cx="52" cy="522" r="6" fill="#d29922"/>
+<circle cx="52" cy="522" r="6" fill="#3fb950"/>
 <text x="68" y="527" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save protection</text>
-<text x="876" y="527" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Failed file replacement preserved the old data in a test</text>
+<text x="876" y="527" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - JVM test recovered an interrupted write with one payout</text>
 <rect x="24" y="575" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="608" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Offline server</text>
 <text x="876" y="608" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">92%</text>
@@ -70,7 +70,7 @@
 <text x="876" y="769" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Park name and 41 building entries survived restart</text>
 <circle cx="52" cy="791" r="6" fill="#d29922"/>
 <text x="68" y="796" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Backup and recovery</text>
-<text x="876" y="796" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Verified park export, clean restore pending</text>
+<text x="876" y="796" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Restored a real park in diagnostics, game recovery pending</text>
 <rect x="24" y="844" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="877" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android compatibility</text>
 <text x="876" y="877" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">42%</text>
@@ -90,7 +90,7 @@
 <text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Server passed, 64-bit-only emulator rejected the game</text>
 <circle cx="52" cy="1033" r="6" fill="#d29922"/>
 <text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
-<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Session and gesture tests passed with a simulated emulator</text>
+<text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Live frame and tap requests worked, high latency on ARM32</text>
 <circle cx="52" cy="1060" r="6" fill="#6e7681"/>
 <text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
 <text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Verify a playable session on a 64-bit-only phone</text>
@@ -104,7 +104,7 @@
 <text x="876" y="1199" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
 <circle cx="52" cy="1221" r="6" fill="#d29922"/>
 <text x="68" y="1226" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Remove purchases</text>
-<text x="876" y="1226" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Disabled billing and ad entry points, full UI audit pending</text>
+<text x="876" y="1226" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Billing disabled, Resources and Promotion hidden in game</text>
 <circle cx="52" cy="1248" r="6" fill="#d29922"/>
 <text x="68" y="1253" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
 <text x="876" y="1253" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 127 coin-only building entries, full unlock audit pending</text>

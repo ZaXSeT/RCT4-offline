@@ -29,6 +29,24 @@ class DebugTests(unittest.TestCase):
         buildings[1]["rotation"] += 1
         self.assertEqual(debug.compare(before, current())[0], "warn")
 
+    def test_coaster_layout_and_tickets(self):
+        ride = {"id": "wood", "ownerCell": {"cellX": 2, "cellY": 4},
+                "RailsList": [{"type": 1, "height": 3, "nextRailRef": 2}]}
+        park = {"park_info": {}, "buildings_data": [], "coasters_data": [ride], "player_data": {
+            "level": 3, "xp_points": 108, "money": 95270, "gameplay_time": 710, "premium": 1000}}
+
+        def current():
+            return debug.summarize(json.dumps({"format": 1, "park": park}).encode())
+
+        before = current()
+        self.assertEqual((before["coasters"], before["rails"]), (1, 1))
+        ride["last_update"] = 200
+        self.assertEqual(debug.compare(before, current())[0], "pass")
+        ride["RailsList"][0]["height"] = 2
+        self.assertIn("tracks", debug.compare(before, current())[2])
+        park["player_data"]["premium"] -= 1
+        self.assertIn("tickets", debug.compare(before, current())[2])
+
     def test_crash_ownership(self):
         log = ">>> different.package <<<\nlibndk_translation.so"
         self.assertEqual(debug.crash_check(log)[0], "pass")

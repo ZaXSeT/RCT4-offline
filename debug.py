@@ -26,15 +26,22 @@ def summarize(data):
         items = items.values()
     layout = sorted((str(b["id"]), int(b["ownerCell"]["cellX"]), int(b["ownerCell"]["cellY"]),
                      int(b.get("rotation", 0))) for b in items)
+    coasters = park.get("coasters_data", [])
+    # Include rail links, directions and height, but ignore changing maintenance clocks.
+    tracks = sorted(json.dumps([ride["id"], ride["ownerCell"], ride.get("rotation", 0),
+                                ride["RailsList"]], sort_keys=True) for ride in coasters)
     summary = {field: int(player[field]) for field in ("level", "xp_points", "money", "gameplay_time")}
     summary.update(buildings=len(layout), paths=sum(t[0].startswith("road_") for t in layout),
                    wheels=sum(t[0] == "ferris_wheel" for t in layout),
+                   coasters=len(tracks), rails=sum(len(c["RailsList"]) for c in coasters),
+                   tracks=hashlib.sha256(json.dumps(tracks).encode()).hexdigest(),
+                   tickets=player.get("premium"),
                    layout=hashlib.sha256(json.dumps(layout).encode()).hexdigest())
     return summary
 
 
 def compare(before, after, credit=0):
-    fields = ("layout", "level", "xp_points")
+    fields = ("layout", "tracks", "level", "xp_points", "tickets")
     changes = [key for key in fields if before[key] != after[key]]
     if before["money"] + credit != after["money"]:
         changes.append("money")
@@ -43,8 +50,8 @@ def compare(before, after, credit=0):
     if changes:
         return "warn", "Save comparison", "Changed since baseline — " + ", ".join(changes)
     if credit:
-        return "pass", "Save comparison", f"Layout, rotations, level and XP match. Coins increased by exactly {credit:,}"
-    return "pass", "Save comparison", "Layout, rotations, level, XP and coins match the baseline"
+        return "pass", "Save comparison", f"Objects, tracks, level, XP and tickets match. Coins increased by exactly {credit:,}"
+    return "pass", "Save comparison", "Objects, tracks, level, XP, tickets and coins match the baseline"
 
 
 def crash_check(log):
@@ -119,8 +126,11 @@ def inspect_device(args, folder, number, baseline):
             health = {}
             profile = summarize(backup.export(args.adb, args.serial, health.update))
             rows.append(("pass", "Local server", "Health and park state returned over loopback"))
+            premium = profile["tickets"]
+            balance = f"{premium:,} tickets" if type(premium) is int else "Tickets unavailable"
             rows.append(("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
-                         "{buildings} objects / {paths} roads / Ferris wheels {wheels}".format(**profile)))
+                         "{balance} / {buildings} objects / {paths} roads / Ferris wheels {wheels} / "
+                         "Coasters {coasters} / {rails} rail entries".format(balance=balance, **profile)))
             credit, away = health.get("offlineCoins"), health.get("awaySeconds")
             if type(credit) is int and type(away) is int and credit >= 0 and away >= 0:
                 rows.append(("pass", "Last cold launch", f"{away:,} seconds since save / {credit:,} coins awarded"))

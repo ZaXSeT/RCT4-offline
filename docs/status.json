@@ -7,9 +7,9 @@
         ["done", "Launch the game", "Silent build reached park selection on Android 7.1 ARM32"],
         ["done", "Enter the park offline", "Interactive park on ARM32 with sound and water off"],
         ["partial", "Build rides and paths", "Ferris wheel and six roads built, guest access pending"],
-        ["partial", "Run the park", "Collected from an ice cream stand, ride operation pending"],
-        ["todo", "Design a coaster", "Build, test and reopen a custom track"],
-        ["done", "Save and resume", "Reloaded level 3, 108 XP and all 41 objects offline"]
+        ["partial", "Run the park", "Collected income and ran a train, frequent breakdowns seen"],
+        ["done", "Design a coaster", "Built an eight-part wooden loop and reloaded the track"],
+        ["done", "Save and resume", "Reloaded 41 objects, a custom track, XP and tickets offline"]
       ]
     },
     {
@@ -17,9 +17,9 @@
       "items": [
         ["done", "Income rules", "Checked the hotel and ice cream stand rates in the live park"],
         ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
-        ["done", "Credit coins on restart", "94,750 to 95,340 coins after 36 minutes and 3 seconds"],
+        ["done", "Credit coins on restart", "Earned 590 in 2,163 seconds, then 50 in 76 seconds"],
         ["partial", "Construction time", "Timer checks passed, verify completion and XP in the game"],
-        ["partial", "Save protection", "Failed file replacement preserved the old data in a test"]
+        ["done", "Save protection", "JVM test recovered an interrupted write with one payout"]
       ]
     },
     {
@@ -30,7 +30,7 @@
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
         ["done", "Configuration and world map", "v2Checksums and getWorldMap returned data"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
-        ["partial", "Backup and recovery", "Verified park export, clean restore pending"]
+        ["partial", "Backup and recovery", "Restored a real park in diagnostics, game recovery pending"]
       ]
     },
     {
@@ -40,7 +40,7 @@
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["partial", "Android 17", "Server passed, 64-bit-only emulator rejected the game"],
-        ["partial", "Browser controls", "Session and gesture tests passed with a simulated emulator"],
+        ["partial", "Browser controls", "Live frame and tap requests worked, high latency on ARM32"],
         ["todo", "64-bit-only gameplay", "Verify a playable session on a 64-bit-only phone"]
       ]
     },
@@ -48,7 +48,7 @@
       "name": "Gameplay without microtransactions",
       "items": [
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
-        ["partial", "Remove purchases", "Disabled billing and ad entry points, full UI audit pending"],
+        ["partial", "Remove purchases", "Billing disabled, Resources and Promotion hidden in game"],
         ["partial", "Replace paid rewards", "127 coin-only building entries, full unlock audit pending"],
         ["partial", "Balance the economy", "Early costs and income measured, longer playtests pending"],
         ["partial", "Protect existing parks", "Level, XP, tickets and layout kept, late unlocks untested"]

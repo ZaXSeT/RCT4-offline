@@ -46,7 +46,9 @@ def request(conn, method, path, headers, body=None):
 @contextmanager
 def _forward(adb, serial):
     def run(*args):
-        return subprocess.check_output([adb, "-s", serial, *args], text=True, timeout=45).strip()
+        # ADB shell otherwise consumes confirmation input while probing the emulator.
+        return subprocess.check_output([adb, "-s", serial, *args], text=True,
+                                       stdin=subprocess.DEVNULL, timeout=90).strip()
 
     port = run("forward", "tcp:0", "tcp:8192")
     try:
@@ -140,22 +142,35 @@ def _probe(run, call, *, saved):
         raise RuntimeError("Unexpected diagnostics server or save status.")
 
 
-def _contents(data):
+def _contents(data, *, starter=False):
     park = json.loads(data)["park"]
     # The adapter can refresh server timestamps independently of park changes.
     park.pop("sync_timestamp", None)
     park.pop("park_sync_timestamp", None)
+    # On each pull the adapter recalculates this field from the device clock.
+    # Keep presence significant, even though its changing value is not saved progress.
+    if type(park["player_data"].get("daily_rewards_last_timestamp")) is int:
+        park["player_data"]["daily_rewards_last_timestamp"] = "<server time>"
+    if starter:
+        # Only the unused starter park gets a new free-slots timer on each read.
+        park["player_data"].pop("free_slots_timestamp", None)
     return park
 
 
-def restore_test(adb, serial, data):
+def restore_test(adb, serial, data, *, verify_only=False):
     if not re.fullmatch(r"emulator-[0-9]+", serial):
         raise ValueError("Use an emulator-N serial for this writable test.")
     body = _restore_body(data)
     with _forward(adb, serial) as (run, call):
+        if verify_only:
+            _probe(run, call, saved=True)
+            if _contents(_pull(call)) != _contents(data):
+                raise RuntimeError("Saved park differs from the snapshot. No changes made.")
+            print("Diagnostics park matches the snapshot. No write attempted.")
+            return
         _probe(run, call, saved=False)
         before = _pull(call)
-        initial = _contents(before)
+        initial = _contents(before, starter=True)
         if (initial["player_data"].get("gameplay_time") != 0
                 or initial["player_data"].get("level") != 1
                 or initial["player_data"].get("xp_points") != 0
@@ -167,7 +182,7 @@ def restore_test(adb, serial, data):
         phrase = "RESTORE " + serial
         if input(f"Type {phrase} to write one park to {PROBE}: ") != phrase:
             raise RuntimeError("Cancelled without writing to the emulator.")
-        if _contents(_pull(call)) != initial:
+        if _contents(_pull(call), starter=True) != initial:
             raise RuntimeError("The starter park changed. No write attempted.")
         _probe(run, call, saved=False)
         try:
@@ -192,6 +207,7 @@ def main():
     restore.add_argument("file", type=Path)
     restore.add_argument("--adb", default="adb")
     restore.add_argument("--serial", required=True)
+    restore.add_argument("--verify-only", action="store_true", help="Compare a restored test park without writing")
     for action in ("upload", "download"):
         remote = commands.add_parser(action)
         remote.add_argument("host", help="Your Worker hostname without https:// or a path")
@@ -203,7 +219,7 @@ def main():
     if args.action == "restore-test":
         try:
             with args.file.open("rb") as f:
-                restore_test(args.adb, args.serial, f.read(LIMIT + 1))
+                restore_test(args.adb, args.serial, f.read(LIMIT + 1), verify_only=args.verify_only)
         except (EOFError, ValueError, OSError, RuntimeError, HTTPException, subprocess.SubprocessError) as error:
             cli.error(str(error) or "Cancelled.")
         return

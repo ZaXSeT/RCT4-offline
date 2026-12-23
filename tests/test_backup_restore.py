@@ -26,6 +26,18 @@ def snapshot(park):
 
 
 class RestoreTests(unittest.TestCase):
+    def test_only_starter_timers_may_change_between_probes(self):
+        park = sample()
+        park["player_data"].update(daily_rewards_last_timestamp=200, free_slots_timestamp=4)
+        before = snapshot(park)
+        park["player_data"].update(daily_rewards_last_timestamp=400, free_slots_timestamp=10)
+        after = snapshot(park)
+        self.assertEqual(backup._contents(before, starter=True), backup._contents(after, starter=True))
+        self.assertNotEqual(backup._contents(before), backup._contents(after))
+        park["player_data"]["money"] += 1
+        self.assertNotEqual(backup._contents(before, starter=True),
+                            backup._contents(snapshot(park), starter=True))
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -84,6 +96,18 @@ class RestoreTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.run_restore()
         self.assertEqual(self.writes, 1)
+
+    def test_verify_only_checks_saved_progress(self):
+        self.park["player_data"]["daily_rewards_last_timestamp"] = 200
+        data = snapshot(self.park)
+        self.health["hasSave"] = True
+        self.park["player_data"]["daily_rewards_last_timestamp"] = 300
+        backup.restore_test("adb", "emulator-5554", data, verify_only=True)
+        self.park["player_data"]["premium"] -= 1
+        with self.assertRaises(RuntimeError):
+            backup.restore_test("adb", "emulator-5554", data, verify_only=True)
+        self.prompt.assert_not_called()
+        self.assertEqual(self.writes, 0)
 
     def test_bad_input_never_connects(self):
         with self.assertRaises(ValueError):

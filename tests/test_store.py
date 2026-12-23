@@ -7,6 +7,13 @@ import store
 
 
 class StoreTests(unittest.TestCase):
+    def test_reactivated_badge_stays_transparent(self):
+        data = store.patch_asset(store._VIEWS + "MenuBarButton.json", b'{"SaleBadge":{"Visible":true}}')
+        badge = json.loads(data)["SaleBadge"]
+        self.assertFalse(badge["Visible"])
+        self.assertEqual(badge["Color"][3], 0)
+        self.assertEqual(badge["Scale"], [0, 0])
+
     def test_market_and_dialog_navigation(self):
         buttons = {
             "ResourcesBtn": {"Map": {"openStore": "Click"}, "Children": {

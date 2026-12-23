@@ -29,7 +29,17 @@ py -3 backup.py restore-test backups/park-EXAMPLE.json --serial emulator-5554
 
 The command checks the first park's structure, the emulator, the app package and the absence of a saved park. Both the snapshot and its encoded request must fit in 8 MiB. The command saves the starter park in a new local file and verifies that file before prompting. Type `RESTORE emulator-5554` with the selected serial to confirm. Any other response cancels the write.
 
-After checking the destination again, the tool sends one `v3PushState` request and reads the park back. It compares the park and player data except for two server timestamps. This checks the diagnostics app only. Restart persistence and in-game recovery require separate tests.
+After checking the destination again, the tool sends one `v3PushState` request and reads the park back. The server refreshes two synchronization timestamps and the daily reward timestamp on each read. The comparison ignores those values. The untouched starter park also creates a new free-slots timer on each read. The restored park must preserve its saved free-slots timer.
+
+To check persistence after restarting the diagnostics app, wait for its server screen and run a read-only comparison.
+
+```powershell
+adb -s emulator-5554 shell am force-stop dev.park.localtest
+adb -s emulator-5554 shell am start -n dev.park.localtest/.Probe
+py -3 backup.py restore-test backups/park-EXAMPLE.json --serial emulator-5554 --verify-only
+```
+
+On Android 7.1.1 ARM32, an export from the playable park matched after one write and a diagnostics app restart. The original comparison flagged the regenerated daily reward timestamp. The read-only check confirmed the remaining fields, including 41 objects, eight rail entries, 95,270 coins, level 3, 108 XP and 1,000 tickets. Recovery in the native game still needs a separate test.
 
 If a request times out or the comparison fails, keep both local JSON files. The tool leaves the emulator untouched after the attempted write because a lost reply can still mean the save succeeded. Start over on a fresh emulator using the original export. Never clear a player's app data to run this test.
 

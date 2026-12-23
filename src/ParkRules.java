@@ -8,6 +8,7 @@ final class ParkRules {
     static final long LIMIT = 8 * 3600;
     static final long MIN_DATE = 1577836800L;
     static final int COINS_PER_TICKET = 250;
+    static final int SERVICE_SECONDS = 4 * 3600;
 
     static int income(long seconds, int perMinute, int capacity) {
         if (seconds < 1 || perMinute <= 0 || capacity <= 0) return 0;
@@ -21,6 +22,15 @@ final class ParkRules {
         for (Iterator<String> keys = items.keys(); keys.hasNext();) {
             JSONObject item = items.optJSONObject(keys.next());
             if (item == null) continue;
+            // The legacy configuration omits the breakdown interval, causing
+            // newly repaired rides to break again within seconds.
+            String type = item.optString("type");
+            if ("attraction".equals(type) || "coaster".equals(type)) {
+                if (item.optInt("breakdown_time_init") <= 0) item.put("breakdown_time_init", SERVICE_SECONDS);
+                if (item.optInt("breakdown_time_min") <= 0)
+                    item.put("breakdown_time_min", Math.min(3600, item.getInt("breakdown_time_init")));
+                if (!item.has("breakdown_decay")) item.put("breakdown_decay", 0);
+            }
             int tickets = item.optInt("price_premium");
             if (tickets > 0) {
                 long coins = item.optInt("price_money") + (long)tickets * COINS_PER_TICKET;

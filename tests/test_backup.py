@@ -1,5 +1,6 @@
 import io
 import json
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -20,6 +21,7 @@ class BackupTests(unittest.TestCase):
         self.assertEqual([c.args[1:3] for c in send.call_args_list],
                          [("GET", "/health"), ("GET", "/?module=v3PullState")])
         self.assertEqual(adb.call_args.args[0][-2:], ["--remove", "tcp:31500"])
+        self.assertTrue(all(c.kwargs["stdin"] == subprocess.DEVNULL for c in adb.call_args_list))
         with TemporaryDirectory() as temp, patch("backup.FOLDER", Path(temp)), \
              patch("sys.stdout", io.StringIO()):
             backup.save(data)

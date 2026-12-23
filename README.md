@@ -18,6 +18,12 @@ On a dedicated ARM32 emulator, the standard economy started with 100,000 coins. 
 
 The APK update kept all 41 object types, positions and rotations, level 3, 108 XP and 1,000 tickets. The balance increased from 94,750 to **95,340 coins**. The hostel earned 540 and the ice cream stand reached its 50-coin capacity. The server reported 2,163 seconds since the last save. The game displayed 95K. Airplane mode was enabled, though the debugger detected a virtual IPv6 default route during this first check.
 
+For the next test the virtual radio link was shut down. The debugger confirmed airplane mode, Wi-Fi and mobile data off and no default route. The park spent 70 coins on a custom wooden coaster. After a force-stop and 76 seconds since the last save, the balance rose from **95,270 to 95,320**. All eight rail entries matched. Tapping the wrench put the train back on the track briefly. The original configuration caused frequent breakdowns.
+
+The test build also restored the exported park in an isolated diagnostics app on a second ARM32 emulator. After restarting that app, the saved objects, rail data and player balances matched. See [recovery checks](cloud/README.md#test-a-restore-locally) for the timestamp exceptions and limits.
+
+The third run started a 180-second Octopus Ride build, closed the game during construction and installed a same-key update. On launch, the debugger confirmed 42 building entries, eight rail entries and **90,421 coins**. The 205-second interval earned 101 coins on top of the 90,320 saved balance.
+
 | Environment | Observed result |
 | --- | --- |
 | Android 7.1.1 ARM32, API 25, Google APIs, SwiftShader indirect | `Park-Local-Silent-NoWater.apk` passed park entry, touch controls, construction, leveling and one offline restart. The emulator ran slowly. A Google Play Games installation prompt could be dismissed. |
@@ -43,9 +49,11 @@ These examples assume both buildings were operating the entire time. Time since 
 
 ### Playing without purchases
 
-The builder disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. It hides selected store and promotion controls while preserving the construction menus. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
+The builder disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. The plus buttons by the balances were still visible. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
 
 The first balance pass converts each ticket in a building price to **250 coins** on top of its original coin price. Level rewards after level one grant at least five tickets in the configuration. Existing ticket balances are kept. These are experimental settings for playtesting. Other ticket costs, including shortcuts, need individual checks.
+
+For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. These settings were present in the Android cache during the third test. An existing broken ride still needs a manual repair. Tap its wrench in the park.
 
 ## Try a local build
 
@@ -124,7 +132,7 @@ adb devices
 py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
 ```
 
-The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
+The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It compares building positions, rotations, coaster rails, level, XP, tickets and coins. A moving train and ride condition still need visual checks. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
 
 For a restart test, run `py -3 backup.py export --serial SERIAL` after the game saves. Close the game completely, wait a few minutes in airplane mode and open the same park again. Supply the exact path printed by the export command. Compare before playing or collecting anything. The expected balance is the exported balance plus the last cold launch's reported earnings. A different amount triggers a warning.
 

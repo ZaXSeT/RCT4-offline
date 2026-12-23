@@ -42,6 +42,9 @@ def patch_asset(name: str, data: bytes) -> bytes:
             if hide:
                 node.update(Visible=False, Touchable=False)
                 node.pop("Map", None)
+                if key == "SaleBadge":
+                    # The engine can re-enable this badge when the menu reloads.
+                    node.update(Scale=[0, 0], Color=[1, 1, 1, 0])
                 updated = True
             updated |= visit(node.get("Children", {}), hide)
         return updated

@@ -21,7 +21,8 @@ public final class ParkRulesTest {
         JSONObject items = new JSONObject()
                 .put("hotel", item(15, 1000).put("price_money", 1000).put("price_premium", 1))
                 .put("stand", item(25, 50))
-                .put("wheel", item(50, 800));
+                .put("wheel", item(50, 800).put("type", "attraction"))
+                .put("wood", item(0, 0).put("type", "coaster").put("breakdown_time_init", 900));
         JSONObject config = new JSONObject().put("buildings_list", items);
         JSONObject row = new JSONObject().put("id", "hotel").put("cost", "1T");
         config.put("shop_list", new JSONObject().put("hotels",
@@ -35,6 +36,10 @@ public final class ParkRulesTest {
         assert items.getJSONObject("hotel").getInt("price_money") == 1250;
         assert items.getJSONObject("hotel").getInt("price_premium") == 0;
         assert row.getString("cost").equals("1250$");
+        assert items.getJSONObject("wheel").getInt("breakdown_time_init") == 4 * 3600;
+        assert items.getJSONObject("wood").getInt("breakdown_time_init") == 900;
+        assert items.getJSONObject("wood").getInt("breakdown_time_min") == 900;
+        assert !items.getJSONObject("hotel").has("breakdown_time_init");
         assert levels.getJSONObject("1").getInt("award_premium") == 0;
         assert levels.getJSONObject("2").getInt("award_premium") == 5;
         assert levels.getJSONObject("3").getInt("award_premium") == 7;
