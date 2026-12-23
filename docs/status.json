@@ -4,7 +4,7 @@
     {
       "name": "Playable park",
       "items": [
-        ["partial", "Launch the game", "Loading screen rendered on Android 7.1 ARM32"],
+        ["done", "Launch the game", "Silent build reached park selection on Android 7.1 ARM32"],
         ["todo", "Enter the park offline", "Waiting for a rendered, interactive park"],
         ["todo", "Build rides and paths", "Place a ride and connect it to the entrance"],
         ["todo", "Run the park", "Admit guests and collect income"],
@@ -27,7 +27,7 @@
       "name": "Android compatibility",
       "items": [
         ["done", "Local APK build", "Signed package verified with APK Signature Schemes v1 to v3"],
-        ["partial", "ARM32 emulator", "Game launched, first run hit an audio buffer error"],
+        ["partial", "ARM32 emulator", "Silent mode passed audio startup and accepted touch input"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["partial", "Android 17", "Server passed, 64-bit-only emulator rejected the game"],
         ["partial", "Browser controls", "Session and gesture tests passed with a simulated emulator"],

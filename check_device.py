@@ -19,14 +19,21 @@ def main():
     print("Android", prop("ro.build.version.release"), "API", prop("ro.build.version.sdk"))
     abis = prop("ro.product.cpu.abilist") or prop("ro.product.cpu.abi")
     print("ABI:", abis)
-    print("Memory page size:", shell("getconf", "PAGE_SIZE"))
+    try:
+        page_size = shell("getconf PAGE_SIZE 2>/dev/null")
+    except subprocess.CalledProcessError:
+        # Older Android images can omit getconf entirely.
+        page_size = "unknown"
+    print("Memory page size:", page_size or "unknown")
     if "armeabi" in abis.split(","):
         print("ARM 32-bit advertised. Test game startup and save after restart.")
     elif "armeabi-v7a" in abis.split(","):
         print("ARMv7 available, but legacy armeabi is not listed. Test installation.")
     else:
         print("No ARM 32-bit ABI. Use a compatible virtual Android environment.")
-    print("RCT4M:", "installed" if shell("pm", "path", "com.atari.mobile.rct4m") else "absent")
+    package = "com.atari.mobile.rct4m"
+    packages = shell("pm", "list", "packages", package).splitlines()
+    print("RCT4M:", "installed" if "package:" + package in packages else "absent")
 
 
 if __name__ == "__main__":

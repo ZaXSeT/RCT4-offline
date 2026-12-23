@@ -19,13 +19,13 @@ Each bar measures completed checks in its own section. A partial check counts as
 | Android 17, API 37, isolated server test | In airplane mode, the test app unpacked 92 asset packs. Registration, login, configuration, world map, save and load requests returned data. The test park name, play time and a count of 41 building entries survived a forced restart. |
 | Android 17, 64-bit-only emulator | The game APK failed to install with `INSTALL_FAILED_NO_MATCHING_ABIS`. |
 | Android 11, x86 and x86_64 emulators | The game installed and the server started. The native engine crashed in `libndk_translation.so`. |
-| Android 7.1, ARM32 software emulator | The APK installed and rendered its loading screen. The first launch aborted with an invalid audio buffer size. A playable park is unverified. |
+| Android 7.1.1, ARM32 software emulator | The regular build hit an invalid audio buffer size. The silent build reached park selection. Both choices stalled during loading. A crash trace showed an uninitialized Fabric analytics call. The builder now disables those callbacks. |
 | Physical Android devices | Direct play requires a compatible ARM runtime. Testing is pending. |
 
 ## Try a local build
 
 1. Use a test device without an existing RCT4M installation. A different signing key can prevent updates. Back up existing parks before making any changes. Uninstalling the app can erase local saves.
-2. Install **Park-Local.apk** from the local build folder. It includes the expansion data. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
+2. Copy one APK from the local build folder to the device and open it. Use **Park-Local.apk** for normal audio or **Park-Local-Silent.apk** for the ARM32 emulator test. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
 3. Enable airplane mode, turn off Wi-Fi and start the game. Allow time for the first extraction. The server starts automatically.
 4. Once the park opens, place a ride, connect a path and collect income. Close the game and open it again offline. Check that the same park and changes are present.
 
@@ -67,7 +67,7 @@ Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. 
 
 - [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. The replacement server exposes no remote debug route.
 - [ParkHttp.java](src/ParkHttp.java) reads query parameters and form submissions, limits request sizes and returns JSON.
-- [build.py](build.py) replaces the local HTTP implementation, skips legacy AppsFlyer and Crashlytics startup calls, rebuilds the APK and verifies its signature. Other third-party SDKs remain present. Use airplane mode for offline tests.
+- [build.py](build.py) replaces the local HTTP implementation, skips legacy AppsFlyer and Crashlytics startup calls, disables analytics callbacks in the event tracker, rebuilds the APK and verifies its signature. Other third-party SDKs remain present. Use airplane mode for offline tests.
 - The local input supplies the protocol handlers, asset reader, storage adapter, client redirect and expansion data. The [stubs](stubs/) declare compile-time interfaces only.
 - Other apps on the same device may reach the loopback port. Do not expose it to the internet.
 

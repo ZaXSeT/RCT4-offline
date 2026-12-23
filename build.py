@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import os
+import re
 from pathlib import Path
 import secrets
 import subprocess
@@ -57,8 +58,20 @@ def assemble(tmp, base, apktool, tools, android):
     finish = segment.index("    .line 261", window)
     if "->startTracking(" not in segment[first:window] or "CrashlyticsNdk;" not in segment[first:window]:
         raise ValueError("Unexpected startup code")
-    activity.write_text(text[:start] + segment[:first] + keep + "\n" +
-                        segment[window:finish] + text[end:], encoding="utf-8")
+    patched = text[:start] + segment[:first] + keep + "\n" + segment[window:finish] + text[end:]
+    activity.write_text("\n".join(line for line in patched.splitlines()
+                                   if "Crashlytics;->logException(" not in line) + "\n",
+                        encoding="utf-8")
+    # JNI still calls these analytics hooks after the player selects a park.
+    # Preserve their signatures and the singleton, without invoking Fabric.
+    tracker = folder / "EventTracker.smali"
+    hooks, count = re.subn(
+        r"^(\.method public \w+\(.*?\)V)\n[\s\S]*?^\.end method",
+        r"\1\n    .locals 0\n    return-void\n.end method",
+        tracker.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    if count != 21 or "Lcom/crashlytics/" in hooks:
+        raise ValueError(f"Unexpected analytics hooks ({count})")
+    tracker.write_text(hooks, encoding="utf-8")
     callback = folder / "rct$3.smali"
     lines = callback.read_text(encoding="utf-8").splitlines()
     callback.write_text("\n".join(line for line in lines if "->initCrashlytics()V" not in line)

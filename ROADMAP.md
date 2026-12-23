@@ -10,9 +10,10 @@ The first playable milestone is a park that opens, earns income and survives a r
 
 ## 1. Verify the park on an emulator
 
-**Current blocker.** Android 11 starts the local server but crashes during ARM translation. On the Android 7.1 ARM emulator the loading screen rendered, but the first launch failed while initializing audio. The Android 17 image supports 64-bit apps only.
+**Current test.** The silent build reached park selection on Android 7.1.1 ARM32. After selecting a park, the native engine called an analytics SDK that had never started. The next check is to load a park with those callbacks disabled. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only.
 
 - [x] Verify the local server independently from native rendering.
+- [x] Launch in airplane mode and interact with the park selection dialog on ARM32.
 - [ ] Find a stable ARM32 runtime and capture the first rendered park with networking disabled.
 - [ ] Place a ride and path, admit guests, collect income and edit a custom coaster.
 - [ ] Restart twice. Confirm the layout, cash, ride state and coaster track persist.

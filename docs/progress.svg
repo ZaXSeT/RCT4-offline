@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="1119" viewBox="0 0 920 1119" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 17%, Offline server 83%, Android compatibility 42%, Gameplay without microtransactions 20%</desc>
+<desc id="desc">Playable park 25%, Offline server 83%, Android compatibility 42%, Gameplay without microtransactions 20%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
 <text x="896" y="39" font-size="13" font-weight="400" text-anchor="end" fill="#9baec4">Updated 2026-12-23   /   Green = done, amber = partial (half), grey = pending</text>
 <rect x="24" y="64" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="97" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Playable park</text>
-<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">17%</text>
+<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">25%</text>
 <rect x="44" y="110" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="110" width="138.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
-<circle cx="52" cy="145" r="6" fill="#d29922"/>
+<rect x="44" y="110" width="208.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<circle cx="52" cy="145" r="6" fill="#3fb950"/>
 <text x="68" y="150" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Launch the game</text>
-<text x="876" y="150" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Loading screen rendered on Android 7.1 ARM32</text>
+<text x="876" y="150" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Silent build reached park selection on Android 7.1 ARM32</text>
 <circle cx="52" cy="172" r="6" fill="#6e7681"/>
 <text x="68" y="177" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Enter the park offline</text>
 <text x="876" y="177" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Waiting for a rendered, interactive park</text>
@@ -61,7 +61,7 @@
 <text x="876" y="688" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signed package verified with APK Signature Schemes v1 to v3</text>
 <circle cx="52" cy="710" r="6" fill="#d29922"/>
 <text x="68" y="715" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">ARM32 emulator</text>
-<text x="876" y="715" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Game launched, first run hit an audio buffer error</text>
+<text x="876" y="715" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Silent mode passed audio startup and accepted touch input</text>
 <circle cx="52" cy="737" r="6" fill="#6e7681"/>
 <text x="68" y="742" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Direct installation</text>
 <text x="876" y="742" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test on a physical Android device with ARM32 support</text>
