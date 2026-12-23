@@ -54,13 +54,24 @@ def _apk(path):
         return "fail", name, "Unreadable or damaged APK archive"
 
 
-def run(apk: Path | None = None, tools: Path | None = None) -> list[tuple[str, str, str]]:
+def run(apk: Path | None = None, tools: Path | None = None,
+        json_jar: Path | None = None) -> list[tuple[str, str, str]]:
+    from os import pathsep
     with TemporaryDirectory() as classes:
         java = _commands("Java HTTP tests", "Request and response checks passed",
                          ["javac", "-d", classes, "src/ParkHttp.java", "tests/ParkHttpTest.java"],
                          ["java", "-ea", "-cp", classes, "com.atari.mobile.rct4m.ParkHttpTest"])
+        economy = ("skip", "Offline economy", "Supply --json-jar to run the Java park tests")
+        if json_jar:
+            jar = str(json_jar.resolve())
+            economy = _commands("Offline economy", "Income, time limits, prices, construction and save checks passed",
+                                ["javac", "-cp", jar, "-d", classes, "src/ParkRules.java",
+                                 "src/ParkFiles.java", "tests/ParkRulesTest.java"],
+                                ["java", "-ea", "-cp", classes + pathsep + jar,
+                                 "com.atari.mobile.rct4m.ParkRulesTest"])
     results = [
         java,
+        economy,
         _commands("Python tests", "Unit tests passed",
                   [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"]),
         _commands("Worker tests", "Simulated snapshot checks passed",

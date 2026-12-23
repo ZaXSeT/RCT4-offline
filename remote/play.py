@@ -110,7 +110,7 @@ def main():
         parser.error("Only a dedicated local Android emulator is supported.")
 
     def adb(*command):
-        return subprocess.check_output([args.adb, "-s", args.serial, *command], timeout=10)
+        return subprocess.check_output([args.adb, "-s", args.serial, *command], timeout=60)
 
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         parser.error("Not an Android emulator")

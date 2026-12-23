@@ -17,6 +17,9 @@ The first playable milestone is a park that opens, earns income and survives a r
 - [x] Capture an interactive park with networking disabled on ARM32.
 - [x] Build a Ferris wheel, add road tiles, collect from the ice cream stand and reach level 3.
 - [x] Restart offline once. Verify the layout, rotations, 108 XP and 94,750 coins with the [debugger](README.md#debugger).
+- [x] Test the eight-hour cap, per-building limits, clock rollback, closed parks and duplicate payments with synthetic saves.
+- [x] Compare a cold launch with the previous park. The game displayed 95K and the debugger confirmed a gain of 590 coins in 2,163 seconds.
+- [ ] Close the game during construction, return after the timer expires and collect XP exactly once.
 - [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
 - [ ] Build, test and edit a custom coaster.
 - [ ] Restart twice. Confirm the layout, cash, ride state and coaster track persist.
@@ -38,22 +41,26 @@ A server response alone cannot pass this milestone.
 - [x] Verify the exported snapshot against a park modified through game controls.
 - [ ] Restore an exported park into an empty test installation and verify gameplay.
 - [ ] After offline play works, test an optional owner-hosted backup over HTTPS. Confirm the game still works when the service is unavailable.
-- [ ] Simulate a failed write. Verify that the previous complete park remains recoverable.
-- [ ] Upgrade a populated park using the same signing key and verify its contents.
+- [x] Simulate a failed file replacement. Verify that the old contents remain readable.
+- [ ] Interrupt a full two-file save and verify the next launch recovers it.
+- [x] Upgrade a populated park using the same signing key. Confirm 41 object positions and rotations, level 3, XP, tickets and the new balance.
 
 ## 4. Remove microtransactions
 
-**Planned.** The standard variant still inherits store behavior from the community base.
+The [store changes](store.py) disable payment requests and selected ad paths during the local build. The remaining tests cover what a player can still see and whether every essential upgrade is attainable.
 
 - [x] Inventory the packaged sample economy. It contains 60 entries including roads and decorations, 15 positive premium prices and three store records.
-- [ ] Compare the sample with the configuration actually loaded by the running game.
-- [ ] Remove storefront buttons, real-money packs, promotions, billing calls, payment prompts and rewarded ads.
+- [x] Compare the sample with the running park's 127 building entries. Of these, 63 had a positive ticket price.
+- [x] Disconnect Google and Amazon billing, the offline purchase adapter and rewarded ad entry points.
+- [x] Test price conversion and level rewards in Java. Verify that applying the same prices twice leaves costs stable.
+- [x] Check the updated Android cache. All 127 building entries have zero ticket cost and levels 2–60 grant at least five tickets each in the configuration.
+- [ ] Check every store button, pack, promotion, payment prompt and rewarded offer in the game.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
 
 ## 5. Balance standard play
 
-Start with a fresh park. Keep sandbox results separate. The test adapter initially returned 100,000 coins and 1,000 tickets. These are observations, not target balances.
+The test park started with 100,000 coins and 1,000 tickets. The first tuning pass uses 250 coins per ticket in building prices and a minimum of five tickets per level after level one. The [offline income model](README.md#offline-earnings) uses configured rates and capacities. Repeat each stage in a fresh, standard park. Keep sandbox results separate.
 
 | Stage | Measure | Acceptance check |
 | --- | --- | --- |

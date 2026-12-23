@@ -1,0 +1,113 @@
+"""Disconnect purchase and ad entry points in the pinned offline base."""
+import json
+from pathlib import Path
+import re
+
+
+_VIEWS = "assets/Bundle/Tycoon/Views/"
+_HIDE = {
+    "MarketplaceMenuView.json": {"ResourcesBtn", "PromotionBtn", "MoreAtariBtn", "SaleBadge"},
+    "StatusBarView.json": {"RewardedVideoContainer", "FreeTicketContainer", "TimedPromoContainer",
+                           "BigSaverPromoContainer", "StarterPackPromoContainer"},
+    "ResourceItemView.json": {"MarketItemButton"},
+    "MarketItemOfferView.json": {"MarketItemButton"},
+    "TimedPromoInfoView.json": {"GotoMarketplace"},
+    "OutOfCoinsView.json": {"CoinsFromOffersButton", "TicketsFromFriendsButton", "TopLeftContainer",
+                            "TopRightContainer", "DownLeftContainer", "DownRightOfferwallContainer"},
+    "BuildingColorIAPView.json": {"ButtonBuy", "RestorePurchasesLabel", "TestInAppButton"},
+    "MusicPlayerSelectionItemView.json": {"PriceButton"},
+    "BuyMusicPackView.json": {"BuyButton", "PriceView"},
+    "MenuBarButton.json": {"SaleBadge"},
+    "MarketAdView.json": {"MarketAdView"},
+    "InfoAdView.json": {"InfoAdView"},
+    "GoalAdView.json": {"GoalAdView"},
+}
+
+
+def patch_asset(name: str, data: bytes) -> bytes:
+    """Keep named nodes for native lookups. Drop events on the hidden subtree."""
+    if not name.startswith(_VIEWS):
+        return data
+    hidden = _HIDE.get(name.rsplit("/", 1)[-1])
+    if not hidden:
+        return data
+    view = json.loads(data)
+
+    def visit(nodes, blocked=False):
+        updated = False
+        for key, node in nodes.items():
+            if not isinstance(node, dict):
+                continue
+            hide = blocked or key in hidden
+            if hide:
+                node.update(Visible=False, Touchable=False)
+                node.pop("Map", None)
+                updated = True
+            updated |= visit(node.get("Children", {}), hide)
+        return updated
+
+    if not visit(view):
+        return data
+    return json.dumps(view, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+_VOID = "    .locals 0\n    return-void"
+_FALSE = "    .locals 1\n    const/4 v0, 0x0\n    return v0"
+_FAIL = ("    .locals 0\n"
+         "    invoke-static {}, Lcom/atari/mobile/rct4m/MyJNIInterface;->onPurchaseFailed()V\n"
+         "    return-void")
+
+
+def _replace(path, actions):
+    """Only replace known public methods. Unexpected inputs stop the build."""
+    text = path.read_text(encoding="utf-8")
+    for name, (body, expected) in actions.items():
+        result = "Z" if body == _FALSE else "V"
+        signature = re.escape(name) + r"\([^\n)]*\)" + result
+        pattern = r"^(\.method public " + signature + r")\n.*?^\.end method$"
+        text, count = re.subn(pattern, lambda m: m[1] + "\n" + body + "\n.end method",
+                              text, flags=re.MULTILINE | re.DOTALL)
+        if count != expected:
+            raise ValueError(f"Unexpected {path.name} method {name} ({count} found)")
+    if "FreeStore;->" in text:
+        raise ValueError("A reference to the old purchase adapter remains")
+    path.write_text(text, encoding="utf-8")
+
+
+def _disabled(*names):
+    return {name: (_VOID, 1) for name in names}
+
+
+def patch_client(folder: Path):
+    """Keep the non-null store object expected by JNI. Never start billing."""
+    com = folder.parents[2]
+    _replace(com / "android/vending/billing/IabHelper.smali", {
+        **_disabled("startSetup", "requestItems", "GetPurchasableItems", "consumeItem"),
+        "requestPurchase": (_FAIL, 1),
+        "launchPurchaseFlow": (_FAIL, 3),
+        "launchSubscriptionPurchaseFlow": (_FAIL, 2),
+    })
+    _replace(com / "amazon/features/AmazonIapHelper.smali", {
+        **_disabled("setupIAPOnCreate", "requestItems", "requestPurchasedItems", "onResume"),
+        "requestPurchase": (_FAIL, 1),
+    })
+    _replace(folder / "rct.smali", _disabled("requestFBNativeAd", "requestGoogleNativeAd",
+                                            "showStoreDialog"))
+    _replace(folder / "NativeAdsContainer.smali", _disabled("showAd"))
+    _replace(folder / "TapJoyRCT.smali", {
+        **_disabled("preloadPlacement", "showPlacement", "sendInAppPurchaseCount"),
+        "isPlacementReady": (_FALSE, 1),
+        "setupUser": (_FALSE, 1),
+    })
+    _replace(folder / "supersonic/rctSupersonic.smali", {
+        **_disabled("initialize", "showOfferWall", "showRewardedVideo", "getOfferWallCredits",
+                    "onPause", "onResume"),
+        "isOfferWallAvailable": (_FALSE, 1),
+        "isRewardedVideoAvailable": (_FALSE, 1),
+    })
+
+
+def remove_adapter_shop(target: Path):
+    """Discard only the five disconnected store classes in the staging directory."""
+    for suffix in ("", "$1", "$1$1", "$2", "$3"):
+        (target / ("FreeStore" + suffix + ".smali")).unlink()

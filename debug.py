@@ -33,13 +33,17 @@ def summarize(data):
     return summary
 
 
-def compare(before, after):
-    fields = ("layout", "level", "xp_points", "money")
+def compare(before, after, credit=0):
+    fields = ("layout", "level", "xp_points")
     changes = [key for key in fields if before[key] != after[key]]
+    if before["money"] + credit != after["money"]:
+        changes.append("money")
     if before["gameplay_time"] > after["gameplay_time"]:
         changes.append("play time decreased")
     if changes:
         return "warn", "Save comparison", "Changed since baseline — " + ", ".join(changes)
+    if credit:
+        return "pass", "Save comparison", f"Layout, rotations, level and XP match. Coins increased by exactly {credit:,}"
     return "pass", "Save comparison", "Layout, rotations, level, XP and coins match the baseline"
 
 
@@ -112,12 +116,19 @@ def inspect_device(args, folder, number, baseline):
         try:
             if shell("pidof dev.park.localtest || true"):
                 raise RuntimeError("Close the server test app first")
-            profile = summarize(backup.export(args.adb, args.serial))
+            health = {}
+            profile = summarize(backup.export(args.adb, args.serial, health.update))
             rows.append(("pass", "Local server", "Health and park state returned over loopback"))
             rows.append(("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
                          "{buildings} objects / {paths} roads / Ferris wheels {wheels}".format(**profile)))
+            credit, away = health.get("offlineCoins"), health.get("awaySeconds")
+            if type(credit) is int and type(away) is int and credit >= 0 and away >= 0:
+                rows.append(("pass", "Last cold launch", f"{away:,} seconds since save / {credit:,} coins awarded"))
+            else:
+                rows.append(("skip", "Last cold launch", "Server has no valid offline earnings report"))
+                credit = 0
             if baseline is not None:
-                rows.append(compare(baseline, profile))
+                rows.append(compare(baseline, profile, credit if args.baseline else 0))
         except ERRORS as error:
             rows.append(("fail", "Local server", type(error).__name__ +
                          " — wait for the game to load and close Server-Test"))
@@ -175,6 +186,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", type=Path)
     parser.add_argument("--tools", type=Path)
+    parser.add_argument("--json-jar", type=Path, help="Local org.json JAR for offline economy tests")
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--serial", help="Include a running game on this ADB device")
     parser.add_argument("--capture", action="store_true", help="Save local screen captures")
@@ -190,7 +202,7 @@ def main():
     folder = ROOT / "build" / "diagnostics" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
     folder.mkdir(parents=True)
     print(folder / "index.html", flush=True)
-    groups = [{"title": "Local checks", "checks": debug_local.run(args.apk, args.tools)}]
+    groups = [{"title": "Local checks", "checks": debug_local.run(args.apk, args.tools, args.json_jar)}]
     if not args.serial:
         groups.append({"title": "Android", "checks": [("skip", "Device checks", "No --serial supplied")]})
     counts = report(folder, groups)

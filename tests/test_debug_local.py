@@ -38,9 +38,18 @@ class LocalChecks(unittest.TestCase):
         ok = subprocess.CompletedProcess([], 0)
         command.side_effect = [FileNotFoundError(), ok, subprocess.CompletedProcess([], 1), ok]
         rows = debug_local.run()
-        self.assertEqual([row[0] for row in rows], ["warn", "pass", "fail", "pass", "skip", "skip"])
+        self.assertEqual([row[0] for row in rows], ["warn", "skip", "pass", "fail", "pass", "skip", "skip"])
+        self.assertEqual(rows[1][1], "Offline economy")
         self.assertIn("discover", command.call_args_list[1].args[0])
         self.assertIn("--check", command.call_args_list[-1].args[0])
+
+    @patch("debug_local.subprocess.run")
+    def test_offline_jar(self, command):
+        command.return_value = subprocess.CompletedProcess([], 0)
+        jar = self.root / "json.jar"
+        self.assertEqual(debug_local.run(json_jar=jar)[1][0], "pass")
+        self.assertIn(str(jar), command.call_args_list[2].args[0])
+        self.assertIn("-ea", command.call_args_list[3].args[0])
 
     @patch("debug_local.subprocess.run")
     def test_signer_is_optional(self, command):

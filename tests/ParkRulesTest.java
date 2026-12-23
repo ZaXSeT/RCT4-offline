@@ -1,0 +1,91 @@
+package com.atari.mobile.rct4m;
+
+import java.io.*;
+import java.nio.file.*;
+import org.json.*;
+
+/** Run with assertions enabled and an org.json implementation on the classpath. */
+public final class ParkRulesTest {
+    private static final long NOW = 1798023000L;
+
+    private static JSONObject item(int rate, int cap) {
+        return new JSONObject().put("profit_per_minute", rate).put("money_capacity", cap);
+    }
+
+    private static JSONObject building(String id) {
+        return new JSONObject().put("id", id).put("state", 64);
+    }
+
+    public static void main(String[] args) throws Exception {
+        JSONObject player = new JSONObject().put("money", 94750).put("premium", 1000);
+        JSONObject items = new JSONObject()
+                .put("hotel", item(15, 1000).put("price_money", 1000).put("price_premium", 1))
+                .put("stand", item(25, 50))
+                .put("wheel", item(50, 800));
+        JSONObject config = new JSONObject().put("buildings_list", items);
+        JSONObject row = new JSONObject().put("id", "hotel").put("cost", "1T");
+        config.put("shop_list", new JSONObject().put("hotels",
+                new JSONObject().put("items", new JSONArray().put(row))));
+        JSONObject levels = new JSONObject().put("1", new JSONObject().put("award_premium", 0))
+                .put("2", new JSONObject().put("award_premium", 2))
+                .put("3", new JSONObject().put("award_premium", 7));
+        config.put("level_xp_table", levels);
+        ParkRules.prices(config);
+        ParkRules.prices(config);
+        assert items.getJSONObject("hotel").getInt("price_money") == 1250;
+        assert items.getJSONObject("hotel").getInt("price_premium") == 0;
+        assert row.getString("cost").equals("1250$");
+        assert levels.getJSONObject("1").getInt("award_premium") == 0;
+        assert levels.getJSONObject("2").getInt("award_premium") == 5;
+        assert levels.getJSONObject("3").getInt("award_premium") == 7;
+        JSONObject site = building("wheel").put("state", 32).put("buildingTimeStamp", NOW - 1000)
+                .put("build_time", 180);
+        JSONArray buildings = new JSONArray().put(building("hotel")).put(building("stand"))
+                .put(building("wheel").put("state", 128))
+                .put(building("hotel").put("breakdownStart", NOW - 44))
+                .put(building("stand").put("isUpgrade", true)).put(building("missing")).put(site);
+        JSONObject park = new JSONObject().put("buildings_data", buildings)
+                .put("park_info", new JSONObject().put("park_opened", true));
+        assert ParkRules.income(9 * 3600, 10, 99999) == 4800;
+        assert ParkRules.income(-1, 10, 100) == 0;
+        assert ParkRules.income(120, 25, 50) == 50;
+        assert ParkRules.income(60, 500, 0) == 0;
+        assert ParkRules.income(60, Integer.MAX_VALUE, 1000) == 1000;
+        assert ParkRules.income(3, 15, 1000) == 0;
+        assert ParkRules.income(4, 15, 1000) == 1;
+        JSONObject pending = building("wheel").put("state", 32).put("buildingTimeStamp", NOW - 59)
+                .put("build_time", 180);
+        buildings.put(pending);
+        assert ParkRules.settle(park, player, config, 0, NOW) == 0;
+        assert ParkRules.settle(park, player, config, NOW + 60, NOW) == 0;
+        assert ParkRules.settle(park, player, config, NOW - 900, NOW) == 275;
+        assert player.getInt("money") == 95025 && player.getInt("premium") == 1000;
+        assert site.getLong("buildingTimeStamp") + site.getInt("build_time") <= NOW;
+        assert pending.getLong("buildingTimeStamp") == NOW - 59;
+        assert ParkRules.settle(park, player, config, NOW - 900, NOW) == 0;
+        assert ParkRules.settle(park, player, config, NOW, NOW + 30000) == 1050;
+        park.getJSONObject("park_info").put("park_opened", false);
+        assert ParkRules.settle(park, player, config, NOW, NOW + 40000) == 0;
+        park.getJSONObject("park_info").put("park_opened", true);
+        player.put("money", Integer.MAX_VALUE - 1);
+        assert ParkRules.settle(park, player, config, NOW, NOW + 40000) == 1;
+        assert player.getInt("money") == Integer.MAX_VALUE;
+
+        Path dir = Files.createTempDirectory("park-test");
+        Path file = dir.resolve("park.json");
+        try {
+            ParkFiles.replace(file.toFile(), "previous");
+            // A publishing failure must leave the original bytes readable.
+            try {
+                ParkFiles.replace(dir.toFile(), "replacement");
+                throw new AssertionError("Expected failure");
+            } catch (IOException expected) {
+                assert Files.readString(file).equals("previous");
+            }
+        } finally {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        }
+        System.out.println("Offline payout, clock, capacity, construction, pricing and write checks passed");
+    }
+}

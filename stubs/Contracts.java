@@ -9,4 +9,5 @@ final class Assets {
 }
 final class Modules {
     static native String respond(String module, Map<String,String> fields);
+    static native boolean unlimited();
 }

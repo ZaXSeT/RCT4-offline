@@ -21,6 +21,11 @@ class DebugTests(unittest.TestCase):
         buildings.reverse()
         park["player_data"]["gameplay_time"] += 20
         self.assertEqual(debug.compare(before, current())[0], "pass")
+        park["player_data"]["money"] += 275
+        self.assertEqual(debug.compare(before, current(), 275)[0], "pass")
+        self.assertEqual(debug.compare(before, current(), 550)[0], "warn")
+        park["player_data"]["money"] -= 275
+        self.assertEqual(debug.compare(before, current(), 275)[0], "warn")
         buildings[1]["rotation"] += 1
         self.assertEqual(debug.compare(before, current())[0], "warn")
 

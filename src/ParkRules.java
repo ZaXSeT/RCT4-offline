@@ -1,0 +1,89 @@
+package com.atari.mobile.rct4m;
+
+import org.json.*;
+import java.util.Iterator;
+
+/** Offline policy for one active park. Times in player saves are Unix seconds. */
+final class ParkRules {
+    static final long LIMIT = 8 * 3600;
+    static final long MIN_DATE = 1577836800L;
+    static final int COINS_PER_TICKET = 250;
+
+    static int income(long seconds, int perMinute, int capacity) {
+        if (seconds < 1 || perMinute <= 0 || capacity <= 0) return 0;
+        return (int)Math.min(capacity, Math.min(seconds, LIMIT) * perMinute / 60L);
+    }
+
+    // Apply the same prices to the downloaded configuration and the device cache.
+    static void prices(JSONObject config) throws JSONException {
+        JSONObject items = config.optJSONObject("buildings_list");
+        if (items == null) return;
+        for (Iterator<String> keys = items.keys(); keys.hasNext();) {
+            JSONObject item = items.optJSONObject(keys.next());
+            if (item == null) continue;
+            int tickets = item.optInt("price_premium");
+            if (tickets > 0) {
+                long coins = item.optInt("price_money") + (long)tickets * COINS_PER_TICKET;
+                item.put("price_money", (int)Math.min(Integer.MAX_VALUE, coins));
+                item.put("price_premium", 0);
+            }
+        }
+        JSONObject shops = config.optJSONObject("shop_list");
+        if (shops != null) for (Iterator<String> keys = shops.keys(); keys.hasNext();) {
+            JSONObject category = shops.optJSONObject(keys.next());
+            JSONArray rows = category == null ? null : category.optJSONArray("items");
+            if (rows == null) continue;
+            for (int i = 0; i < rows.length(); ++i) {
+                JSONObject row = rows.optJSONObject(i);
+                JSONObject item = row == null ? null : items.optJSONObject(row.optString("id"));
+                if (item != null && item.optInt("price_money") > 0 && item.optInt("price_premium") == 0)
+                    row.put("cost", item.optInt("price_money") + "$");
+            }
+        }
+        JSONObject levels = config.optJSONObject("level_xp_table");
+        if (levels != null) for (Iterator<String> keys = levels.keys(); keys.hasNext();) {
+            String key = keys.next();
+            JSONObject level = levels.optJSONObject(key);
+            if (level != null && !"1".equals(key))
+                level.put("award_premium", Math.max(5, level.optInt("award_premium")));
+        }
+    }
+
+    static int settle(JSONObject park, JSONObject player, JSONObject config, long since, long now)
+            throws JSONException {
+        if (since < MIN_DATE || now <= since || now > Integer.MAX_VALUE) return 0;
+        JSONArray buildings = park.getJSONArray("buildings_data");
+        JSONObject items = config.getJSONObject("buildings_list");
+        boolean open = park.getJSONObject("park_info").optBoolean("park_opened", false);
+        int balance = player.getInt("money");
+        if (balance < 0) return 0;
+        int paid = 0;
+        for (int i = 0; i < buildings.length(); ++i) {
+            JSONObject b = buildings.getJSONObject(i);
+            int state = b.optInt("state");
+            if (state == 32) {
+                // The engine owns the finish button and XP. Keep the original start
+                // instant so the full time away counts, even beyond the income cap.
+                long start = b.optLong("buildingTimeStamp");
+                int duration = b.optInt("build_time");
+                if (start >= MIN_DATE && start <= since && duration > 0 && now - start >= duration) {
+                    b.put("buildingTimeStamp", now - duration);
+                }
+                continue;
+            }
+            if (!open || state != 64 || b.optLong("breakdownStart") > 0 || b.optBoolean("isUpgrade"))
+                continue;
+            JSONObject item = items.optJSONObject(b.optString("id"));
+            if (item == null) continue;
+            long from = Math.max(since, b.optLong("collectTimeStamp"));
+            int coins = income(now - from, item.optInt("profit_per_minute"), item.optInt("money_capacity"));
+            coins = Math.min(coins, Integer.MAX_VALUE - balance - paid);
+            if (coins > 0) {
+                paid += coins;
+                b.put("collectTimeStamp", now);
+            }
+        }
+        if (paid > 0) player.put("money", balance + paid);
+        return paid;
+    }
+}

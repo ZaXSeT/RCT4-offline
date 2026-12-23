@@ -15,6 +15,24 @@ py -3 backup.py export --serial SERIAL
 
 The command reads the state returned by `v3PullState` through a temporary ADB port forward. It writes a new JSON file in `backups/`. Verify the park name and building data locally before relying on the file. This step works without a cloud account.
 
+## Test a restore locally
+
+Use a fresh, disposable Android emulator with **Server-Test.apk** built from the current source. Keep the game off this emulator. The smoke test writes its own park, so use a separate fresh emulator for recovery. This test accepts a local export or a previously downloaded snapshot. The Worker is never contacted.
+
+Replace the example serial and filename. Start the diagnostics app and wait for its server screen.
+
+```powershell
+adb -s emulator-5554 install build/Server-Test.apk
+adb -s emulator-5554 shell am start -n dev.park.localtest/.Probe
+py -3 backup.py restore-test backups/park-EXAMPLE.json --serial emulator-5554
+```
+
+The command checks the first park's structure, the emulator, the app package and the absence of a saved park. Both the snapshot and its encoded request must fit in 8 MiB. The command saves the starter park in a new local file and verifies that file before prompting. Type `RESTORE emulator-5554` with the selected serial to confirm. Any other response cancels the write.
+
+After checking the destination again, the tool sends one `v3PushState` request and reads the park back. It compares the park and player data except for two server timestamps. This checks the diagnostics app only. Restart persistence and in-game recovery require separate tests.
+
+If a request times out or the comparison fails, keep both local JSON files. The tool leaves the emulator untouched after the attempted write because a lost reply can still mean the save succeeded. Start over on a fresh emulator using the original export. Never clear a player's app data to run this test.
+
 ## Optional hosting
 
 [Cloudflare Workers Free](https://www.cloudflare.com/products/workers/) offers a no-card signup. Check [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [KV limits](https://developers.cloudflare.com/kv/platform/limits/) before deploying. At the time of testing the free plan listed 100,000 Worker requests per day, 1,000 KV writes per day and 1 GB of KV storage. The Worker limits each snapshot to 8 MiB and expires it after 30 days. One daily export at the maximum size uses about 240 MiB in a month. Large saves may hit the free CPU limit.

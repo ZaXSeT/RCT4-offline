@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import tempfile
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
+import store
 
 ROOT = Path(__file__).resolve().parent
 BASE = "3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915"
@@ -86,6 +87,7 @@ def assemble(tmp, base, apktool, tools, android):
     lines = callback.read_text(encoding="utf-8").splitlines()
     callback.write_text("\n".join(line for line in lines if "->initCrashlytics()V" not in line)
                         + "\n", encoding="utf-8")
+    store.patch_client(folder)
     run("java", "-Xmx900m", "-jar", apktool, "b", main, "-o", tmp / "clean.apk")
     with ZipFile(tmp / "clean.apk") as z:
         client = z.read("classes.dex")
@@ -93,6 +95,28 @@ def assemble(tmp, base, apktool, tools, android):
     original = decode("base", base.read("classes3.dex"))
     server = decode("server", (tmp / "classes.dex").read_bytes())
     target = original / "smali" / PACKAGE
+    store.remove_adapter_shop(target)
+    state = target / "State.smali"
+    raw = state.read_text(encoding="utf-8")
+    signature = ".method static declared-synchronized write(Ljava/lang/String;Ljava/lang/String;)V"
+    begin = raw.index(signature) + len(signature)
+    stop = raw.index(".end method", begin)
+    state.write_text(raw[:begin] + """
+    .locals 0
+    invoke-static {p0, p1}, Lcom/atari/mobile/rct4m/OfflineProgress;->write(Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+""" + raw[stop:], encoding="utf-8")
+    modules = target / "Modules.smali"
+    raw = modules.read_text(encoding="utf-8")
+    begin = raw.index(".method static configJson()")
+    stop = raw.index(".end method", begin)
+    anchor = "    :try_end_6"
+    if raw[begin:stop].count(anchor + "\n") != 1:
+        raise ValueError("Unexpected configuration builder")
+    pos = raw.index(anchor, begin)
+    modules.write_text(raw[:pos] + """    invoke-static {v1}, Lcom/atari/mobile/rct4m/OfflineProgress;->config(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+""" + raw[pos:], encoding="utf-8")
     for name in ("OfflineServer.smali", "OfflineServer$1.smali"):
         (target / name).unlink()
     for path in (server / "smali").rglob("*.smali"):
@@ -175,6 +199,7 @@ def main():
                         data = b"standard"
                     else:
                         data = base.read(item)
+                    data = store.patch_asset(name, data)
                     method = ZIP_STORED if item.compress_type == ZIP_STORED else ZIP_DEFLATED
                     z.writestr(name, data, compress_type=method)
         sign(tmp, args.tools, output)

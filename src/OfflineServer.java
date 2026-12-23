@@ -19,6 +19,11 @@ public final class OfflineServer {
         ctx = context.getApplicationContext();
         configureAudio();
         try {
+            OfflineProgress.start(ctx);
+        } catch (Exception e) {
+            Log.e(TAG, "Offline progress unavailable: " + e.getClass().getSimpleName());
+        }
+        try {
             listener = new ServerSocket(PORT, 16, InetAddress.getByName("127.0.0.1"));
         } catch (IOException error) {
             Log.e(TAG, "Local server unavailable", error);
@@ -70,13 +75,19 @@ public final class OfflineServer {
         ParkHttp req = new ParkHttp(client.getInputStream());
         OutputStream out = client.getOutputStream();
         if (req.path.equals("/health")) {
-            ParkHttp.reply(out, "200 OK", "{\"service\":\"park-local\",\"ready\":true}");
+            ParkHttp.reply(out, "200 OK", OfflineProgress.health(ctx));
             return;
         }
         if (req.path.endsWith(".zip") && !req.path.contains("..")
                 && req.path.matches("/[a-zA-Z0-9_/.-]+") && Assets.serve(client, req.path))
             return;
         String name = req.fields.get("module");
+        if (req.fields.containsKey("restoreTest") && (!"dev.park.localtest".equals(ctx.getPackageName())
+                || !"v3PushState".equals(name) || !"1".equals(req.fields.get("restoreTest"))
+                || OfflineProgress.hasSave())) {
+            ParkHttp.reply(out, "409 Conflict", "{}");
+            return;
+        }
         if (req.path.equals("/debug") || name == null || !name.matches("[a-zA-Z0-9_]{1,80}")) {
             ParkHttp.reply(out, "404 Not Found", "{}");
             return;

@@ -9,7 +9,17 @@
         ["partial", "Build rides and paths", "Ferris wheel and six roads built, guest access pending"],
         ["partial", "Run the park", "Collected from an ice cream stand, ride operation pending"],
         ["todo", "Design a coaster", "Build, test and reopen a custom track"],
-        ["done", "Save and resume", "Reloaded level 3, 108 XP, 94,750 coins and 41 objects"]
+        ["done", "Save and resume", "Reloaded level 3, 108 XP and all 41 objects offline"]
+      ]
+    },
+    {
+      "name": "Offline progress",
+      "items": [
+        ["done", "Income rules", "Checked the hotel and ice cream stand rates in the live park"],
+        ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
+        ["done", "Credit coins on restart", "94,750 to 95,340 coins after 36 minutes and 3 seconds"],
+        ["partial", "Construction time", "Timer checks passed, verify completion and XP in the game"],
+        ["partial", "Save protection", "Failed file replacement preserved the old data in a test"]
       ]
     },
     {
@@ -37,11 +47,11 @@
     {
       "name": "Gameplay without microtransactions",
       "items": [
-        ["done", "Economy inventory", "60 sample entries, 15 with a premium price"],
-        ["todo", "Remove purchases", "Remove the store, payment calls and purchase prompts"],
-        ["todo", "Replace paid rewards", "Make progression and rewards available through play"],
-        ["todo", "Balance the economy", "Test prices, income, capacity, build timers and XP"],
-        ["todo", "Protect existing parks", "Verify balances and unlocks after migration"]
+        ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
+        ["partial", "Remove purchases", "Disabled billing and ad entry points, full UI audit pending"],
+        ["partial", "Replace paid rewards", "127 coin-only building entries, full unlock audit pending"],
+        ["partial", "Balance the economy", "Early costs and income measured, longer playtests pending"],
+        ["partial", "Protect existing parks", "Level, XP, tickets and layout kept, late unlocks untested"]
       ]
     }
   ]

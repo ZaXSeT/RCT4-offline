@@ -2,9 +2,9 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-**A park opened and reloaded offline on Android 7.1.1 ARM32.** The tested build disables sound and water rendering. On Android 17 only the isolated server passed. The game still requires a compatible ARM32 runtime.
+**Offline earnings work on the Android 7.1.1 ARM32 test park.** After an update and a cold launch, the park earned 590 coins in 36 minutes and 3 seconds. The tested build disables sound and water rendering. On Android 17 only the isolated server passed. The game still requires a compatible ARM32 runtime.
 
-[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
+[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
 ## Status
 
@@ -14,7 +14,9 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ## Test results
 
-On a dedicated ARM32 emulator, the standard economy started with 100,000 coins. The test built a Ferris wheel and six road tiles. After a force-stop and offline restart, the screen showed the same park at level 3 with 108 XP. Two local snapshots matched on 94,750 coins and all 41 object types, positions and rotations. The ride still showed a wrench icon. Guest use, sustained income, custom coaster operation and a clean first launch with this exact variant need further testing.
+On a dedicated ARM32 emulator, the standard economy started with 100,000 coins. The test built a Ferris wheel and six road tiles. The park survived a force-stop with 94,750 coins. The ride still showed a wrench icon. Guest use, custom coaster operation and a clean first launch with this exact variant need further testing.
+
+The APK update kept all 41 object types, positions and rotations, level 3, 108 XP and 1,000 tickets. The balance increased from 94,750 to **95,340 coins**. The hostel earned 540 and the ice cream stand reached its 50-coin capacity. The server reported 2,163 seconds since the last save. The game displayed 95K. Airplane mode was enabled, though the debugger detected a virtual IPv6 default route during this first check.
 
 | Environment | Observed result |
 | --- | --- |
@@ -24,6 +26,26 @@ On a dedicated ARM32 emulator, the standard economy started with 100,000 coins. 
 | Android 11, x86 and x86_64 emulators | The game installed and the server started. The native engine crashed in `libndk_translation.so`. |
 | Android 7.1.1, ARM32 software emulator | The silent build reached park selection. After disabling the legacy Fabric callbacks, the game reached the map renderer. The emulator crashed inside `libGLESv2_enc.so` during `WaterBatch::Render`. The alternative guest renderer could not initialize the framebuffer. |
 | Physical Android devices | Direct play requires a compatible ARM runtime. Testing is pending. |
+
+## Offline earnings
+
+The standard build credits the active park when the game starts in a new process. Android can stop the game completely. The calculation needs no network, background service or hosting account. Switching apps briefly may keep the process alive and will not trigger a new payout.
+
+The [income rules](src/ParkRules.java) count up to **eight hours** from the latest saved timestamp or previous payout. Each eligible building earns whole coins at its configured rate up to its capacity. The park must be open. Buildings under construction, upgrading, broken or missing a positive capacity earn nothing. A missing save, first launch or clock rollback cannot produce a payout. Keep automatic time enabled.
+
+| Example from the test park | Coins per minute | Capacity | After 15 minutes | After 8 hours |
+| --- | ---: | ---: | ---: | ---: |
+| Hostel | 15 | 1,000 | 225 | 1,000 |
+| Ice cream stand | 25 | 50 | 50 | 50 |
+| Total | 40 | 1,050 | 275 | 1,050 |
+
+These examples assume both buildings were operating the entire time. Time since the last save can include unsaved time before closing. The calculation uses base rates and excludes demand, bonuses and running costs. Construction uses wall-clock time separately from the earnings cap. Reopen the park and use the game's finish button to collect XP.
+
+### Playing without purchases
+
+The builder disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. It hides selected store and promotion controls while preserving the construction menus. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
+
+The first balance pass converts each ticket in a building price to **250 coins** on top of its original coin price. Level rewards after level one grant at least five tickets in the configuration. Existing ticket balances are kept. These are experimental settings for playtesting. Other ticket costs, including shortcuts, need individual checks.
 
 ## Try a local build
 
@@ -50,7 +72,7 @@ Look for `armeabi` or `armeabi-v7a` before testing installation. A phone that su
 
 These two options are **unverified for this game**. Use a clean test profile without personal accounts or sensitive files.
 
-1. On Android 12 or newer with an ARM64 CPU, [Armbat](https://armbat.dev/en/install) accepts legacy `armeabi` games. It requests access to all files. If you trust the runtime, use its **+** button to select `Park-Local-Silent.apk` directly. The [runtime requirements](https://f-droid.org/en/packages/dev.armbat/) include OpenGL ES 2.0.
+1. On Android 12 or newer with an ARM64 CPU, [Armbat](https://armbat.dev/en/install) accepts legacy `armeabi` games. It requests access to all files. If you trust the runtime, use its **+** button to select `Park-Local-Silent-NoWater.apk` directly. The [runtime requirements](https://f-droid.org/en/packages/dev.armbat/) include OpenGL ES 2.0.
 2. An alternative is a [virtual Android environment with 32-bit app support](https://www.vphoneos.com/help/android/32bit-android/). Set up a Mixed or ARM32 guest and install the APK inside it.
 
 After setup, switch the phone to airplane mode and disable Wi-Fi. Start the game from the runtime. Verify a park opens, place a ride, then quit and reopen the same park offline. Record the Android and runtime versions, the APK variant and the last working screen. Armbat stores diagnostic output at `/sdcard/armbat/logs/current.log`. Keep raw logs private.
@@ -69,7 +91,7 @@ py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\ap
 py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android --silent --no-water
 ```
 
-The first command creates `build/Park-Local.apk`. The second creates the tested `build/Park-Local-Silent-NoWater.apk`. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the community base's standard variant. Starting balances, progression and store behavior may differ from the original service. The optional `--unlimited` flag preserves the input's sandbox variant. Removing the store and balancing standard play are [planned work](ROADMAP.md#4-remove-microtransactions).
+The first command creates `build/Park-Local.apk`. The second creates `build/Park-Local-Silent-NoWater.apk`. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the standard economy. The optional `--unlimited` flag selects the input's sandbox variant and skips offline earnings. Store changes apply to both variants.
 
 ### Emulator troubleshooting
 
@@ -79,7 +101,8 @@ For the specific water rendering crash above, combine `--silent --no-water` to p
 
 ### How the server works
 
-- [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. The replacement server exposes no remote debug route.
+- [OfflineServer.java](src/OfflineServer.java) starts the loopback listener and dispatches asset and game requests. The health endpoint is `/health`. It reports the app package, save presence and last launch's elapsed seconds and earnings.
+- [OfflineProgress.java](src/OfflineProgress.java) records the balance and clock in a single local preferences commit, then updates the server copies. An interrupted copy can be retried without awarding the same interval twice.
 - [ParkHttp.java](src/ParkHttp.java) reads query parameters and form submissions, limits request sizes and returns JSON.
 - [build.py](build.py) replaces the local HTTP implementation, skips legacy AppsFlyer and Crashlytics startup calls, disables analytics callbacks in the event tracker, rebuilds the APK and verifies its signature. Other third-party SDKs remain present. Use airplane mode for offline tests.
 - The local input supplies the protocol handlers, asset reader, storage adapter, client redirect and expansion data. The [stubs](stubs/) declare compile-time interfaces only.
@@ -91,19 +114,19 @@ The in-app server handles offline gameplay without a hosting account. [Private p
 
 ## Debugger
 
-Use Python 3.11+, Pillow, Node.js 24 and JDK 17. The first run checks the HTTP parser, Python suite, Worker, chart, APK contents and signature. The second adds Android diagnostics. Start the game first and replace SERIAL with its ADB ID.
+Use Python 3.11+, Pillow, Node.js 24 and JDK 17. To include the Java economy tests, supply a local [org.json 20240303 JAR](https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar) with `--json-jar`. The first run checks the HTTP parser, economy, Python suite, Worker, chart, APK contents and signature. The second adds Android diagnostics. Start the game first and replace SERIAL with its ADB ID.
 
 ```powershell
 py -3 -m pip install Pillow
 $apk = "build/Park-Local-Silent-NoWater.apk"
-py -3 debug.py --apk $apk --tools $tools
+py -3 debug.py --apk $apk --tools $tools --json-jar "D:\Tools\json-20240303.jar"
 adb devices
 py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
 ```
 
 The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
 
-For a restart test, run `py -3 backup.py export --serial SERIAL` after the game saves. Restart the game manually in airplane mode and wait for the park. Supply the exact path printed by the export command.
+For a restart test, run `py -3 backup.py export --serial SERIAL` after the game saves. Close the game completely, wait a few minutes in airplane mode and open the same park again. Supply the exact path printed by the export command. Compare before playing or collecting anything. The expected balance is the exported balance plus the last cold launch's reported earnings. A different amount triggers a warning.
 
 ```powershell
 py -3 debug.py --serial SERIAL --apk $apk --tools $tools --baseline backups/park-EXAMPLE.json --capture
