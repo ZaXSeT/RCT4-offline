@@ -1,4 +1,4 @@
-# RCT4 Offline Mod
+# RCT4 Offline 
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
