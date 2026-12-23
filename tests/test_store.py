@@ -14,6 +14,57 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(badge["Color"][3], 0)
         self.assertEqual(badge["Scale"], [0, 0])
 
+    def test_camera_badge_with_padded_image_type(self):
+        path = store._VIEWS + "MenuBarButtonCamera.json"
+        data = b'{"SaleBadge":{"Type":"ImageView"' + b"\x10" * 6 + b',"Visible":true}}'
+        patched = store.patch_asset(path, data)
+        badge = json.loads(patched)["SaleBadge"]
+        self.assertEqual(badge["Type"], "ImageView")
+        self.assertFalse(badge["Visible"])
+        self.assertEqual(store.patch_asset(path, patched), patched)
+        with self.assertRaises(json.JSONDecodeError):
+            store.patch_asset(path, data.replace(b"\x10", b"\x11"))
+
+    def test_item_sale_art_preserves_prices_and_navigation(self):
+        items = {"SaleBadge": {}, "SaleSticker": {}, "SpecialBackground": {
+            "Children": {"LimitedOfferLabel": {"Visible": True}}}, "NewBadge": {},
+            "SalePriceLabel": {"Visible": True}, "LockedSalePriceLabel": {"Visible": True},
+            "MarketItemButton": {"Touchable": True, "Map": {"build": "Click"}}}
+        data = json.dumps({"Item": {"Children": items}}).encode()
+        for variant in ("", "Business", "Coaster", "FoodStand"):
+            path = store._VIEWS + f"MarketItem{variant}View.json"
+            patched = store.patch_asset(path, data)
+            result = json.loads(patched)["Item"]["Children"]
+            for key in ("SaleBadge", "SaleSticker", "SpecialBackground"):
+                self.assertFalse(result[key]["Visible"])
+                self.assertEqual(result[key]["Scale"], [0, 0])
+            self.assertFalse(result["SpecialBackground"]["Children"]["LimitedOfferLabel"]["Visible"])
+            for key in ("NewBadge", "SalePriceLabel", "LockedSalePriceLabel", "MarketItemButton"):
+                self.assertEqual(result[key], items[key])
+
+    def test_market_grid_positions_and_tap_actions(self):
+        expected = {
+            "CoastersBtn": [68.5, 80, 182.5, 194],
+            "AttractionsBtn": [183, 80, 297, 194],
+            "HotelsBtn": [297.5, 80, 411.5, 194],
+            "BusinessesBtn": [68.5, 198, 182.5, 312],
+            "DecorationsBtn": [183, 198, 297, 312],
+            "LimitedAdditionBtn": [297.5, 198, 411.5, 312],
+        }
+        buttons = {key: {"Rectangle": [0, 0, 114, 114], "Touchable": True,
+                         "Map": {"On" + key: "Click"}} for key in expected}
+        buttons.update(ResourcesBtn={"Touchable": True}, PromotionBtn={"Touchable": True})
+        data = json.dumps({"ButtonsContainer": {"Children": buttons}}).encode()
+        for layout in ("", "fullscreen/", "window/"):
+            path = store._VIEWS + layout + "MarketplaceMenuView.json"
+            patched = store.patch_asset(path, data)
+            self.assertEqual(store.patch_asset(path, patched), patched)
+            result = json.loads(patched)["ButtonsContainer"]["Children"]
+            for key, rectangle in expected.items():
+                self.assertEqual(result[key], dict(buttons[key], Rectangle=rectangle))
+            self.assertFalse(result["ResourcesBtn"]["Touchable"])
+            self.assertFalse(result["PromotionBtn"]["Touchable"])
+
     def test_market_and_dialog_navigation(self):
         buttons = {
             "ResourcesBtn": {"Map": {"openStore": "Click"}, "Children": {

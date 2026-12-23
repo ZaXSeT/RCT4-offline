@@ -17,7 +17,7 @@
       "items": [
         ["done", "Income rules", "Checked a hostel, an ice cream stand and two working rides"],
         ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
-        ["done", "Credit coins on restart", "Four launches earned 590, 50, 101 and 682 coins"],
+        ["done", "Credit coins on restart", "Five launches earned 590, 50, 101, 682 and 2,149 coins"],
         ["done", "Construction time", "Octopus Ride finished while away, 108 to 198 XP on claim"],
         ["done", "Save protection", "JVM test recovered an interrupted write with one payout"]
       ]
@@ -39,16 +39,25 @@
         ["done", "Local APK build", "Signed package verified with APK Signature Schemes v1 to v3"],
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
-        ["partial", "Android 17", "Server passed, 64-bit-only emulator rejected the game"],
+        ["partial", "Android 17", "Armbat recovered 33 files, then paid 104 and 24 coins"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
-        ["todo", "64-bit-only gameplay", "Verify a playable session on a 64-bit-only phone"]
+        ["partial", "64-bit-only gameplay", "Armbat kept 35 objects and a wheel, phone test pending"]
+      ]
+    },
+    {
+      "name": "Android installer preview",
+      "items": [
+        ["done", "Build without game files", "27 patch records and no bundled game or expansion"],
+        ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
+        ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
+        ["partial", "Check updates", "Installer kept its signing key, phone game upgrade pending"]
       ]
     },
     {
       "name": "Gameplay without microtransactions",
       "items": [
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
-        ["partial", "Remove purchases", "Billing disabled, Resources and Promotion hidden in game"],
+        ["partial", "Remove purchases", "Billing permission removed, full screen audit pending"],
         ["partial", "Replace paid rewards", "127 coin-only building entries, full unlock audit pending"],
         ["partial", "Balance the economy", "Early costs and income measured, longer playtests pending"],
         ["partial", "Protect existing parks", "Level, XP, tickets and layout kept, late unlocks untested"]

@@ -10,7 +10,7 @@ The first playable milestone is a park that opens, earns income and survives a r
 
 ## 1. Verify the park on an emulator
 
-The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water disabled. A Ferris wheel, six new road tiles and a custom wooden coaster survived a force-stop. After adding maintenance settings to the coaster materials, a repaired train ran with a 3,600-second service interval. Sustained operation and guest access still need testing. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only.
+The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water disabled. A Ferris wheel, six new road tiles and a custom wooden coaster survived a force-stop. After adding maintenance settings to the coaster materials, a repaired train ran with a 3,600-second service interval. Sustained operation and guest access still need testing. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only. Armbat translated the ARM32 engine and reached an interactive park.
 
 - [x] Verify the local server independently from native rendering.
 - [x] Launch in airplane mode and interact with the park selection dialog on ARM32.
@@ -22,6 +22,7 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Repeat with the virtual radio link shut down. Airplane mode was on, both radios were off and there was no default route. The next 76 seconds added 50 coins.
 - [x] Repair the Ferris wheel and confirm the next payout includes 275 coins from the wheel and 275 from Octopus Ride. The total was 682 coins after 331 seconds, with no duplicate XP.
 - [x] Close the game during a 180-second build. After 205 seconds, finish Octopus Ride with the green check and verify 90 XP, a single claim and 101 extra coins in the export.
+- [x] Check a fifth cold start after renaming the app. The debugger measured 2,149 coins over 1,999 seconds and preserved all 42 objects.
 - [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
 - [ ] Edit the existing coaster, reconnect the track and keep the train running with guests.
@@ -29,6 +30,11 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 A server response alone cannot pass this milestone.
 
 ## 2. Validate Android compatibility
+
+- [x] On Android 17 API 37, install the patcher and export the game in airplane mode. Verify direct ARM32 installation fails on a 64-bit-only image.
+- [x] Open the exported APK through Armbat 0.2.2. Recover a truncated hostel image and three missing building directories. Verify the saved 104-coin payout and build a Ferris wheel for 5,000 coins.
+- [x] Force-stop Armbat. Confirm 35 objects retained their positions and rotations and 1,000 tickets survived. Check the second payout of 24 coins over 37 seconds.
+- [ ] Verify first launch on a completely fresh Armbat profile and assess loading time, graphics and input on a physical phone.
 
 - [ ] Test direct installation on a physical device with 32-bit ARM support. Record Android version, ABI list, memory page size and build hash.
 - [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
@@ -55,10 +61,12 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 
 - [x] Inventory the packaged sample economy. It contains 60 entries including roads and decorations, 15 positive premium prices and three store records.
 - [x] Compare the sample with the running park's 127 building entries. Of these, 63 had a positive ticket price.
+- [x] Remove the Android billing permission, center the remaining six store buttons and hide extra sale badges in the patched layouts.
 - [x] Disconnect Google and Amazon billing, the offline purchase adapter and rewarded ad entry points.
 - [x] Confirm the Resources and Promotion tiles disappeared from the marketplace. Open the Coasters and Attractions menus and place a ride.
 - [x] Test price conversion and level rewards in Java. Verify that applying the same prices twice leaves costs stable.
 - [x] Check the updated Android cache. All 127 building entries have zero ticket cost and levels 2–60 grant at least five tickets each in the configuration.
+- [x] Open the six-tile marketplace through Armbat and select a Ferris wheel from Attractions.
 - [ ] Check every store button, pack, promotion, payment prompt and rewarded offer in the game.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
@@ -85,7 +93,16 @@ The output is `build/economy-baseline.csv`. Ideal payback divides the coin price
 
 ## 6. Release checks
 
-Rebuild from clean inputs, repeat offline gameplay and save migration, then publish instructions, known issues and the tested device matrix. Keep game data and signing keys local.
+The [Android installer](installer/README.md) is a preview for players who have the supported offline base. Keep game data, saves and signing keys local.
+
+- [x] Rename the game and its launcher activity to RCT4 Offline.
+- [x] Build a standalone installer without bundling a game APK or expansion data.
+- [x] Reject a wrong input in airplane mode on Android 17 and export a locally signed APK using the supported base.
+- [x] Check the exported signature and alignment with Android SDK tools. Compare 1,708 payload entries byte for byte and confirm the installer retained its signing key after an update.
+- [ ] Verify a fresh game and an in-place update on physical hardware.
+- [ ] Test a long play session with a populated park before promoting a stable release.
+
+[Release notes](docs/release-0.2.0.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.0)
 
 ## Updating the chart
 

@@ -5,6 +5,7 @@ import os
 import re
 from pathlib import Path
 import secrets
+import struct
 import subprocess
 import tempfile
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
@@ -14,6 +15,64 @@ ROOT = Path(__file__).resolve().parent
 BASE = "3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915"
 ORIGINAL = "ece2e030d3e826d8120309bc6faf88e3ea628f5c36dcd2dc17966395e17e084b"
 PACKAGE = Path("com/atari/mobile/rct4m")
+
+
+def label_resources(data):
+    """Change the one shared app and launcher string in the pinned UTF-8 resource pool."""
+    old = b"RollerCoaster Tycoon"
+    new = b"RCT4 Offline"
+    record = bytes([len(old), len(old)]) + old + b"\0"
+    if data.count(record) != 1:
+        raise ValueError("Unexpected Android app name")
+    # Preserve every other string offset and resource ID.
+    return data.replace(record, bytes([len(new), len(new)]) + new.ljust(len(old) + 1, b"\0"))
+
+
+def remove_billing(data):
+    """Remove the billing permission node from the pinned compiled Android manifest."""
+    if struct.unpack_from("<HHI", data) != (3, 8, len(data)):
+        raise ValueError("Unknown binary manifest")
+    kind, header, size, count, _, flags, strings = struct.unpack_from("<HHIIIII", data, 8)
+    if kind != 1 or header != 28 or flags & 256:
+        raise ValueError("Unexpected Android string pool")
+
+    def lookup(index):
+        if index >= count:
+            return None
+        p = 8 + strings + struct.unpack_from("<I", data, 8 + header + index * 4)[0]
+        length, = struct.unpack_from("<H", data, p)
+        return data[p+2:p+2+2*length].decode("utf-16-le")
+
+    pos = size + 8
+    result = bytearray(data[:pos])
+    removed = 0
+    while pos < len(data):
+        token, h, length = struct.unpack_from("<HHI", data, pos)
+        if h < 8 or length < h or pos + length > len(data):
+            raise ValueError("Invalid manifest node")
+        end = pos + length
+        if token == 0x102 and lookup(struct.unpack_from("<I", data, pos+h+4)[0]) == "uses-permission":
+            start, stride, n = struct.unpack_from("<HHH", data, pos+h+8)
+            for i in range(n):
+                p = pos + h + start + i*stride
+                _, name, _, _, _, tag, value = struct.unpack_from("<IIIHBBI", data, p)
+                if tag == 3 and lookup(name) == "name" and lookup(value) == "com.android.vending.BILLING":
+                    if (struct.unpack_from("<HHI", data, end) != (0x103, 16, 24)
+                            or lookup(struct.unpack_from("<I", data, end+20)[0]) != "uses-permission"):
+                        raise ValueError("Unpaired billing node")
+                    removed += 1
+                    pos = end + 24
+                    break
+            else:
+                result += data[pos:end]
+                pos = end
+            continue
+        result += data[pos:end]
+        pos = end
+    if removed != 1:
+        raise ValueError("Expected one billing permission")
+    struct.pack_into("<I", result, 4, len(result))
+    return bytes(result)
 
 
 def run(*args, **kwargs):
@@ -32,6 +91,29 @@ def omit_water_batch(data):
     offset = 0x4D4738
     if data[offset:offset+8] != bytes.fromhex("4f4bf0b57b441b68"):
         raise ValueError("Unknown water renderer")
+    return data[:offset] + bytes.fromhex("7047") + data[offset+2:]
+
+
+def prefer_null_audio(data):
+    """Prefer OpenAL's own null driver when guest env vars are isolated."""
+    # Only the pinned ARM32 library. Both backend records have the same
+    # relative relocations for their name, init, deinit and probe fields.
+    first, second = 0x9B6588, 0x9B65C0
+    android = struct.pack("<4I", 0x915978, 0x60137C, 0x6013B4, 0x601444)
+    silent = struct.pack("<4I", 0x915980, 0x60200C, 0x602044, 0x602048)
+    if (data[first:first+16] != android or data[second:second+16] != silent
+            or data[0x915978:0x915985] != b"android\0null\0"):
+        raise ValueError("Unexpected OpenAL backend list")
+    return data[:first] + silent + data[first+16:second] + android + data[second+16:]
+
+
+def omit_ambient_audio(data):
+    """Skip the independent OpenSL ES player in the silent profile."""
+    # O5BundleAmbientSound::Load is void. Without a player, Play, Pause,
+    # SetVolume and Stop already leave the unloaded instance alone.
+    offset = 0x3C1DCC
+    if data[offset:offset+8] != bytes.fromhex("f0b56b4ba5b0c469"):
+        raise ValueError("Unexpected ambient audio loader")
     return data[:offset] + bytes.fromhex("7047") + data[offset+2:]
 
 
@@ -82,6 +164,18 @@ def assemble(tmp, base, apktool, tools, android):
         tracker.read_text(encoding="utf-8"), flags=re.MULTILINE)
     if count != 21 or "Lcom/crashlytics/" in hooks:
         raise ValueError(f"Unexpected analytics hooks ({count})")
+    # The offline hooks above don't use Facebook analytics. A guest runtime
+    # may never initialize its content provider, making newLogger() throw.
+    init = re.search(r"^\.method [^\n]* constructor <init>\(\)V\n[\s\S]*?^\.end method",
+                     hooks, flags=re.MULTILINE)
+    if not init or "AppEventsLogger;->newLogger(" not in init[0] or (
+            "Ljava/lang/Object;-><init>()V" not in init[0]):
+        raise ValueError("Unexpected event tracker constructor")
+    hooks = hooks[:init.start()] + init[0].splitlines()[0] + """
+    .locals 0
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    return-void
+.end method""" + hooks[init.end():]
     tracker.write_text(hooks, encoding="utf-8")
     callback = folder / "rct$3.smali"
     lines = callback.read_text(encoding="utf-8").splitlines()
@@ -178,6 +272,8 @@ def main():
         output = output.with_name(output.stem + "-Silent.apk")
     if args.no_water:
         output = output.with_name(output.stem + "-NoWater.apk")
+    if args.silent and args.no_water and not args.unlimited:
+        output = out / "RCT4-Offline.apk"
     with tempfile.TemporaryDirectory(dir=out) as work:
         tmp = Path(work)
         with ZipFile(args.base) as base:
@@ -191,10 +287,18 @@ def main():
                         continue
                     if name == "classes.dex":
                         data = client
+                    elif name == "resources.arsc":
+                        data = label_resources(base.read(item))
+                    elif name == "AndroidManifest.xml":
+                        data = remove_billing(base.read(item))
                     elif name == "classes3.dex":
                         data = dex
-                    elif name == "lib/armeabi/librct.so" and args.no_water:
-                        data = omit_water_batch(base.read(item))
+                    elif name == "lib/armeabi/librct.so":
+                        data = base.read(item)
+                        if args.silent:
+                            data = omit_ambient_audio(prefer_null_audio(data))
+                        if args.no_water:
+                            data = omit_water_batch(data)
                     elif name == "assets/rct4m_variant.txt" and not args.unlimited:
                         data = b"standard"
                     else:

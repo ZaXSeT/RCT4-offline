@@ -2,6 +2,7 @@
 import { timingSafeEqual } from "node:crypto";
 
 const limit = 8 * 1024 * 1024;
+const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const reply = (status, body = {}) => Response.json(body, {
   status, headers: { "Cache-Control": "private, no-store" }
 });
@@ -25,8 +26,11 @@ export default {
       const data = await request.arrayBuffer();
       if (data.byteLength !== size) return reply(400);
       try {
-        const { format, park } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
-        if (format !== 1 || !park?.park_info || !park.player_data || !park.buildings_data)
+        const snapshot = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
+        const park = snapshot?.park;
+        if (!isObject(snapshot) || snapshot.format !== 1 || !isObject(park) ||
+            !isObject(park.park_info) || !isObject(park.player_data) ||
+            !(Array.isArray(park.buildings_data) || isObject(park.buildings_data)))
           return reply(422);
       } catch {
         return reply(400);

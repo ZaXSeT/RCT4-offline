@@ -19,6 +19,12 @@ public final class OfflineServer {
         ctx = context.getApplicationContext();
         configureAudio();
         try {
+            int repaired = TextureCache.recover(filesDir());
+            if (repaired > 0) Log.i(TAG, "Restored building textures: " + repaired);
+        } catch (IOException | SecurityException error) {
+            Log.w(TAG, "Could not check the building texture cache");
+        }
+        try {
             OfflineProgress.start(ctx);
         } catch (Exception e) {
             Log.e(TAG, "Offline progress unavailable: " + e.getClass().getSimpleName());

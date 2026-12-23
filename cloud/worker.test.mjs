@@ -35,3 +35,32 @@ test("private snapshot round trip with a simulated namespace", async () => {
   assert.equal((await send("/" + id, { headers, method: "DELETE" })).status, 404);
   assert.equal(db.size, 2);
 });
+
+test("rejects malformed park fields before writing and accepts both building formats", async () => {
+  let writes = 0;
+  const env = { PARK_TOKEN: crypto.randomUUID(), PARKS: { put() { writes++; } } };
+  const post = async snapshot => {
+    const body = JSON.stringify(snapshot);
+    const request = new Request("https://example.org/v1/parks", {
+      method: "POST", body, headers: {
+        Authorization: "Bearer " + env.PARK_TOKEN,
+        "Content-Type": "application/json",
+        "Content-Length": String(new TextEncoder().encode(body).length)
+      }
+    });
+    return (await worker.fetch(request, env)).status;
+  };
+  const park = { park_info: {}, player_data: {}, buildings_data: [] };
+  for (const invalid of [null, [], { format: true, park }, { format: 1, park: [] }])
+    assert.equal(await post(invalid), 422);
+  for (const field of Object.keys(park)) {
+    const invalid = [null, "text", 1, true, undefined];
+    if (field !== "buildings_data") invalid.push([]);
+    for (const value of invalid)
+      assert.equal(await post({ format: 1, park: { ...park, [field]: value } }), 422);
+  }
+  assert.equal(writes, 0);
+  assert.equal(await post({ format: 1, park }), 201);
+  assert.equal(await post({ format: 1, park: { ...park, buildings_data: {} } }), 201);
+  assert.equal(writes, 2);
+});

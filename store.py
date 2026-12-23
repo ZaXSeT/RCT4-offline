@@ -1,10 +1,15 @@
-"""Disconnect purchase and ad entry points in the pinned offline base."""
+"""Disconnect purchase and ad entry points in the pinned offline base.
+
+The green balance shortcuts are absent from these layouts and can still appear
+on the HUD. Billing and rewarded ads remain disconnected at the Android layer.
+"""
 import json
 from pathlib import Path
 import re
 
 
 _VIEWS = "assets/Bundle/Tycoon/Views/"
+_SALE_ART = {"SaleBadge", "SaleSticker", "SpecialBackground"}
 _HIDE = {
     "MarketplaceMenuView.json": {"ResourcesBtn", "PromotionBtn", "MoreAtariBtn", "SaleBadge"},
     "StatusBarView.json": {"RewardedVideoContainer", "FreeTicketContainer", "TimedPromoContainer",
@@ -18,19 +23,37 @@ _HIDE = {
     "MusicPlayerSelectionItemView.json": {"PriceButton"},
     "BuyMusicPackView.json": {"BuyButton", "PriceView"},
     "MenuBarButton.json": {"SaleBadge"},
+    "MenuBarButtonCamera.json": {"SaleBadge"},
+    "MarketItemView.json": _SALE_ART,
+    "MarketItemBusinessView.json": _SALE_ART,
+    "MarketItemCoasterView.json": _SALE_ART,
+    "MarketItemFoodStandView.json": _SALE_ART,
     "MarketAdView.json": {"MarketAdView"},
     "InfoAdView.json": {"InfoAdView"},
     "GoalAdView.json": {"GoalAdView"},
 }
 
 
+def _center_market(buttons):
+    """Center both rows of 114-unit tiles on the 480-unit menu canvas."""
+    rows = (("CoastersBtn", "AttractionsBtn", "HotelsBtn"),
+            ("BusinessesBtn", "DecorationsBtn", "LimitedAdditionBtn"))
+    for top, row in zip((80, 198), rows):
+        for left, key in zip((68.5, 183, 297.5), row):
+            buttons[key]["Rectangle"] = [left, top, left + 114, top + 114]
+
+
 def patch_asset(name: str, data: bytes) -> bytes:
     """Keep named nodes for native lookups. Drop events on the hidden subtree."""
     if not name.startswith(_VIEWS):
         return data
-    hidden = _HIDE.get(name.rsplit("/", 1)[-1])
+    filename = name.rsplit("/", 1)[-1]
+    hidden = _HIDE.get(filename)
     if not hidden:
         return data
+    if filename == "MenuBarButtonCamera.json":
+        # The pinned camera layout has six stray control bytes after ImageView.
+        data = data.replace(b'"ImageView"' + b'\x10' * 6 + b',', b'"ImageView",')
     view = json.loads(data)
 
     def visit(nodes, blocked=False):
@@ -38,12 +61,15 @@ def patch_asset(name: str, data: bytes) -> bytes:
         for key, node in nodes.items():
             if not isinstance(node, dict):
                 continue
+            if filename == "MarketplaceMenuView.json" and key == "ButtonsContainer":
+                _center_market(node["Children"])
+                updated = True
             hide = blocked or key in hidden
             if hide:
                 node.update(Visible=False, Touchable=False)
                 node.pop("Map", None)
-                if key == "SaleBadge":
-                    # The engine can re-enable this badge when the menu reloads.
+                if key in _SALE_ART:
+                    # The engine can re-enable sale art when the menu reloads.
                     node.update(Scale=[0, 0], Color=[1, 1, 1, 0])
                 updated = True
             updated |= visit(node.get("Children", {}), hide)
@@ -97,6 +123,9 @@ def patch_client(folder: Path):
     _replace(folder / "rct.smali", _disabled("requestFBNativeAd", "requestGoogleNativeAd",
                                             "showStoreDialog"))
     _replace(folder / "NativeAdsContainer.smali", _disabled("showAd"))
+    # Offline parks do not use Google Play Games. Its legacy Google+ sign-in
+    # starts a background connection that can crash a guest during park entry.
+    _replace(folder / "googleplus/rctGooglePlus.smali", _disabled("signIn"))
     _replace(folder / "TapJoyRCT.smali", {
         **_disabled("preloadPlacement", "showPlacement", "sendInAppPurchaseCount"),
         "isPlacementReady": (_FALSE, 1),

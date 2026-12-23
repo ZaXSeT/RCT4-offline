@@ -1,8 +1,12 @@
-# RCT4 Offline 
+# RCT4 Offline
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-**Offline earnings work on the Android 7.1.1 ARM32 test park.** After an update and a cold launch, the park earned 590 coins in 36 minutes and 3 seconds. The tested build disables sound and water rendering. On Android 17 only the isolated server passed. The game still requires a compatible ARM32 runtime.
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.0/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.0.md)
+
+**Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy. Sound and water rendering are off.
+
+**Android 17 can build the APK offline.** On the Android 17 emulator, Armbat 0.2.2 opened a playable park in airplane mode. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
 [Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
@@ -13,6 +17,18 @@ An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android
 Each bar measures completed checks in its own section. A partial check counts as half. The [source data](docs/status.json) and [chart generator](scripts/progress.py) are available in this repository.
 
 ## Test results
+
+### Android 17 with Armbat
+
+The Android 17 installer rejected an unsupported APK and exported a game APK using the supported base in airplane mode. The device kept its signing key across an installer update. All 1,708 uncompressed payload entries matched the desktop build byte for byte. [Check an export](installer/README.md#check-a-phone-export).
+
+The test used an API 37 x86_64 emulator with ARM64 translation, Armbat 0.2.2 and the APK exported by the installer. This runtime already had a park from earlier builds. The new build recovered 33 missing or incomplete files from four cached archives. The hostel image matched the source checksum. Roads, the gift shop and the ice cream stand appeared again.
+
+With Wi-Fi and data off, the first restart added 104 coins over 218 seconds. The save recorded 100,104 coins and 34 objects. Panning to empty land, opening **Build → Attractions** and confirming a Ferris wheel cost 5,000 coins. The next save held 95,104 coins, 1,000 tickets and 35 objects. The wheel was under construction at cell (5, 0). After a force-stop and a second cold launch, the balance rose by 24 coins to **95,128**. The server measured 37 seconds. All 35 object IDs, positions and rotations still matched, including the wheel. Tickets remained at 1,000.
+
+This emulator occasionally showed a black screen or an Android wait dialog during startup. Selecting **Wait** allowed loading to continue. The game appeared in a letterboxed region on a 1080 × 1920 display. A 540 × 960 test showed cropped loading graphics. Frame rate, extended play and physical phones still need testing.
+
+### ARM32 test park
 
 On a dedicated ARM32 emulator, the standard economy started with 100,000 coins. The test built a Ferris wheel and six road tiles. The park survived a force-stop with 94,750 coins. The ride still showed a wrench icon. Guest use, custom coaster operation and a clean first launch with this exact variant need further testing.
 
@@ -26,14 +42,20 @@ The third run started a 180-second Octopus Ride build, closed the game during co
 
 The fourth launch kept 198 XP and earned **682 coins in 331 seconds**. The balance reached 91,103. The repaired Ferris wheel and the new Octopus Ride earned 275 each, the hostel earned 82 and the stand earned 50. The custom track and all 42 object positions still matched the previous save.
 
+The fifth launch used the renamed game on Android 7.1.1. After 1,999 seconds the balance reached **93,252 coins**, a gain of 2,149. All 42 objects, eight rail entries, level 3, 198 XP and 1,000 tickets matched the previous export. Airplane mode was on with no default route. This check preceded the final changes to guest audio and texture recovery.
+
 | Environment | Observed result |
 | --- | --- |
-| Android 7.1.1 ARM32, API 25, Google APIs, SwiftShader indirect | `Park-Local-Silent-NoWater.apk` passed park entry, touch controls, construction, leveling and one offline restart. The emulator ran slowly. A Google Play Games installation prompt could be dismissed. |
+| Android 7.1.1 ARM32, API 25, Google APIs, SwiftShader indirect | `RCT4-Offline.apk` passed park entry, touch controls, construction, leveling and one offline restart. The emulator ran slowly. A Google Play Games installation prompt could be dismissed. |
 | Android 17, API 37, isolated server test | In airplane mode, the test app unpacked 92 asset packs. Registration, login, configuration, world map, save and load requests returned data. The test park name, play time and a count of 41 building entries survived a forced restart. |
-| Android 17, 64-bit-only emulator | The game APK failed to install with `INSTALL_FAILED_NO_MATCHING_ABIS`. |
+| Android 17, 64-bit-only emulator | The installer ran. Direct game installation failed with `INSTALL_FAILED_NO_MATCHING_ABIS`. |
 | Android 11, x86 and x86_64 emulators | The game installed and the server started. The native engine crashed in `libndk_translation.so`. |
 | Android 7.1.1, ARM32 software emulator | The silent build reached park selection. After disabling the legacy Fabric callbacks, the game reached the map renderer. The emulator crashed inside `libGLESv2_enc.so` during `WaterBatch::Render`. The alternative guest renderer could not initialize the framebuffer. |
 | Physical Android devices | Direct play requires a compatible ARM runtime. Testing is pending. |
+
+### Recover interrupted downloads
+
+If the game stops during extraction, a partial PNG can crash the next launch. The startup check looks for missing or shorter PNG and JSON entries in the cached hostel, gift shop, ice cream stand and first road packs. It requires an intact local ZIP. An existing file must match the beginning of the archived copy. The check verifies size and CRC before replacing the incomplete file. It leaves park saves alone.
 
 ## Offline earnings
 
@@ -51,7 +73,7 @@ These examples assume both buildings were operating the entire time. Time since 
 
 ### Playing without purchases
 
-The builder disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. The plus buttons by the balances were still visible. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
+The builder removes the Android billing permission, disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. The plus buttons by the balances were still visible. The Armbat test showed six centered tiles in two rows. Attractions listed a Ferris wheel for 5,000 coins and a Roundabout for 1,500 coins. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
 
 The first balance pass converts each ticket in a building price to **250 coins** on top of its original coin price. Level rewards after level one grant at least five tickets in the configuration. Existing ticket balances are kept. These are experimental settings for playtesting. Other ticket costs, including shortcuts, need individual checks.
 
@@ -59,10 +81,12 @@ For attractions and coasters without a configured maintenance interval, the buil
 
 ## Try a local build
 
+You can [build the APK on your phone](installer/README.md) or use the [desktop builder](#build-on-windows). Do not switch signing keys on a device with an existing park.
+
 1. Use a test device without an existing RCT4M installation. A different signing key can prevent updates. Back up existing parks before making any changes. Uninstalling the app can erase local saves.
-2. Copy one APK from the local build folder to the device and open it. Use **Park-Local-Silent-NoWater.apk** to reproduce the ARM32 test. **Park-Local.apk** retains sound and water but has not passed the park test. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
+2. Copy one APK from the local build folder to the device and open it. Use **RCT4-Offline.apk** to reproduce the ARM32 test. **Park-Local.apk** retains sound and water but has not passed the park test. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
 3. Enable airplane mode, turn off Wi-Fi and start the game. Allow time for the first extraction. The server starts automatically.
-4. The test used **Keep park** when prompted and **Cancel** on the Google Play Games prompt. Allow placeholders to finish loading. Use **Build**, then **Attractions**. Pan to open land before selecting a ride. Confirm when the placement button is enabled. Select a road and use **One more** to extend it.
+4. Select **Keep park** when prompted. The latest build disables automatic Google+ sign-in. Allow placeholders to finish loading. Use **Build**, then **Attractions**. Pan to open land before selecting a ride. Confirm when the placement button is enabled. Select a road and use **One more** to extend it.
 5. Close the game and open it again offline. Check that the same park and changes are present.
 
 Old Atari cloud saves are unavailable. The community base has known limitations with goals, daily rewards, social features and some world map slots.
@@ -80,9 +104,9 @@ Look for `armeabi` or `armeabi-v7a` before testing installation. A phone that su
 
 ### Test on an ARM64-only phone
 
-These two options are **unverified for this game**. Use a clean test profile without personal accounts or sensitive files.
+Armbat was tested inside the Android 17 emulator. Both options remain **unverified on physical phones**. Use a clean test profile without personal accounts or sensitive files.
 
-1. On Android 12 or newer with an ARM64 CPU, [Armbat](https://armbat.dev/en/install) accepts legacy `armeabi` games. It requests access to all files. If you trust the runtime, use its **+** button to select `Park-Local-Silent-NoWater.apk` directly. The [runtime requirements](https://f-droid.org/en/packages/dev.armbat/) include OpenGL ES 2.0.
+1. On Android 12 or newer with an ARM64 CPU, [Armbat](https://armbat.dev/en/install) accepts legacy `armeabi` games. It requests access to all files. If you trust the runtime, use its **+** button to select `RCT4-Offline.apk` directly. The [runtime requirements](https://f-droid.org/en/packages/dev.armbat/) include OpenGL ES 2.0.
 2. An alternative is a [virtual Android environment with 32-bit app support](https://www.vphoneos.com/help/android/32bit-android/). Set up a Mixed or ARM32 guest and install the APK inside it.
 
 After setup, switch the phone to airplane mode and disable Wi-Fi. Start the game from the runtime. Verify a park opens, place a ride, then quit and reopen the same park offline. Record the Android and runtime versions, the APK variant and the last working screen. Armbat stores diagnostic output at `/sdcard/armbat/logs/current.log`. Keep raw logs private.
@@ -101,13 +125,13 @@ py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\ap
 py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android --silent --no-water
 ```
 
-The first command creates `build/Park-Local.apk`. The second creates `build/Park-Local-Silent-NoWater.apk`. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the standard economy. The optional `--unlimited` flag selects the input's sandbox variant and skips offline earnings. Store changes apply to both variants.
+The first command creates `build/Park-Local.apk`. The second creates `build/RCT4-Offline.apk`. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the standard economy. The optional `--unlimited` flag selects the input's sandbox variant and skips offline earnings. Store changes apply to both variants.
 
 ### Emulator troubleshooting
 
-Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. For an experimental silent build, add `--silent` to the same build command. The result is `build/Park-Local-Silent.apk`. It requests the OpenAL null output driver through an app-local configuration file. The regular build leaves audio unchanged. Both variants share the same package and signing key. Install only one at a time.
+Some ARM emulators fail during OpenAL startup with `Invalid audio buffer size`. For an experimental silent build, add `--silent` to the same build command. The result is `build/Park-Local-Silent.apk`. It selects the OpenAL null output driver and skips the separate OpenSL ES ambient music player. The regular build leaves audio unchanged. Both variants share the same package and signing key. Install only one at a time.
 
-For the specific water rendering crash above, combine `--silent --no-water` to produce `build/Park-Local-Silent-NoWater.apk`. This diagnostic variant skips the engine's water batch draw call. Water surfaces may be invisible. The default APK retains water rendering. Neither option changes CPU architecture.
+For the specific water rendering crash above, combine `--silent --no-water` to produce `build/RCT4-Offline.apk`. This diagnostic variant skips the engine's water batch draw call. Water surfaces may be invisible. The default APK retains water rendering. Neither option changes CPU architecture.
 
 ### How the server works
 
@@ -128,7 +152,7 @@ Use Python 3.11+, Pillow, Node.js 24 and JDK 17. To include the Java economy tes
 
 ```powershell
 py -3 -m pip install Pillow
-$apk = "build/Park-Local-Silent-NoWater.apk"
+$apk = "build/RCT4-Offline.apk"
 py -3 debug.py --apk $apk --tools $tools --json-jar "D:\Tools\json-20240303.jar"
 adb devices
 py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
