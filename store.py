@@ -5,6 +5,7 @@ import re
 
 
 _VIEWS = "assets/Bundle/Tycoon/Views/"
+OFFERS = "assets/Bundle/Tycoon/Temporary_InApps.json"
 _SALE_ART = {"SaleBadge", "SaleSticker", "SpecialBackground"}
 _HIDE = {
     "AmountFieldView.json": {"AddButtonContainer"},
@@ -43,6 +44,10 @@ def _center_market(buttons):
 
 def patch_asset(name: str, data: bytes) -> bytes:
     """Keep named nodes for native lookups. Drop events on the hidden subtree."""
+    if name == OFFERS:
+        if not isinstance(json.loads(data), list):
+            raise ValueError("Unexpected offline store catalog")
+        return b"[]"
     if not name.startswith(_VIEWS):
         return data
     filename = name.rsplit("/", 1)[-1]

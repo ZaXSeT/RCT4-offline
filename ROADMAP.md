@@ -35,7 +35,10 @@ A server response alone cannot pass this milestone.
 - [x] Preserve water rendering on the Android 17 emulator by skipping only empty draws. Compare two frames with a stationary camera.
 - [x] Play local music and native effects offline. Record 44.1 kHz output, mute music, test effects and restore the music slider.
 - [x] Restore the water decoration in new and cached configurations. Select, expand and sell water. Reload two ponds with 14 tiles and compare their coordinates.
-- [ ] Verify the first tile from Decorations saves without another edit. Check sound, water and app switching on physical hardware.
+- [x] Confirm one Water tile from Decorations and verify the saved tile count rises from 14 to 15 with no change to the 100,030-coin balance. Reload all 15 tiles.
+- [x] Restore the starter booth and walkable road types. Check that a missing entrance no longer crashes the reload. Observe guests walking along the paths.
+- [x] Extend the Roundabout path with four tiles for 200 coins. Verify 35 road cells form one group after restart.
+- [ ] Test sound, water and app switching on physical hardware.
 - [x] On Android 17 API 37, install the patcher and export the game in airplane mode. Verify direct ARM32 installation fails on a 64-bit-only image.
 - [x] Open the exported APK through Armbat 0.2.2. Recover a truncated hostel image and three missing building directories. Verify the saved 104-coin payout and build a Ferris wheel for 5,000 coins.
 - [x] Force-stop Armbat. Confirm 35 objects retained their positions and rotations and 1,000 tickets survived. Check the second payout of 24 coins over 37 seconds.
@@ -86,7 +89,9 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Remove both balance shortcuts in 0.2.2. Tap the balances and old button positions before and after restart in Armbat.
 - [x] Remove the music purchase panel from Settings in 0.2.3 and verify both volume controls remain visible.
 - [x] Earn level 3 and 4 rewards with no purchases. Both awarded 500 coins and 15 tickets. Confirm 261 XP and 1,035 tickets in the level 4 save.
-- [ ] Check every remaining pack, promotion, payment prompt and rewarded offer. Test late-game unlocks.
+- [x] Empty the three packaged offers. Verify all 22 modified layouts and the removal of billing permission and the old store adapter.
+- [x] Check 49 shop cards, 28 track prices and three add-ons against the standard rules. Reapply the configuration and confirm costs stay the same.
+- [ ] Check every remaining payment prompt and rewarded offer during play. Test late-game unlocks.
 - [ ] Investigate intermittent missing level-up text in the Android 17 guest.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
@@ -111,7 +116,9 @@ py -3 economy.py "D:\Input\RCT4Mobile-1.13.5-original.apk"
 
 The command accepts either supported base. It writes the packaged sample to `build/economy-baseline.csv` and the standard configuration model to `build/economy-standard.csv`. The latter includes road orientations and coaster material variants. The Java rules and Python report agreed on eight fields for all 127 entries. The report includes 63 price conversions, 46 shorter build timers, 17 increased XP awards and 28 larger storage caps. Nine entries previously earned nothing while away because storage was zero. All 33 positive-rate entries now have storage. Eligibility still depends on the actual park and building states.
 
-The XP table for levels 2 through 60 uses the lower of the existing value and `100 + 150n + 5n(n - 1)`, where `n` is the table index minus two. The test park reached level 4 by crossing the level 3 row at 250 XP. The last row falls from 7,021,000 to 25,330 XP. These are cumulative table values. The final unlock has yet to be played through.
+Rows 2 through 60 use the lower of the existing XP threshold and `100 + 150n + 5n(n - 1)`, where `n` is the row number minus two. Crossing row 3 at 250 XP took the test park to level 4. Row 60 falls from 7,021,000 to 25,330 XP. Version 0.2.4 extends the complete 60-row table through row 84 at 45,610 XP. Every new row awards 500 coins and 15 tickets.
+
+The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found that 22 of the 50 scenario gates exceed level 60. The updated table covers the highest gate. Scenarios 17, 19, 28, 31, 35, 39, 45, 46 and 49 still reference missing build targets. Scenario 19 also has a target outside its own shop filter. These scenarios and the native level limit still need testing.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -131,7 +138,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.3.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.3)
+[Release notes](docs/release-0.2.4.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.4)
 
 ## 7. Windows EXE
 

@@ -9,6 +9,8 @@ final class ParkRules {
     static final long MIN_DATE = 1577836800L;
     static final int COINS_PER_TICKET = 250;
     static final int SERVICE_SECONDS = 4 * 3600;
+    private static final int BASE_LEVELS = 60;
+    private static final int LAST_CHALLENGE_LEVEL = 84;
 
     static int income(long seconds, int perMinute, int capacity) {
         if (seconds < 1 || perMinute <= 0 || capacity <= 0) return 0;
@@ -44,15 +46,33 @@ final class ParkRules {
         item.put("completion_xp", Math.max(xp, item.optInt("completion_xp")));
     }
 
-    private static void balanceLevel(String key, JSONObject level) throws JSONException {
-        if (level == null || !key.matches("[1-9][0-9]?")) return;
-        int number = Integer.parseInt(key);
-        if (number < 2 || number > 60) return;
+    private static int levelThreshold(int number) {
         int n = number - 2;
-        int ceiling = 100 + 150 * n + 5 * n * (n - 1);
-        if (level.optInt("xp") > ceiling) level.put("xp", ceiling);
-        level.put("award_money", Math.max(500, level.optInt("award_money")));
-        level.put("award_premium", Math.max(15, level.optInt("award_premium")));
+        return 100 + 150 * n + 5 * n * (n - 1);
+    }
+
+    private static void balanceLevels(JSONObject levels) throws JSONException {
+        if (levels == null) return;
+        boolean complete = levels.length() == BASE_LEVELS && levels.optJSONObject("1") != null;
+        for (int number = 2; number <= BASE_LEVELS; ++number) {
+            JSONObject level = levels.optJSONObject(Integer.toString(number));
+            if (level == null) {
+                complete = false;
+                continue;
+            }
+            int ceiling = levelThreshold(number);
+            if (level.optInt("xp") > ceiling) level.put("xp", ceiling);
+            if (!level.has("xp")) complete = false;
+            level.put("award_money", Math.max(500, level.optInt("award_money")));
+            level.put("award_premium", Math.max(15, level.optInt("award_premium")));
+        }
+        // The bundled scenario gates reach 84. Only extend the complete base
+        // table. Leave partial tables, custom extensions and saved XP alone.
+        if (!complete) return;
+        for (int number = BASE_LEVELS + 1; number <= LAST_CHALLENGE_LEVEL; ++number) {
+            levels.put(Integer.toString(number), new JSONObject().put("xp", levelThreshold(number))
+                    .put("award_money", 500).put("award_premium", 15));
+        }
     }
 
     // Apply the same prices to the downloaded configuration and the device cache.
@@ -91,11 +111,7 @@ final class ParkRules {
                     row.put("cost", item.optInt("price_money") + "$");
             }
         }
-        JSONObject levels = config.optJSONObject("level_xp_table");
-        if (levels != null) for (Iterator<String> keys = levels.keys(); keys.hasNext();) {
-            String key = keys.next();
-            balanceLevel(key, levels.optJSONObject(key));
-        }
+        balanceLevels(config.optJSONObject("level_xp_table"));
     }
 
     static int settle(JSONObject park, JSONObject player, JSONObject config, long since, long now)

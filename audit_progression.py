@@ -1,0 +1,276 @@
+"""Audit the standard Android economy against a private rct.xml snapshot.
+
+Run with Python 3.11+, a JDK and the same org.json JAR used by debug.py.
+Only the two configuration objects are read from preferences. The report uses
+aggregate counts and scenario IDs. It never writes preferences or exports assets.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+import xml.etree.ElementTree as ET
+from zipfile import BadZipFile, ZipFile
+
+import build
+import economy
+import store
+
+
+ROOT = Path(__file__).resolve().parent
+LAST_LEVEL = 84
+WATER = "water_id"
+HARNESS = """
+package com.atari.mobile.rct4m;
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
+import org.json.JSONObject;
+
+public class CheckProgression {
+    public static void main(String[] args) throws Exception {
+        String source = new Scanner(System.in, "UTF-8").useDelimiter("\\\\A").next();
+        StarterPond.enable();
+        String first = OfflineProgress.config(source);
+        String second = OfflineProgress.config(first);
+        if (!new JSONObject(first).similar(new JSONObject(second)))
+            throw new IllegalStateException("Repeated migration changed the configuration");
+        System.out.write(first.getBytes(StandardCharsets.UTF_8));
+    }
+}
+"""
+
+
+def read_config(path):
+    root = ET.parse(path).getroot()
+    config = json.loads(root.findtext("string[@name='UserConfigDataKey']") or "{}")
+    challenges = json.loads(root.findtext("string[@name='LDH_challenges_config']") or "{}")
+    if not config.get("buildings_list") or not challenges.get("data"):
+        raise ValueError("Missing game configuration")
+    return config, challenges["data"]
+
+
+def apply_policy(config, jar):
+    """Run the release code twice in the existing local Android test fixtures."""
+    sources = [ROOT / "src" / (name + ".java") for name in
+               ("OfflineProgress", "ParkFiles", "ParkRules", "StarterPond", "TextureCache")]
+    with TemporaryDirectory() as folder:
+        main = Path(folder) / "CheckProgression.java"
+        main.write_text(HARNESS, encoding="ascii")
+        subprocess.run(["javac", "-cp", jar, "-d", folder, main, *sources,
+                        ROOT / "tests/OfflineProgressTest.java",
+                        *sorted((ROOT / "tests/fixtures").rglob("*.java"))],
+                       check=True, capture_output=True, timeout=60)
+        result = subprocess.run(["java", "-cp", folder + os.pathsep + str(jar),
+                                 "com.atari.mobile.rct4m.CheckProgression"],
+                                input=json.dumps(config).encode(), capture_output=True,
+                                timeout=30, check=True)
+        return json.loads(result.stdout)
+
+
+def scenario_checks(challenges, buildings, max_level):
+    filters, missing_goals, out_of_filter = set(), [], []
+    for challenge in challenges:
+        offered = {key for group in challenge["shop_config"].values()
+                   if group.get("mode") == "show" for key in group["buildings_list"]}
+        filters.update(offered)
+        required = {key for goal in challenge["goals"] for key in goal.get("build", {})}
+        if required - buildings.keys():
+            missing_goals.append(challenge["id"])
+        if required - offered:
+            out_of_filter.append(challenge["id"])
+    return {
+        "count": len(challenges),
+        "highest_player_gate": max(c["minLevel"] for c in challenges),
+        "gates_above_60": sum(c["minLevel"] > 60 for c in challenges),
+        "gates_above_table": sum(c["minLevel"] > max_level for c in challenges),
+        "filter_ids_missing_from_catalog": len(filters - buildings.keys()),
+        "scenario_ids_with_missing_build_targets": sorted(missing_goals),
+        "scenario_ids_with_targets_outside_filter": sorted(out_of_filter),
+    }
+
+
+def inspect_apk(base, apk, config, challenges):
+    """Compare UI and billing changes with the pinned base, without running the APK."""
+    if build.digest(base) != build.BASE:
+        raise ValueError("Unknown base")
+    with ZipFile(base) as before, ZipFile(apk) as after:
+        bundle = "assets/Bundle/Tycoon/"
+        manifest = "AndroidManifest.xml"
+        sample = json.loads(before.read(bundle + "Temporary_Configs.json"))["buildings_list"]
+        expected = economy.runtime_buildings(sample)
+        items = config["buildings_list"]
+        matches = set(expected) | {WATER} == items.keys() and matches_policy(expected, items)
+        changed = mismatches = 0
+        for name in before.namelist():
+            if not name.startswith(store._VIEWS):
+                continue
+            original = before.read(name)
+            patched = store.patch_asset(name, original)
+            if original != patched:
+                changed += 1
+                mismatches += after.read(name) != patched
+        return {
+            "standard_build": after.read("assets/rct4m_variant.txt") == b"standard",
+            "policy_matches_packaged_templates": matches,
+            "scenario_data_matches_cache": json.loads(
+                after.read(bundle + "challenges_config.json"))["data"] == challenges,
+            "billing_permission_removed": after.read(manifest) == build.remove_billing(before.read(manifest)),
+            "old_store_adapter_absent": b"FreeStore;" not in after.read("classes3.dex"),
+            "patched_store_and_ad_layouts": changed,
+            "layout_mismatches": mismatches,
+            "empty_store_catalog": json.loads(after.read(store.OFFERS)) == [],
+        }
+
+
+def matches_policy(before, after):
+    for key, row in before.items():
+        if key == WATER:
+            continue
+        expected = economy.standard_building(row)
+        # The modern profile restores native road objects after the base
+        # generator has expanded the road templates into orientation variants.
+        if re.fullmatch(r"road_[0-9]+(_[0-9]+)?", key) and row["type"] == "decoration":
+            expected["type"] = "road"
+            if after.get(key, {}).get("subtype") != "":
+                return False
+        if any(after.get(key, {}).get(field) != expected[field] for field in economy.FIELDS):
+            return False
+    return True
+
+
+def audit(before, config, challenges):
+    """Validate the configured economy separately from actual gameplay and rendering."""
+    items = config["buildings_list"]
+    levels = config["level_xp_table"]
+    groups = config["shop_list"]
+    materials = config["coaster_material_settings"]
+    errors = []
+
+    def check(condition, message):
+        if not condition:
+            errors.append(message)
+
+    expected = {str(i) for i in range(1, LAST_LEVEL + 1)}
+    check(levels.keys() == expected, "Incomplete or unexpected level table")
+    previous = -1
+    for i in range(1, LAST_LEVEL + 1):
+        row = levels.get(str(i), {})
+        n = i - 2
+        ceiling = 0 if i == 1 else 100 + 150 * n + 5 * n * (n - 1)
+        xp = row.get("xp", -1)
+        check(previous < xp <= ceiling, f"Invalid cumulative XP at row {i}")
+        if i > 1:
+            check(row.get("award_money", 0) >= 500 and row.get("award_premium", 0) >= 15,
+                  f"Insufficient configured reward at row {i}")
+        previous = xp
+    original = before["buildings_list"]
+    check(len(items) == 128 and set(original) | {WATER} == items.keys(), "Building inventory changed")
+    check(matches_policy(original, items), "Java and Python building policies disagree")
+    water = items.get(WATER, {})
+    check(water.get("price_money") == 0 and water.get("type") == "decoration"
+          and water.get("completion_xp") == water.get("profit_per_minute") == 0, "Invalid water policy")
+    check(all(row["price_premium"] == 0 and row["price_money"] >= 0
+              and row["upgrade_cost"] == 0 for row in items.values()), "Building or upgrade cost mismatch")
+    check(all(0 <= row["level_gate"] == row["level_gate_displayed"] <= LAST_LEVEL
+              for row in [*items.values(), *materials.values()]), "Unreachable or inconsistent level gate")
+    check(all(row["build_time"] in range(61) for row in items.values()),
+          "Building timer outside the standard range")
+    check(all(row["money_capacity"] > 0 for row in items.values() if row["profit_per_minute"] > 0),
+          "A positive-rate building has no capacity")
+    cards = [r for group in groups.values() for r in group["items"]]
+    listed = {card["id"] for card in cards}
+    check(len(cards) == len(listed) and WATER in listed and all(
+        card["id"] in items and card.get("cost") == str(items[card["id"]]["price_money"]) + "$"
+        for card in cards), "Missing, duplicate or mispriced shop card")
+    check(all(not groups[g]["items"] for g in ("resources", "promotion")), "Active store category")
+    upgrades = {item["upgrade_id"] for item in items.values() if item.get("upgrade_id")}
+    check(upgrades <= items.keys(), "Upgrade target missing")
+    unlisted = set(items) - listed - upgrades - {"booth", "gift"}
+    check(all(re.fullmatch(r"road_\d+(_\d+)?", key) for key in unlisted), "Unlisted catalog item")
+    check(set(materials) == set(economy.MATERIALS) and all(
+        r["price_premium_min"] == r["price_premium_max"] == 0 for r in materials.values()),
+        "Coaster material requirements changed")
+    prices = config["coaster_price_list"]
+    check(all(cost == 0 for group in prices.values() for part, cost in group.items()
+              if part.endswith("_premium")), "Track or add-on requires tickets")
+    tracks = ("1x1", "2x2", "3x3", "loop", "spiral", "sturn", "helix")
+    addons = ("fireworks", "water", "photo")
+    for key in (*economy.MATERIALS, "addons"):
+        parts = addons if key == "addons" else tracks
+        costs = prices.get(key, {})
+        check(all(costs.get(p + "_premium") == 0 and costs.get(p + "_money", -1) >= 0
+                  for p in parts), "Invalid coaster price for " + key)
+    scenarios = scenario_checks(challenges, items, len(levels))
+    check(scenarios["count"] == 50 and scenarios["gates_above_table"] == 0,
+          "Scenario count or player level range changed")
+    starters = [items[k] for k in ("hostel", "ice_cream_stand")]
+    income = sum(economy.income(900, r["profit_per_minute"], r["money_capacity"]) for r in starters)
+    ride = items["roundabout"]
+    check(income > 0 and "roundabout" in listed and ride["level_gate"] <= 1
+          and ride["completion_xp"] > 0, "No early coin and XP route")
+    settings = config["settings"]
+    check(config["map_config"]["base_price"] >= 0 and config["map_config"]["price_multiplier"] > 0
+          and settings["promo_base_cost"] >= 0 and settings["promo_per_level_cost"] >= 0,
+          "Invalid land or promotion costs")
+    check(not any(config.get(key) for key in ("collections", "collectibles", "maintenance_setting_list",
+                                              "map_crates", "crate_prizes_list")),
+          "Additional progression catalog requires review")
+    return {
+        "errors": errors,
+        "levels": {"input_rows": len(before["level_xp_table"]), "output_rows": len(levels),
+                   "xp_at_row_60": levels.get("60", {}).get("xp"), "xp_at_row_84": previous,
+                   "interpretation": "Cumulative thresholds. Row 3 was crossed on entry to level 4."},
+        "catalog": {"entries_including_water": len(items), "shop_cards": len(cards),
+                    "ticket_prices_converted": sum(r["price_premium"] > 0 for r in original.values()),
+                    "positive_income_rates": sum(r["profit_per_minute"] > 0 for r in items.values()),
+                    "upgrade_targets": len(upgrades), "special_items": sum(bool(i.get("special")) for i in items.values()),
+                    "track_prices": len(tracks) * len(materials), "addon_prices": len(addons)},
+        "play_route": {"starter_coins_per_15m_if_operating": income,
+                       "roundabout_coins": ride["price_money"], "roundabout_xp": ride["completion_xp"],
+                       "wait_instead_of_rushing_seconds": ride["build_time"],
+                       "rush_setting": settings["pay_to_rush"],
+                       "map_base_price": config["map_config"]["base_price"],
+                       "map_multiplier": config["map_config"]["price_multiplier"],
+                       "promotion_base_cost": settings["promo_base_cost"],
+                       "promotion_cost_per_level": settings["promo_per_level_cost"]},
+        "scenarios": scenarios,
+        "unverified": [
+            "Native level limits, late rewards, maintenance, land expansion and optional rush charges.",
+            "Scenario-specific building availability, previous-scenario prerequisites and actual completion.",
+            "Special item timing, runtime ad or purchase prompts and any catalog outside the snapshot.",
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("preferences", type=Path, help="Private Android rct.xml file")
+    parser.add_argument("--json-jar", type=Path, required=True)
+    parser.add_argument("--base", type=Path, help="Verified 1.13.5 offline base")
+    parser.add_argument("--apk", type=Path, help="Standard game APK built from --base")
+    args = parser.parse_args()
+    if bool(args.base) != bool(args.apk):
+        parser.error("Provide --base and --apk together")
+    try:
+        original, scenarios = read_config(args.preferences)
+        updated = apply_policy(original, args.json_jar)
+        result = audit(original, updated, scenarios)
+        if args.apk:
+            apk = inspect_apk(args.base, args.apk, updated, scenarios)
+            result["apk"] = apk
+            if (any(value is False for value in apk.values()) or apk["layout_mismatches"]
+                    or apk["patched_store_and_ad_layouts"] != 22):
+                result["errors"].append("APK changes or cached settings differ from the standard build")
+        else:
+            result["unverified"].append("APK store, ad and billing checks skipped. Supply --base and --apk.")
+    except (OSError, BadZipFile, ValueError, ET.ParseError, KeyError, TypeError, AttributeError,
+            subprocess.SubprocessError) as error:
+        parser.error(f"Cannot run the local audit ({type(error).__name__}). Check inputs, JDK and JSON JAR.")
+    print(json.dumps(result, indent=2))
+    return int(bool(result["errors"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

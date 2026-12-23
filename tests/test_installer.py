@@ -11,6 +11,18 @@ from installer import build_installer as installer
 
 
 class InstallerTest(unittest.TestCase):
+    def test_offer_removal_is_mandatory_and_scoped(self):
+        name = installer.store.OFFERS
+        self.assertIn(name, installer.CORE)
+        data = b'[{"id":"example"}]'
+        installer.verify_change(name, data, b"[]")
+        installer.verify_change(name, b"[]", b"[]")
+        with self.assertRaises(ValueError):
+            installer.verify_change(name, data, data)
+        with self.assertRaises(ValueError):
+            installer.verify_change(name, b"{}", b"[]")
+        self.assertEqual(installer.store.patch_asset("other.json", data), data)
+
     def test_label_keeps_offsets(self):
         original = b"before\x14\x14RollerCoaster Tycoon\0after"
         result = build.label_resources(original)

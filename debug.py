@@ -5,6 +5,7 @@ from datetime import datetime
 import hashlib
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 import subprocess
@@ -14,6 +15,7 @@ import backup
 import debug_local
 
 PACKAGE = "com.atari.mobile.rct4m"
+GUEST = "dev.armbat:guest"
 ROOT = Path(__file__).resolve().parent
 ERRORS = (OSError, subprocess.SubprocessError, RuntimeError, ValueError, KeyError, TypeError)
 
@@ -100,7 +102,10 @@ def water_summary(map_data):
 
 
 def summarize(data):
-    park = json.loads(backup.validate(data))["park"]
+    return summarize_park(json.loads(backup.validate(data))["park"])
+
+
+def summarize_park(park):
     player = park["player_data"]
     items = park["buildings_data"]
     if isinstance(items, dict):
@@ -122,6 +127,120 @@ def summarize(data):
     summary.update(ride_summary(items, coasters))
     summary.update(water_summary(park.get("map_data")))
     return summary
+
+
+def archive_sample(data):
+    """Apply the first-park restore checks without staging or sending any files."""
+    park = backup._restore_park(data)
+    player, info = park["player_data"], park["park_info"]
+    buildings = park["buildings_data"]
+    items = list(buildings.values()) if isinstance(buildings, dict) else buildings
+    coasters = park["coasters_data"]
+    objects = items + coasters
+    if any(not isinstance(c, dict) or not isinstance(c.get("RailsList"), list)
+           or not isinstance(c.get("ownerCell"), dict)
+           or any(type(c["ownerCell"].get(k)) is not int for k in ("cellX", "cellY"))
+           for c in coasters):
+        raise ValueError("Invalid coaster data")
+    if any(not isinstance(o.get("id"), str) or not o["id"] for o in objects):
+        raise ValueError("Missing object ID")
+    sample = summarize_park(park)
+
+    def valid_count(value):
+        return type(value) is int and 0 <= value <= 2_147_483_647
+
+    purchases = player.get("num_in_app_purchases")
+    joy = info.get("joy_points")
+    ratings = [c["previous_excitement_rating"] for c in coasters if "previous_excitement_rating" in c]
+    if ("num_in_app_purchases" in player and not valid_count(purchases)
+            or any(type(v) not in (float, int) or not math.isfinite(v) or v < 0
+                   for v in ratings + ([joy] if "joy_points" in info else []))):
+        raise ValueError("Invalid purchase counter or rating")
+    cells = park["map_data"].get("Cells", [])
+    valid_water = (isinstance(cells, list)
+                   and all(isinstance(c, dict) and type(c.get("wtr", False)) is bool
+                           for c in cells)
+                   and sum(c.get("wtr", False) for c in cells) == (sample["water_tiles"] or 0))
+    sample.update(
+        valid_water=valid_water,
+        valid_balance=all(valid_count(sample[k]) for k in ("money", "tickets")),
+        valid_state=(sample["level"] > 0
+                     and all(valid_count(sample[k]) for k in ("level", "xp_points", "gameplay_time"))
+                     and all(valid_count(o.get("state", 0)) for o in objects)),
+        building_ids={o["id"] for o in items},
+        ride_ids={o["id"] for o in items if "breakdown_rate" in o},
+        coaster_ids={o["id"] for o in coasters},
+        purchases=purchases, joy=joy, ratings=ratings,
+    )
+    return sample
+
+
+def archive_rows(directory):
+    """Report aggregate observations only. Multiple exports may describe the same park."""
+    samples = []
+    total = 0
+    for path in directory.iterdir():
+        if not path.match("park-*.json") or path.is_symlink() or not path.is_file():
+            continue
+        total += 1
+        try:
+            with path.open("rb") as stream:
+                samples.append(archive_sample(stream.read(backup.LIMIT + 1)))
+        except ERRORS + (OverflowError,):
+            # Neither filenames nor exception text should appear in a private archive report.
+            continue
+    if not total:
+        return [("fail", "Park archive", "No park-*.json exports found in this directory")]
+    n = len(samples)
+    rows = [("pass" if n == total else "fail", "Park archive",
+             f"{n}/{total} exports passed first-park format checks. Saved data only. No live gameplay test.")]
+    if not n:
+        return rows
+
+    def span(values):
+        return f"{min(values):,} to {max(values):,}" if values else "unavailable"
+
+    def distinct(key):
+        return len(set().union(*(s[key] for s in samples)))
+
+    states = [s for s in samples if s["valid_state"]]
+    balances = [s for s in samples if s["valid_balance"]]
+    levels = {s["level"] for s in states}
+    purchases = [s["purchases"] for s in samples if s["purchases"] is not None]
+    joy = [s["joy"] for s in samples if s["joy"] is not None]
+    ratings = [rating for s in samples for rating in s["ratings"]]
+    maps = [s for s in samples if s["valid_water"] and s["water_tiles"] is not None]
+    wet = [s for s in maps if s["water_tiles"]]
+    bad_maps = sum(not s["valid_water"] for s in samples)
+    tracks = sum(s["coasters"] for s in samples)
+    loops = sum(s["closed_loops"] for s in samples)
+    rows.extend([
+        ("pass" if len(states) == n else "fail", "Progress and object states",
+         f"{n - len(states)} invalid exports. {len(levels)} distinct levels ({span(levels)}). "
+         f"XP {span([s['xp_points'] for s in states])}. "
+         f"Play time {span([s['gameplay_time'] for s in states])} seconds."),
+        ("pass" if len(balances) == n else "fail", "Saved balances",
+         f"{n - len(balances)} invalid exports. Coins {span([s['money'] for s in balances])}. "
+         f"Tickets {span([s['tickets'] for s in balances])}."),
+        ("warn" if any(purchases) else "pass" if purchases else "skip", "In-app purchases",
+         f"Counter present in {len(purchases)}/{n} exports. Positive in {sum(p > 0 for p in purchases)}. "
+         f"Per-export range {span(purchases)}."),
+        ("pass", "Object coverage",
+         f"{distinct('building_ids')} distinct building IDs including {distinct('ride_ids')} with ride "
+         f"maintenance data. {distinct('coaster_ids')} coaster IDs. "
+         f"Repair flags in {sum(bool(s['under_repair']) for s in samples)} exports."),
+        ("pass" if joy or ratings else "skip", "Saved ratings",
+         f"Joy points {span(joy)} ({len(joy)}/{n} exports). "
+         f"Previous coaster excitement {span(ratings)} ({len(ratings)}/{tracks} coaster records)."),
+        ("fail" if bad_maps else "pass" if maps else "skip", "Water layouts",
+         f"{len(maps)}/{n} exports with valid cells. {bad_maps} malformed or duplicate water layouts. "
+         f"{len(wet)} with water, {len({s['water_layout'] for s in wet})} distinct nonempty layouts. "
+         f"Water tiles per nonempty map {span([s['water_tiles'] for s in wet])}."),
+        ("warn" if loops != tracks else "pass" if tracks else "skip", "Coaster links",
+         f"{loops}/{tracks} saved coaster records form single reciprocal loops. "
+         f"{sum(s['operating_coasters'] for s in samples)} marked operating."),
+    ])
+    return rows
 
 
 def snapshot_rows(profile):
@@ -201,7 +320,7 @@ def starter_check(health):
 
 def crash_check(log, armbat=False):
     name = "Recent crash log"
-    package = "dev.armbat:guest" if armbat else PACKAGE
+    package = GUEST if armbat else PACKAGE
     blocks = re.split(r"(?=>>> [\w.:]+ <<<|Process: [\w.:]+, PID:)", log)
     own = "\n".join(b[:24000] for b in blocks if b.startswith(
         (f">>> {package} <<<", f"Process: {package}, PID:")))
@@ -222,6 +341,86 @@ def crash_check(log, armbat=False):
     return "pass", name, "No matching game crash in the sampled buffer"
 
 
+def guest_audio(dump, pid):
+    """Read Android playback track rows, matching the client PID, not the UID."""
+    tracks = {}
+    for line in dump.splitlines():
+        row = re.match(r"^\s*(\d+)\s+yes\s+(\d+)\s*/\s*\d+\s+\d+\s+\d+\s+A\s+"
+                       r"0x[\da-fA-F]+\s+[\da-fA-F]+\s+[\da-fA-F]+\s+(\d+)\b", line)
+        if row and row[2] == pid and int(row[3]) > 0:
+            tracks[row[1]] = int(row[3])
+    if not tracks:
+        return "skip", "Guest audio tracks", "No active guest output confirmed in the mixer sample"
+    rates = ", ".join(f"{rate:,} Hz" for rate in sorted(set(tracks.values())))
+    return "pass", "Guest audio tracks", f"Active Android tracks {len(tracks)} / {rates}. Check sound by ear."
+
+
+def guest_log_rows(log, pid):
+    """Report only process-specific evidence. Never include log text in a report."""
+    music = ("skip", "Park music", "No music start or playback error recorded for this guest")
+    state = ("skip", "Guest response log", "No matching guest events available")
+    started, warning, sampled, lookup = None, None, False, False
+    pending = None
+    for line in log.splitlines():
+        entry = re.match(r"^\s*\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+(\d+)\s+"
+                         r"[VDIWEF]\s+(\w+)\s*:\s*(.*)$", line)
+        if not entry:
+            continue
+        sender, tid, tag, message = entry.groups()
+        if tag in ("am_anr", "am_proc_start"):
+            fields = [field.strip() for field in message.strip("[]").split(",")]
+            if len(fields) > 3 and fields[1] == pid:
+                if tag == "am_proc_start" and fields[3] == GUEST:
+                    # A recycled PID may have entries from an earlier process.
+                    started, warning, pending, sampled, lookup = None, None, None, True, False
+                elif tag == "am_anr" and fields[2] == GUEST:
+                    warning = "Android recorded an ANR for this guest process"
+        elif tag == "ActivityManager":
+            # Android prints the target PID on the line after 'ANR in ...'.
+            if pending == (sender, tid) and message.strip() == "PID: " + pid:
+                warning = "Android recorded an ANR for this guest process"
+            pending = (sender, tid) if message.split()[:3] == ["ANR", "in", GUEST] else None
+        elif tag == "GrowMobileSDK" and sender == pid and "UnknownHostException" in message:
+            lookup = True
+        elif tag == "ParkMusic" and sender == pid:
+            if message == "Playing local park music":
+                started = True
+            elif message.startswith(("Music playback error", "Local music unavailable",
+                                     "Music lifecycle unavailable", "Music unavailable for this window")):
+                started = False
+    if started is True:
+        music = ("pass", "Park music", "This process logged a local music start. Playback may have paused.")
+    elif started is False:
+        music = ("warn", "Park music", "The last music event reports a setup or playback error")
+    if warning:
+        state = ("warn", "Guest response log", warning + ". Check whether the game responds now.")
+    elif sampled or started is not None:
+        state = ("pass", "Guest response log", "No ANR matched this guest PID in the sampled log")
+    rows = [music, state]
+    if lookup:
+        rows.append(("warn", "Legacy SDK", "A third-party host lookup failed. Keep the test offline."))
+    return rows
+
+
+def guest_checks(shell, pid):
+    unavailable = [("skip", "Guest diagnostics", "A single stable guest PID is required")]
+    if not re.fullmatch(r"[1-9][0-9]*", pid):
+        return unavailable
+
+    def sample(cmd):
+        try:
+            return shell(cmd, timeout=10)
+        except ERRORS:
+            return ""
+
+    audio = sample("dumpsys media.audio_flinger")
+    log = sample("logcat -d -v threadtime -b main -b system -b events "
+                 "ParkMusic:I GrowMobileSDK:E am_anr:I am_proc_start:I ActivityManager:E '*:S'")
+    if sample("pidof " + GUEST) != pid:
+        return unavailable
+    return [guest_audio(audio, pid), *guest_log_rows(log, pid)]
+
+
 def inspect_device(args, folder, number, baseline):
     rows = []
     profile = None
@@ -235,7 +434,7 @@ def inspect_device(args, folder, number, baseline):
         return adb("shell", cmd, timeout=timeout).decode("utf-8", "replace").strip()
 
     armbat = getattr(args, "armbat", False)
-    process = "dev.armbat:guest" if armbat else PACKAGE
+    process = GUEST if armbat else PACKAGE
     health = {}
 
     def focused():
@@ -298,6 +497,11 @@ def inspect_device(args, folder, number, baseline):
         except ERRORS as error:
             rows.append(("fail", "Local server", type(error).__name__ +
                          " — wait for the game to load and close Server-Test"))
+        if armbat:
+            if health.get("package") == PACKAGE and health.get("ready") is True:
+                rows.extend(guest_checks(shell, pid))
+            else:
+                rows.append(("skip", "Guest diagnostics", "Game server identity unavailable"))
         if args.capture:
             try:
                 if not focused():
@@ -357,20 +561,28 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--serial", help="Include a running game on this ADB device")
     source.add_argument("--snapshot", type=Path, help="Inspect a saved backup.py export without ADB")
+    source.add_argument("--archive", type=Path, metavar="DIR",
+                        help="Check park-*.json exports in one directory without ADB or local test suites")
     parser.add_argument("--armbat", action="store_true", help="Check the Armbat guest and its loopback server")
     parser.add_argument("--capture", action="store_true", help="Save local screen captures")
     parser.add_argument("--baseline", type=Path, help="Compare to a local backup.py export")
     parser.add_argument("--expected-credit", type=int, metavar="COINS",
                         help="Expected coin increase between --baseline and --snapshot (default 0)")
     parser.add_argument("--samples", type=int, default=1)
+    parser.add_argument("--device-only", action="store_true",
+                        help="Inspect the running game without repeating the host build and test suite")
     parser.add_argument("--interval", type=int, default=15, help="Seconds between samples")
     args = parser.parse_args()
+    if args.device_only and (not args.serial or args.apk or args.tools or args.json_jar):
+        parser.error("--device-only needs --serial and excludes --apk, --tools and --json-jar")
     if not 1 <= args.samples <= 60 or args.interval < 1:
         parser.error("Use 1 to 60 samples and a positive interval")
     if not args.serial and (args.capture or args.armbat or args.samples != 1):
         parser.error("Device checks require --serial")
     if args.baseline and not (args.serial or args.snapshot):
         parser.error("--baseline requires --serial or --snapshot")
+    if args.archive and (args.apk or args.tools or args.json_jar):
+        parser.error("--archive runs independently of --apk, --tools and --json-jar")
     if args.expected_credit is not None:
         if not (args.snapshot and args.baseline):
             parser.error("--expected-credit requires both --snapshot and --baseline")
@@ -386,11 +598,18 @@ def main():
 
     baseline = load_export(args.baseline) if args.baseline else None
     profile = load_export(args.snapshot) if args.snapshot else None
+    if args.archive:
+        try:
+            rows = archive_rows(args.archive)
+        except OSError:
+            parser.error("Cannot read archive directory")
     folder = ROOT / "build" / "diagnostics" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
     folder.mkdir(parents=True)
     print(folder / "index.html", flush=True)
     groups = []
-    if not args.snapshot or args.apk or args.tools or args.json_jar:
+    if args.archive:
+        groups.append({"title": "Saved park archive", "checks": rows})
+    elif not args.device_only and (not args.snapshot or args.apk or args.tools or args.json_jar):
         groups.append({"title": "Local checks", "checks": debug_local.run(args.apk, args.tools, args.json_jar)})
     if args.snapshot:
         rows = snapshot_rows(profile)
@@ -401,10 +620,10 @@ def main():
                           f"No live payout check. {detail}")
             rows.append((result, label, detail))
         groups.append({"title": "Saved park", "checks": rows, "snapshot": profile})
-    elif not args.serial:
+    elif not args.serial and not args.archive:
         groups.append({"title": "Android", "checks": [("skip", "Device checks", "No --serial supplied")]})
-    counts = report(folder, groups)
     if args.serial:
+        report(folder, groups)
         for n in range(1, args.samples+1):
             if n > 1:
                 time.sleep(args.interval)
@@ -414,13 +633,14 @@ def main():
                            "checks": rows, "snapshot": profile, "image": frame})
             if baseline is None:
                 baseline = profile
-            counts = report(folder, groups)
-    groups.append({"title": "Manual gameplay checks", "checks": [
-        ("skip", "Build and operate", "Place a ride, connect a path and verify guests and income."),
-        ("skip", "Coaster", "Build a custom track, test it and check the train after a restart."),
-        ("skip", "Save and resume", "Restart the game offline, then compare against the original export."),
-        ("skip", "Economy", "Check progression costs, reward prompts and store access without purchasing.")
-    ]})
+            report(folder, groups)
+    if not args.archive:
+        groups.append({"title": "Manual gameplay checks", "checks": [
+            ("skip", "Build and operate", "Place a ride, connect a path and verify guests and income."),
+            ("skip", "Coaster", "Build a custom track, test it and check the train after a restart."),
+            ("skip", "Save and resume", "Restart the game offline, then compare against the original export."),
+            ("skip", "Economy", "Check progression costs, reward prompts and store access without purchasing.")
+        ]})
     counts = report(folder, groups)
     for group in groups:
         for state, name, detail in group["checks"]:

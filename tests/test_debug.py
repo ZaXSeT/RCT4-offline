@@ -1,14 +1,111 @@
 import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import debug
 
 
 class DebugTests(unittest.TestCase):
+    def test_active_audio_tracks_use_client_pid(self):
+        track = (" 61    yes    5145/  10234     129      21 A  0x000 00000001 00000003  "
+                 "44100  3   e  2   -39    -6    -6")
+        another = " 60 yes 5145/10234 121 20 A 0x001 00000001 00000003 44100 3 1 0"
+        unrelated = [track.replace("5145/", "15145/"), track.replace("5145/  10234", "77/  5145"),
+                     track.replace("yes", "no"), track.replace("21 A", "21 S"),
+                     "Permission Denial", "5145/ 10234 44100"]
+        self.assertEqual(debug.guest_audio("\n".join(unrelated), "5145")[0], "skip")
+        status, _, summary = debug.guest_audio("\n".join([track, another, track] + unrelated), "5145")
+        self.assertEqual(status, "pass")
+        self.assertIn("tracks 2", summary)
+        self.assertIn("44,100 Hz", summary)
+        self.assertNotIn("10234", summary)
+
+    def test_music_events_are_scoped_and_ordered(self):
+        start = "12-23 22:03:20.506  5145  5145 I ParkMusic: Playing local park music"
+        error = "12-23 22:03:20.501  5145  5146 W ParkMusic: Music playback error 1/-21"
+        self.assertEqual(debug.guest_log_rows(start, "514")[0][0], "skip")
+        self.assertEqual(debug.guest_log_rows(start.replace("5145  5145", "9000  5145"), "5145")[0][0], "skip")
+        self.assertEqual(debug.guest_log_rows(error + "\n" + start, "5145")[0][0], "pass")
+        self.assertEqual(debug.guest_log_rows(start + "\n" + error, "5145")[0][0], "warn")
+        self.assertEqual(debug.guest_log_rows("Permission denied", "5145")[1][0], "skip")
+
+    def test_guest_network_warning_omits_address_and_skips_old_processes(self):
+        log = "12-23 22:48:02.005 5145 5163 E GrowMobileSDK: UnknownHostException private.example"
+        rows = debug.guest_log_rows(log, "5145")
+        self.assertEqual(rows[-1][:2], ("warn", "Legacy SDK"))
+        self.assertNotIn("private.example", str(rows))
+        self.assertEqual(len(debug.guest_log_rows(log, "514")), 2)
+        start = "12-23 22:48:12.006 812 810 I am_proc_start: [0,5145,10234,dev.armbat:guest,activity,x]"
+        self.assertEqual(len(debug.guest_log_rows(log + "\n" + start, "5145")), 2)
+
+    def test_guest_anr_needs_full_package_and_target_pid(self):
+        event = "12-23 22:04:20.507  812  915 I am_anr  : [0,5145,dev.armbat:guest,0,private details]"
+        start = "12-23 22:05:00.000  812  810 I am_proc_start: [0,5145,10234,dev.armbat:guest,activity,x]"
+        manager = "12-23 22:04:20.506  812  915 E ActivityManager: "
+        title = manager + "ANR in dev.armbat:guest (dev.armbat/.GuestActivity)\n"
+        target = manager + "PID: 5145"
+        for log in (event, title + target, start + "\n" + event):
+            status, _, summary = debug.guest_log_rows(log, "5145")[1]
+            self.assertEqual(status, "warn")
+            self.assertNotIn("private details", summary)
+        for log in (event.replace("5145", "15145"), event.replace(":guest", ":guest2"),
+                    title.replace(":guest", "") + target, title + target + "0",
+                    title + target.replace("915", "1000"), event + "\n" + start,
+                    "mCurrentFocus=Window{6bdfe9d u0 Application Not Responding: dev.armbat}"):
+            self.assertNotEqual(debug.guest_log_rows(log, "5145")[1][0], "warn")
+
+    def test_guest_sample_skips_unavailable_and_restarted_processes(self):
+        shell = Mock()
+        self.assertEqual(debug.guest_checks(shell, "5145 7123")[0][0], "skip")
+        shell.assert_not_called()
+        shell.side_effect = [OSError(), subprocess.TimeoutExpired("logcat", 10), "5145"]
+        self.assertEqual([row[0] for row in debug.guest_checks(shell, "5145")], ["skip"] * 3)
+        self.assertEqual(shell.call_args_list[0].args, ("dumpsys media.audio_flinger",))
+        self.assertIn("logcat -d", shell.call_args_list[1].args[0])
+        self.assertEqual(shell.call_args_list[2].args, ("pidof dev.armbat:guest",))
+        shell.side_effect = ["", "12-23 22:03:20.506 5145 5145 I ParkMusic: Playing local park music", "7950"]
+        self.assertEqual([row[0] for row in debug.guest_checks(shell, "5145")], ["skip"])
+
+    def test_device_reports_audio_only_for_ready_game(self):
+        args = SimpleNamespace(serial="emulator-1234", adb="unused", armbat=True, capture=False)
+        park = {"park_info": {}, "buildings_data": [], "player_data": {
+            "level": 1, "xp_points": 0, "money": 10, "gameplay_time": 3}}
+        identity = {"package": debug.PACKAGE, "ready": True}
+
+        def export(adb, serial, check):
+            check(identity)
+            return json.dumps({"format": 1, "park": park}).encode()
+
+        def fake_adb(command, **options):
+            cmd = command[-1]
+            if cmd.startswith("getprop"):
+                return b"17\n37\nx86_64,arm64-v8a"
+            if cmd.startswith("settings get"):
+                return b"1\n0\n0"
+            if cmd.startswith("logcat -d -v"):
+                return b"12-23 22:03:20.506 5145 5145 I ParkMusic: Playing local park music"
+            return {"get-state": b"device", "ip route show table all": b"local ::1 dev lo",
+                    "pidof dev.park.localtest || true": b"", "pidof dev.armbat:guest": b"5145",
+                    "dumpsys media.audio_flinger": b"61 yes 5145/ 10234 129 21 A 0x000 01 03 44100 3",
+                    "logcat -b crash -d": b""}[cmd]
+
+        with patch("subprocess.check_output", side_effect=fake_adb) as adb, \
+             patch("backup.export", side_effect=export):
+            rows, _, _ = debug.inspect_device(args, None, 1, None)
+            checks = {label: status for status, label, _ in rows}
+            self.assertEqual(checks["Guest audio tracks"], "pass")
+            self.assertEqual(checks["Park music"], "pass")
+            identity["package"] = "dev.park.localtest"
+            adb.reset_mock()
+            rows, _, _ = debug.inspect_device(args, None, 1, None)
+            self.assertIn(("skip", "Guest diagnostics"), [row[:2] for row in rows])
+            self.assertFalse(any("media.audio_flinger" in call.args[0][-1] for call in adb.call_args_list))
+
     def test_water_counts_distinct_exact_integer_positions_only(self):
         cells = [{"x": -1, "y": 2, "wtr": True}, {"x": 0, "y": 0, "wtr": True}]
         valid = debug.water_summary({"Cells": cells})

@@ -45,21 +45,39 @@ public final class StarterPondTest {
         StarterPond.enable();
         JSONObject decoration = new JSONObject().put("type", "decoration").put("id", "bush");
         JSONObject buildings = new JSONObject().put("bush", decoration);
+        JSONObject road = new JSONObject().put("type", "decoration").put("road", 1);
+        buildings.put("road_1_12", road);
+        buildings.put("road_custom", new JSONObject(road.toString()));
+        buildings.put("road_4", new JSONObject().put("type", "decoration"));
+        buildings.put("booth", new JSONObject().put("type", "booth"));
         JSONArray cards = new JSONArray();
-        JSONObject config = new JSONObject().put("buildings_list", buildings)
+        JSONObject settings = new JSONObject().put("peep_ratio", 0).put("peep_limit", 12);
+        JSONObject config = new JSONObject().put("buildings_list", buildings).put("settings", settings)
                 .put("shop_list", new JSONObject().put("decorations", new JSONObject().put("items", cards)));
         StarterPond.configure(config);
+        buildings.getJSONObject("water_id").put("price_money", 10);
+        cards.getJSONObject(0).put("cost", "10$");
         StarterPond.configure(config);
+        assert "road".equals(road.getString("type")) && "".equals(road.getString("subtype"));
+        assert "decoration".equals(buildings.getJSONObject("road_custom").getString("type"));
+        assert "decoration".equals(buildings.getJSONObject("road_4").getString("type"));
+        assert buildings.getJSONObject("booth").getJSONArray("size").getInt(0) == 3;
+        assert "0$".equals(cards.getJSONObject(0).getString("cost"));
         assert cards.length() == 1 && "water_id".equals(cards.getJSONObject(0).getString("id"));
         JSONObject waterItem = buildings.getJSONObject("water_id");
-        assert waterItem.getInt("price_money") == 10 && waterItem.getInt("price_premium") == 0;
+        assert settings.getInt("peep_ratio") == 5 && settings.getInt("peep_limit") == 12;
+        assert waterItem.getInt("price_money") == 0 && waterItem.getInt("price_premium") == 0;
         assert "decoration".equals(waterItem.getString("type"));
         assert "bush".equals(decoration.getString("id")) && !decoration.has("price_money");
+        JSONObject custom = new JSONObject().put("description", "Custom");
+        buildings.put("water_id", custom);
+        StarterPond.configure(config);
+        assert buildings.getJSONObject("water_id") == custom;
         buildings.remove("water_id");
         StarterPond.configure(config);
         assert cards.length() == 1;
         assert new JSONObject(OfflineProgress.config(config.toString()))
-                .getJSONObject("buildings_list").getJSONObject("water_id").getInt("price_money") == 10;
+                .getJSONObject("buildings_list").getJSONObject("water_id").getInt("price_money") == 0;
         JSONObject result = new JSONObject(StarterPond.apply(starter.toString()));
         JSONArray water = result.getJSONObject("map_data").getJSONArray("Cells");
         assert water.length() == 12;
@@ -74,6 +92,23 @@ public final class StarterPondTest {
         unchanged(result);
         result.getJSONObject("map_data").remove("Cells");
         assert starter.similar(result);
+        JSONObject paths = sample();
+        JSONArray layout = paths.getJSONArray("buildings_data");
+        for (int i = 0; i < layout.length(); i++) {
+            JSONObject entry = layout.getJSONObject(i);
+            entry.getJSONObject("ownerCell").put("cellX", i + 2);
+            if (i < 2) {
+                entry.put("id", "road_1_2");
+                entry.getJSONObject("ownerCell").put("cellX", 1).put("cellY", 8 + 2 * i);
+            }
+        }
+        JSONObject visited = new JSONObject(StarterPond.apply(paths.toString()));
+        JSONArray placed = visited.getJSONArray("buildings_data");
+        assert placed.length() == 42 && placed.getJSONObject(41).getString("id").equals("booth");
+        assert placed.getJSONObject(41).getJSONObject("ownerCell").getInt("cellX") == -2;
+        unchanged(visited);
+        layout.getJSONObject(1).put("id", "other");
+        assert new JSONObject(StarterPond.apply(paths.toString())).getJSONArray("buildings_data").length() == 41;
 
         Files.createFile(dir.resolve("rct4m_state_1.txt"));
         unchanged(starter);

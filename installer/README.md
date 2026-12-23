@@ -1,6 +1,6 @@
 # RCT4 Offline Installer
 
-[Download the Android installer](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.3/RCT4-Offline-Installer.apk) · [Release notes](../docs/release-0.2.3.md)
+[Download the Android installer](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.4/RCT4-Offline-Installer.apk) · [Release notes](../docs/release-0.2.4.md)
 
 The installer builds a private game APK from a compatible copy you supply. It runs on Android 8 or later and requests no network, installation or broad storage permissions. Android's file picker handles both the input and the destination. The game itself still uses the original 32-bit ARM engine.
 
@@ -23,7 +23,9 @@ Supported input SHA-256 is `3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31
 
 The game plays a local track from your APK. Adjust **Music** and **Sounds** separately in Settings. New parks start with a 12-tile pond. Updating an existing park preserves its terrain.
 
-Tap a pond and choose **Add Water** to expand it. For a new pond, open **Build → Decorations → All**, scroll to **Water** at the end and confirm placement. Select **Add Water**, place an adjacent tile and tap **Done**. Wait for the next autosave. In testing, the first tile alone appeared on screen before it was recorded in the save. Each tile lists a price of 10 coins. **Sell** offers five coins.
+Tap a pond and choose **Add Water** to expand it, then tap **Done**. To start a pond, open **Build → Decorations → All**, scroll to **Water** at the end and confirm placement. In 0.2.4 water is free and the first tile can save on its own. Wait for the next autosave before closing. A new park also gets a ticket booth. Existing layouts stay intact.
+
+If a level-up leaves blank labels in Armbat, let the game save and reopen it. This restored the text in the Android 17 emulator.
 
 ## Saves and signing
 

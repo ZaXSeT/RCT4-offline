@@ -118,6 +118,35 @@ def omit_ambient_audio(data):
     return data[:offset] + bytes.fromhex("7047") + data[offset+2:]
 
 
+def refresh_first_tile(data):
+    """Publish the same map change after confirming the first tile as after painting."""
+    pos = 0x54ECF4
+    original = data[pos:pos+52]
+    if hashlib.sha256(original).hexdigest() != "36858d7a5577661ed12beea10d69787d64206be83d17592032f2714b821fd028":
+        raise ValueError("Unexpected water placement routine")
+    # Keep the null and type checks. Both false returns already have r0 = 0.
+    # The shorter exits leave room to call Refresh immediately after BuildOnCell.
+    # Restore the original boolean result and adjust the PC-relative type literal.
+    revised = (original[:2] + original[10:14] + bytes.fromhex("12d0") + original[6:10]
+               + original[14:24] + bytes.fromhex("0ad0") + original[30:40]
+               + bytes.fromhex("fff7b3ff301c00f004f8") + original[44:48]
+               + struct.pack("<I", struct.unpack_from("<I", original, 48)[0] + 2))
+    return data[:pos] + revised + data[pos+52:]
+
+
+def guard_booth_entrance(data):
+    """Let parks with temporarily disconnected roads return no entrance."""
+    start = 0x4C156C
+    pos = start + 0x2A
+    if (data[start+0x14:start+0x18] != bytes.fromhex("081e18d0")
+            or data[pos:pos+16] != bytes.fromhex("aa235b00e4586968091b89107ff343f9")):
+        raise ValueError("Unexpected ticket booth entrance lookup")
+    # r5 already points to the entrance vector. Use it for both bounds.
+    # If GetEntrances found no road, branch to the existing null return
+    # with r1 == 0 before the random index calculation.
+    return data[:pos] + bytes.fromhex("2c686968091b8910efd0c046") + data[pos+12:]
+
+
 def modern_engine(data):
     """Preserve the native water pass and OpenAL effects on the pinned client."""
     data = omit_ambient_audio(data)
@@ -130,7 +159,8 @@ def modern_engine(data):
     # Thumb: load count, skip the call when zero, otherwise draw 6 indices
     # per quad as before. Both paths continue through the normal cleanup.
     guard = bytes.fromhex("a968002906d00623594304200023194a")
-    return data[:draw] + guard + data[draw+16:]
+    result = refresh_first_tile(data[:draw] + guard + data[draw+16:])
+    return guard_booth_entrance(result)
 
 
 def patch_new_park(raw):
@@ -172,6 +202,21 @@ def close_extracted_archives(raw):
     return result
 
 
+def remove_launch_reporting(activity):
+    """Keep the activity lifecycle and try blocks, omit the three telemetry calls."""
+    sdk = "Lcom/growmobile/GrowMobileSDK;->"
+    for method in ("enableLogging(Z)V",
+                   "initialize(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V",
+                   "reportOpen()V"):
+        call = r"^    invoke-static \{[^}\n]*\}, " + re.escape(sdk + method) + "$"
+        activity, count = re.subn(call, "    nop", activity, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError("Unexpected launch reporting method")
+    if sdk in activity:
+        raise ValueError("Unrecognized launch reporting call")
+    return activity
+
+
 def assemble(tmp, base, apktool, tools, android):
     classes = tmp / "classes"
     classes.mkdir()
@@ -196,7 +241,7 @@ def assemble(tmp, base, apktool, tools, android):
     main = decode("client", base.read("classes.dex"))
     folder = main / "smali" / PACKAGE
     activity = folder / "rct.smali"
-    text = activity.read_text(encoding="utf-8")
+    text = remove_launch_reporting(activity.read_text(encoding="utf-8"))
     start = text.index("OfflineServer;->start(")
     end = text.index(".end method", start)
     segment = text[start:end]

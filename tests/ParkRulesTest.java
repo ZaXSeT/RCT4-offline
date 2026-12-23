@@ -45,15 +45,26 @@ public final class ParkRulesTest {
         assert large.getInt("completion_xp") == 300;
         assert road.getInt("build_time") == 0 && road.getInt("completion_xp") == 3;
         int previous = 0;
-        for (int i = 2; i <= 60; i++) {
+        assert levels.length() == 84;
+        for (int i = 2; i <= 84; i++) {
             JSONObject row = levels.getJSONObject("" + i);
             assert row.getInt("xp") > previous;
             previous = row.getInt("xp");
             assert row.getInt("award_money") == (i == 10 ? 750 : 500);
             assert row.getInt("award_premium") == (i == 10 ? 20 : 15);
         }
-        assert previous == 25330 && levels.getJSONObject("3").getInt("xp") == 250;
+        assert previous == 45610 && levels.getJSONObject("3").getInt("xp") == 250;
+        assert levels.getJSONObject("60").getInt("xp") == 25330;
+        assert levels.getJSONObject("61").getInt("xp") == 26060;
         assert !levels.getJSONObject("1").has("award_money");
+        levels.getJSONObject("61").put("award_money", 900);
+        ParkRules.prices(config);
+        assert levels.getJSONObject("61").getInt("award_money") == 900;
+        for (int i = 61; i <= 84; ++i) levels.remove(Integer.toString(i));
+        levels.remove("23");
+        levels.put("99", new JSONObject().put("xp", 99999));
+        ParkRules.prices(config);
+        assert !levels.has("61") && levels.length() == 60;
     }
 
     public static void main(String[] args) throws Exception {

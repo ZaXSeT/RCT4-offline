@@ -2,9 +2,11 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.3/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.3.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.4/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.4.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
+
+**Keep the game offline.** The installer has no network permission. The exported game uses a local server and retains legacy SDKs. Version 0.2.4 skips Grow Mobile startup and open reporting. Keep Wi-Fi and mobile data off while testing. The debugger flags failed Grow Mobile lookups without saving the host or raw log.
 
 **Android 17 emulator test passed in airplane mode.** Armbat 0.2.2 launched a new park on the first attempt. Two fresh profiles also [recovered saved parks](#recover-a-saved-park-and-edit-a-coaster), including a level 3 park with an editable wooden coaster. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
@@ -24,7 +26,11 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 **Version 0.2.3 adds sound and animated water.** Adjust **Music** and **Sounds** separately in Settings. One local track loops after the park loads. The music purchase panel is gone. The emulator captured 44.1 kHz audio with music on and with only effects enabled.
 
-The first park starts with a 12-tile pond. Existing parks keep their layout. Tap a pond to expand it or open **Build → Decorations → All → Water** to create another. Finish with **Add Water → Done** and wait for an autosave. See the [water controls and first-tile limitation](installer/README.md#music-and-water). A cold launch kept both ponds, all 14 water tiles, 34 objects and 1,000 tickets. The park earned 16 coins for 24 seconds away. Some launches under load showed an Armbat response warning. Selecting **Wait** let the test continue.
+**Version 0.2.4 restores the entrance in new parks.** Guests walked from the ticket booth along the paths. Four new road tiles connected the Roundabout to the starter paths for 200 coins. After a restart the debugger matched all 40 objects, 35 connected road cells, 30 XP, 1,015 tickets and 15 water tiles. The level 2 park earned 20 coins in 16 seconds. Watching a guest board and leave a ride is still on the checklist.
+
+New parks start with a 12-tile pond. Existing parks keep their layout. Choose **Build → Decorations → All → Water** to place a free tile. Confirm and wait for an autosave. [Water controls](installer/README.md#music-and-water) also cover expanding a pond.
+
+If numbers or labels disappear after leveling up, wait for the park to save and reopen the game. Restarting restored the text in the emulator. Under load Armbat sometimes showed a response warning during startup. Choosing **Wait** let the test continue.
 
 **Version 0.2.2.** In airplane mode, installer 0.2.1 updated in place. The new export retained its signing certificate and matched all 1,708 payload entries of the PC build. The level 2 park kept all 42 objects and received 1,119 coins for 2,089 seconds away. Both balance shortcuts disappeared. Tapping their former positions and the balances left the park open.
 
@@ -124,7 +130,7 @@ Each ticket in a building price converts to **250 coins** on top of the existing
 | Roundabout storage | 200 coins | 750 coins |
 | Ferris wheel storage | 800 coins | 2,500 coins |
 
-The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 entries. It models costs and storage. The emulator test covers levels 2–4. Late-game progression still needs playtesting.
+The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water brings the modern catalog to 128. The level table now extends to 84 to cover all 50 scenario level requirements. Nine optional scenarios still ask for unavailable buildings. Emulator playtests have reached level 4. Later unlocks still need playtesting.
 
 For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 
@@ -207,10 +213,10 @@ adb devices
 py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
 ```
 
-For a game running inside Armbat, add `--armbat` to the device command.
+Use `--armbat` when the game runs inside Armbat. Add `--device-only` for a quick check between edits. This skips the host build and test suite. It checks the current guest's audio tracks, music start and Android response logs as well as park data. A mixer sample alone cannot confirm audible playback.
 
 ```powershell
-py -3 debug.py --serial SERIAL --armbat --capture
+py -3 debug.py --serial SERIAL --armbat --device-only --capture
 ```
 
 Guest mode checks the guest process and the game server identity before capturing the foreground guest activity. Android 17 can leave a default route through `dummy0` in airplane mode. The debugger ignores that interface and flags external default routes. A historical crash warning may refer to an earlier run. The starter cache check counts nonempty primary image and atlas pairs. Inspect the screen for missing textures even when all four are present.
@@ -233,7 +239,16 @@ Use two local exports to compare a restart without a connected device. The examp
 py -3 debug.py --snapshot backups/park-AFTER.json --baseline backups/park-BEFORE.json --expected-credit 11
 ```
 
-A single `--snapshot` is enough to see the layout summary. The debugger groups unique road cells by shared edges, excludes diagonal neighbors and counts isolated cells, queue centers, queue pieces and ticket booths separately. A disconnected path can be intentional. Check the entrance and watch guests in the game to verify access.
+A single `--snapshot` shows the road groups, isolated cells, queue centers, queue pieces and ticket booths. A disconnected path can be intentional. Watch guests in the game to verify access.
+
+### Check a batch of saves or the economy
+
+```powershell
+py -3 debug.py --archive backups
+py -3 audit_progression.py path/to/rct.xml --json-jar path/to/json.jar --base $base --apk $apk
+```
+
+The first command inspects local park exports without a running emulator. Multiple snapshots can belong to the same park. The second uses a private Android preferences copy and a JDK. It applies the Java rules twice, compares the building prices with the Python model, checks scenario requirements and verifies store changes in the APK. Keep preferences, APKs, captures and saves private. Missing scenario targets are reported separately from policy errors.
 
 Use `--samples 3 --interval 15` to repeat checks with a 15-second pause between samples. Without an explicit baseline the first successful sample becomes the reference. A change triggers a warning so that normal gameplay can be distinguished from unexpected data loss. Skipped gameplay checks require visual confirmation. A failed check sets exit code 1. The debugger never installs, stops or edits the game.
 

@@ -18,7 +18,8 @@ import store
 AUDIO = "assets/park-audio.conf"
 VARIANT = "assets/rct4m_variant.txt"
 WATER = "lib/armeabi/librct.so"
-CORE = {"classes.dex", "classes3.dex", "AndroidManifest.xml", "resources.arsc", WATER, AUDIO, VARIANT}
+CORE = {"classes.dex", "classes3.dex", "AndroidManifest.xml", "resources.arsc",
+        WATER, AUDIO, VARIANT, store.OFFERS}
 NAME = "RCT4-Offline-Installer.apk"
 
 
@@ -63,6 +64,7 @@ def verify_change(name, source, target):
         "AndroidManifest.xml": build.remove_billing,
         "resources.arsc": build.label_resources,
         WATER: build.modern_engine,
+        store.OFFERS: lambda data: store.patch_asset(name, data),
     }
     if name in prescribed:
         expected = prescribed[name](source)

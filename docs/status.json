@@ -7,7 +7,7 @@
         ["done", "Launch the game", "Android 17 emulator entered the park in airplane mode"],
         ["done", "Enter the park offline", "Armbat loaded the starter buildings and animated pond"],
         ["done", "Build rides and paths", "Roundabout and seven new paths saved on Android 17"],
-        ["partial", "Run the park", "Three rides operational and train running, guest use pending"],
+        ["partial", "Run the park", "Visitors walked the paths, boarding still needs a test"],
         ["done", "Design a coaster", "Replaced a rail and reloaded all eight connected pieces"],
         ["done", "Save and resume", "Reloaded 42 objects, a custom track, 198 XP and 1,000 tickets"]
       ]
@@ -19,7 +19,7 @@
         ["done", "Sound effects", "Captured audio with music muted at 44.1 kHz"],
         ["done", "Animated water", "Ripples changed between frames with a fixed camera"],
         ["done", "Edit a pond", "Selected water, added a tile and sold it for five coins"],
-        ["partial", "Water in Decorations", "Use Add Water and Done to save a new pond"]
+        ["done", "Water in Decorations", "One free tile saved on its own, all 15 tiles reloaded"]
       ]
     },
     {
@@ -58,20 +58,23 @@
     {
       "name": "Android installer preview",
       "items": [
-        ["done", "Build without game files", "29 patch records and no bundled game or expansion"],
+        ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "0.2.2 kept the signing key and park, phone test pending"]
+        ["partial", "Check updates", "Updated from 0.2.3 on Android 17, phone test pending"]
       ]
     },
     {
       "name": "Gameplay without microtransactions",
       "items": [
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
-        ["partial", "Remove purchases", "Billing, HUD shortcuts and music offer removed, audit pending"],
+        ["done", "Remove purchase catalog", "Billing disabled, all three offers removed, 22 layouts verified"],
+        ["partial", "Check purchase prompts", "Shop and HUD tested, later unlock screens pending"],
         ["partial", "Replace paid rewards", "Levels 3 and 4 paid 500 coins and 15 tickets each"],
-        ["partial", "Balance the economy", "33 income entries, shorter timers, late game untested"],
-        ["partial", "Protect existing parks", "0.2.2 kept 42 objects and balances, late unlocks untested"]
+        ["done", "Check prices", "49 shop cards, 28 track prices and three add-ons audited"],
+        ["partial", "Balance the economy", "84 XP rows configured, played through level 4"],
+        ["partial", "Protect existing parks", "0.2.2 kept 42 objects and balances, late unlocks untested"],
+        ["todo", "Optional scenarios", "Nine scenarios still require unavailable buildings"]
       ]
     },
     {
