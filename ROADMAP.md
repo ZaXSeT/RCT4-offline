@@ -10,7 +10,7 @@ The first playable milestone is a park that opens, earns income and survives a r
 
 ## 1. Verify the park on an emulator
 
-**Current blocker.** Android 11 starts the local server but crashes during ARM translation. The Android 7.1 ARM emulator has stalled during installation. The Android 17 image supports 64-bit apps only.
+**Current blocker.** Android 11 starts the local server but crashes during ARM translation. On the Android 7.1 ARM emulator the loading screen rendered, but the first launch failed while initializing audio. The Android 17 image supports 64-bit apps only.
 
 - [x] Verify the local server independently from native rendering.
 - [ ] Find a stable ARM32 runtime and capture the first rendered park with networking disabled.
@@ -21,7 +21,7 @@ A server response alone cannot pass this milestone.
 
 ## 2. Validate Android compatibility
 
-- [ ] Test a POCO F4 on its installed firmware. Record Android version, ABI list, memory page size and build hash.
+- [ ] Test direct installation on a physical device with 32-bit ARM support. Record Android version, ABI list, memory page size and build hash.
 - [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
 - [ ] Evaluate an on-device ARM32 guest on a 64-bit-only phone. Repeat the park test with networking disabled.
 - [ ] Test browser controls with a running game and report latency separately from direct play.
