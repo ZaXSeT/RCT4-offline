@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="1119" viewBox="0 0 920 1119" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 33%, Offline server 92%, Android compatibility 42%, Gameplay without microtransactions 20%</desc>
+<desc id="desc">Playable park 67%, Offline server 92%, Android compatibility 42%, Gameplay without microtransactions 20%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
 <text x="896" y="39" font-size="13" font-weight="400" text-anchor="end" fill="#9baec4">Updated 2026-12-23   /   Green = done, amber = partial (half), grey = pending</text>
 <rect x="24" y="64" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="97" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Playable park</text>
-<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">33%</text>
+<text x="876" y="97" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">67%</text>
 <rect x="44" y="110" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="110" width="277.33" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="110" width="554.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="145" r="6" fill="#3fb950"/>
 <text x="68" y="150" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Launch the game</text>
 <text x="876" y="150" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Silent build reached park selection on Android 7.1 ARM32</text>
-<circle cx="52" cy="172" r="6" fill="#d29922"/>
+<circle cx="52" cy="172" r="6" fill="#3fb950"/>
 <text x="68" y="177" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Enter the park offline</text>
-<text x="876" y="177" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Map rendering started, emulator crashed drawing water</text>
-<circle cx="52" cy="199" r="6" fill="#6e7681"/>
+<text x="876" y="177" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Interactive park on ARM32 with sound and water off</text>
+<circle cx="52" cy="199" r="6" fill="#d29922"/>
 <text x="68" y="204" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build rides and paths</text>
-<text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Place a ride and connect it to the entrance</text>
-<circle cx="52" cy="226" r="6" fill="#6e7681"/>
+<text x="876" y="204" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Ferris wheel and six roads built, guest access pending</text>
+<circle cx="52" cy="226" r="6" fill="#d29922"/>
 <text x="68" y="231" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Run the park</text>
-<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Admit guests and collect income</text>
+<text x="876" y="231" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Collected from an ice cream stand, ride operation pending</text>
 <circle cx="52" cy="253" r="6" fill="#6e7681"/>
 <text x="68" y="258" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Design a coaster</text>
 <text x="876" y="258" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, test and reopen a custom track</text>
-<circle cx="52" cy="280" r="6" fill="#d29922"/>
+<circle cx="52" cy="280" r="6" fill="#3fb950"/>
 <text x="68" y="285" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
-<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Server restart passed, in-game reload pending</text>
+<text x="876" y="285" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Reloaded level 3, 108 XP, 94,750 coins and 41 objects</text>
 <rect x="24" y="333" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="366" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Offline server</text>
 <text x="876" y="366" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">92%</text>
@@ -50,7 +50,7 @@
 <text x="876" y="527" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Park name and 41 building entries survived restart</text>
 <circle cx="52" cy="549" r="6" fill="#d29922"/>
 <text x="68" y="554" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Backup and recovery</text>
-<text x="876" y="554" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Local API test passed, in-game restore pending</text>
+<text x="876" y="554" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Verified park export, clean restore pending</text>
 <rect x="24" y="602" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="635" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android compatibility</text>
 <text x="876" y="635" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">42%</text>
@@ -61,7 +61,7 @@
 <text x="876" y="688" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signed package verified with APK Signature Schemes v1 to v3</text>
 <circle cx="52" cy="710" r="6" fill="#d29922"/>
 <text x="68" y="715" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">ARM32 emulator</text>
-<text x="876" y="715" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Silent mode passed audio startup and accepted touch input</text>
+<text x="876" y="715" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Built and reloaded a park, audio and water disabled</text>
 <circle cx="52" cy="737" r="6" fill="#6e7681"/>
 <text x="68" y="742" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Direct installation</text>
 <text x="876" y="742" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test on a physical Android device with ARM32 support</text>

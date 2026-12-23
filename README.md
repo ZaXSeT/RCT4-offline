@@ -2,9 +2,9 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-**The server passed an offline save test on Android 17. Full gameplay is still unverified.** The game engine requires 32-bit ARM support.
+**A park opened and reloaded offline on Android 7.1.1 ARM32.** The tested build disables sound and water rendering. On Android 17 only the isolated server passed. The game still requires a compatible ARM32 runtime.
 
-[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build instructions](#build-on-windows) · [Test results](#test-results) · [Private backups](cloud/README.md)
+[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
 ## Status
 
@@ -14,8 +14,11 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ## Test results
 
+On a dedicated ARM32 emulator, the standard economy started with 100,000 coins. The test built a Ferris wheel and six road tiles. After a force-stop and offline restart, the screen showed the same park at level 3 with 108 XP. Two local snapshots matched on 94,750 coins and all 41 object types, positions and rotations. The ride still showed a wrench icon. Guest use, sustained income, custom coaster operation and a clean first launch with this exact variant need further testing.
+
 | Environment | Observed result |
 | --- | --- |
+| Android 7.1.1 ARM32, API 25, Google APIs, SwiftShader indirect | `Park-Local-Silent-NoWater.apk` passed park entry, touch controls, construction, leveling and one offline restart. The emulator ran slowly. A Google Play Games installation prompt could be dismissed. |
 | Android 17, API 37, isolated server test | In airplane mode, the test app unpacked 92 asset packs. Registration, login, configuration, world map, save and load requests returned data. The test park name, play time and a count of 41 building entries survived a forced restart. |
 | Android 17, 64-bit-only emulator | The game APK failed to install with `INSTALL_FAILED_NO_MATCHING_ABIS`. |
 | Android 11, x86 and x86_64 emulators | The game installed and the server started. The native engine crashed in `libndk_translation.so`. |
@@ -25,9 +28,10 @@ Each bar measures completed checks in its own section. A partial check counts as
 ## Try a local build
 
 1. Use a test device without an existing RCT4M installation. A different signing key can prevent updates. Back up existing parks before making any changes. Uninstalling the app can erase local saves.
-2. Copy one APK from the local build folder to the device and open it. Use **Park-Local.apk** for normal audio or **Park-Local-Silent.apk** for the ARM32 emulator test. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
+2. Copy one APK from the local build folder to the device and open it. Use **Park-Local-Silent-NoWater.apk** to reproduce the ARM32 test. **Park-Local.apk** retains sound and water but has not passed the park test. Each includes the expansion data. No ZIP archive, separate OBB download or external server is needed. **Server-Test.apk** is a separate diagnostics app. Close it before starting the game because both apps use port 8192.
 3. Enable airplane mode, turn off Wi-Fi and start the game. Allow time for the first extraction. The server starts automatically.
-4. Once the park opens, place a ride, connect a path and collect income. Close the game and open it again offline. Check that the same park and changes are present.
+4. The test used **Keep park** when prompted and **Cancel** on the Google Play Games prompt. Allow placeholders to finish loading. Use **Build**, then **Attractions**. Pan to open land before selecting a ride. Confirm when the placement button is enabled. Select a road and use **One more** to extend it.
+5. Close the game and open it again offline. Check that the same park and changes are present.
 
 Old Atari cloud saves are unavailable. The community base has known limitations with goals, daily rewards, social features and some world map slots.
 
@@ -62,9 +66,10 @@ $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 $tools = "$sdk\build-tools\35.0.0"
 $android = "$sdk\platforms\android-35\android.jar"
 py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android
+py -3 build.py "D:\Input\RCT4Mobile-1.13.5-unlimited.apk" --apktool "D:\Tools\apktool_3.0.3.jar" --tools $tools --android-jar $android --silent --no-water
 ```
 
-The signed output is `build/Park-Local.apk`. Keep `.private` backed up securely for subsequent local updates. The default selects the community base's standard variant. Starting balances, progression and store behavior may differ from the original service. The optional `--unlimited` flag preserves the input's sandbox variant. Removing the store and balancing standard play are [planned work](ROADMAP.md#4-remove-microtransactions).
+The first command creates `build/Park-Local.apk`. The second creates the tested `build/Park-Local-Silent-NoWater.apk`. Run the command for your desired variant. Keep `.private` backed up securely for subsequent local updates. The default selects the community base's standard variant. Starting balances, progression and store behavior may differ from the original service. The optional `--unlimited` flag preserves the input's sandbox variant. Removing the store and balancing standard play are [planned work](ROADMAP.md#4-remove-microtransactions).
 
 ### Emulator troubleshooting
 
@@ -83,6 +88,28 @@ For the specific water rendering crash above, combine `--silent --no-water` to p
 ### Optional private server
 
 The in-app server handles offline gameplay without a hosting account. [Private park snapshots](cloud/README.md) describes a separate, optional Cloudflare Workers API for saving a copy of one park. It runs only when you deploy it. The PC tool transfers data manually. The Android game has no cloud dependency.
+
+## Debugger
+
+Use Python 3.11+, Pillow, Node.js 24 and JDK 17. The first run checks the HTTP parser, Python suite, Worker, chart, APK contents and signature. The second adds Android diagnostics. Start the game first and replace SERIAL with its ADB ID.
+
+```powershell
+py -3 -m pip install Pillow
+$apk = "build/Park-Local-Silent-NoWater.apk"
+py -3 debug.py --apk $apk --tools $tools
+adb devices
+py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
+```
+
+The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
+
+For a restart test, run `py -3 backup.py export --serial SERIAL` after the game saves. Restart the game manually in airplane mode and wait for the park. Supply the exact path printed by the export command.
+
+```powershell
+py -3 debug.py --serial SERIAL --apk $apk --tools $tools --baseline backups/park-EXAMPLE.json --capture
+```
+
+Use `--samples 3 --interval 15` to repeat checks with a 15-second pause between samples. Without an explicit baseline the first successful sample becomes the reference. A change triggers a warning so that normal gameplay can be distinguished from unexpected data loss. Skipped gameplay checks require visual confirmation. A failed check sets exit code 1. The debugger never installs, stops or edits the game.
 
 ## Test the server independently
 

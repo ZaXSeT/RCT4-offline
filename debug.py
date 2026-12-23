@@ -1,0 +1,223 @@
+"""Run local checks and capture a private, read-only Android diagnostic report."""
+import argparse
+from collections import Counter
+from datetime import datetime
+import hashlib
+from html import escape
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+
+import backup
+import debug_local
+
+PACKAGE = "com.atari.mobile.rct4m"
+ROOT = Path(__file__).resolve().parent
+ERRORS = (OSError, subprocess.SubprocessError, RuntimeError, ValueError, KeyError, TypeError)
+
+
+def summarize(data):
+    park = json.loads(backup.validate(data))["park"]
+    player = park["player_data"]
+    items = park["buildings_data"]
+    if isinstance(items, dict):
+        items = items.values()
+    layout = sorted((str(b["id"]), int(b["ownerCell"]["cellX"]), int(b["ownerCell"]["cellY"]),
+                     int(b.get("rotation", 0))) for b in items)
+    summary = {field: int(player[field]) for field in ("level", "xp_points", "money", "gameplay_time")}
+    summary.update(buildings=len(layout), paths=sum(t[0].startswith("road_") for t in layout),
+                   wheels=sum(t[0] == "ferris_wheel" for t in layout),
+                   layout=hashlib.sha256(json.dumps(layout).encode()).hexdigest())
+    return summary
+
+
+def compare(before, after):
+    fields = ("layout", "level", "xp_points", "money")
+    changes = [key for key in fields if before[key] != after[key]]
+    if before["gameplay_time"] > after["gameplay_time"]:
+        changes.append("play time decreased")
+    if changes:
+        return "warn", "Save comparison", "Changed since baseline — " + ", ".join(changes)
+    return "pass", "Save comparison", "Layout, rotations, level, XP and coins match the baseline"
+
+
+def crash_check(log):
+    name = "Recent crash log"
+    blocks = re.split(r"(?=>>> [\w.]+ <<<|Process: [\w.]+, PID:)", log)
+    own = "\n".join(b[:24000] for b in blocks if b.startswith(
+        (f">>> {PACKAGE} <<<", f"Process: {PACKAGE}, PID:")))
+    if own:
+        for marker, hint in (
+            ("WaterBatch", "Water renderer — test --silent --no-water"),
+            ("Invalid audio buffer size", "OpenAL audio — test --silent"),
+            ("Must Initialize Fabric", "Legacy analytics — rebuild with the current builder"),
+            ("libndk_translation.so", "ARM translation — try an ARM32 runtime"),
+            ("libGLESv2_enc.so", "Emulator graphics encoder"),
+        ):
+            if marker in own:
+                return "warn", name, hint + ". Log may include earlier sessions."
+        return "warn", name, "Game crash recorded. Check local logcat for the timestamp."
+    return "pass", name, "No matching game crash in the sampled buffer"
+
+
+def inspect_device(args, folder, number, baseline):
+    rows = []
+    profile = None
+    frame = None
+
+    def adb(*cmd, timeout=45):
+        return subprocess.check_output([args.adb, "-s", args.serial, *cmd], timeout=timeout,
+                                       stderr=subprocess.DEVNULL)
+
+    def shell(cmd, timeout=45):
+        return adb("shell", cmd, timeout=timeout).decode("utf-8", "replace").strip()
+
+    def focused():
+        windows = shell("dumpsys window windows | grep mCurrentFocus")
+        return PACKAGE + "/" in windows
+
+    try:
+        if adb("get-state").strip() != b"device":
+            raise RuntimeError()
+        version, api, abis = shell(
+            "getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.product.cpu.abilist"
+        ).splitlines()
+        arm = {"armeabi", "armeabi-v7a"}.intersection(abis.split(","))
+        rows.append(("pass" if arm else "warn", "Android runtime",
+                     f"Android {version} / API {api} / {abis}" + ("" if arm else " / No direct ARM32 support")))
+    except ERRORS:
+        return [("fail", "Android runtime", "Check adb devices, serial and USB authorization")], None, None
+
+    try:
+        routes = shell("ip route show table all")
+        mode = shell("settings get global airplane_mode_on; settings get global wifi_on; "
+                     "settings get global mobile_data", timeout=150).splitlines()
+        offline = mode == ["1", "0", "0"] and bool(routes) and not re.search(
+            r"(?m)^default (via|dev) ", routes)
+        rows.append(("pass" if offline else "warn", "Offline settings",
+                     "Airplane mode on, Wi-Fi and mobile data off, no default route detected"
+                     if offline else "Offline conditions not confirmed. Check radios and default routes."))
+    except ERRORS:
+        rows.append(("warn", "Offline settings", "Could not verify radio state"))
+    try:
+        pid = shell("pidof " + PACKAGE)
+        if not pid:
+            raise RuntimeError()
+        rows.append(("pass", "Game process", "Process running"))
+    except ERRORS:
+        rows.append(("fail", "Game process", "Open the game in the selected Android environment"))
+    else:
+        try:
+            if shell("pidof dev.park.localtest || true"):
+                raise RuntimeError("Close the server test app first")
+            profile = summarize(backup.export(args.adb, args.serial))
+            rows.append(("pass", "Local server", "Health and park state returned over loopback"))
+            rows.append(("pass", "Park snapshot", "Level {level} / {xp_points} XP / {money:,} coins / "
+                         "{buildings} objects / {paths} roads / Ferris wheels {wheels}".format(**profile)))
+            if baseline is not None:
+                rows.append(compare(baseline, profile))
+        except ERRORS as error:
+            rows.append(("fail", "Local server", type(error).__name__ +
+                         " — wait for the game to load and close Server-Test"))
+        if args.capture:
+            try:
+                if not focused():
+                    raise RuntimeError()
+                image = adb("exec-out", "screencap", "-p", timeout=90)
+                if not image.startswith(b"\x89PNG\r\n\x1a\n") or not focused():
+                    raise RuntimeError()
+                filename = f"screen-{number:02}.png"
+                (folder / filename).write_bytes(image)
+                frame = filename
+                rows.append(("pass", "Screen capture", "Review the image to confirm the park is interactive"))
+            except ERRORS:
+                rows.append(("warn", "Screen capture", "Game focus or PNG capture not confirmed"))
+    try:
+        log = shell("logcat -b crash -d", timeout=65)
+        rows.append(crash_check(log[-200000:]))
+    except ERRORS:
+        rows.append(("warn", "Recent crash log", "Crash buffer unavailable or timed out"))
+    return rows, profile, frame
+
+
+def report(folder, groups):
+    counts = Counter(row[0] for group in groups for row in group["checks"])
+    (folder / "report.json").write_text(json.dumps(groups, indent=2), encoding="utf-8")
+    page = ["""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>RCT4 Offline • Diagnostics</title>
+<style>
+body{background:#0d1117;color:#e6edf3;max-width:940px;margin:auto;padding:24px;font:16px/1.55 system-ui}
+h1,h2{line-height:1.2}h2{font-size:20px}section{background:#161b22;border:1px solid #30363d;
+border-radius:10px;padding:6px 20px 18px;margin:18px 0}p{color:#a9b7c6}article{display:grid;
+grid-template-columns:60px 190px auto;gap:14px;padding:10px 0;border-top:1px solid #30363d}
+strong{font-size:13px;letter-spacing:.4px}.pass{color:#56d477}.warn{color:#ffc155}.fail{color:#ff8182}
+.skip{color:#a9b7c6}img{display:block;width:100%;margin-top:15px;border-radius:5px}
+@media(max-width:650px){body{padding:10px}article{grid-template-columns:55px auto}span{grid-column:2}}
+</style><h1>RCT4 Offline</h1><p>Private diagnostic report • """ + escape(folder.name) + "</p>"]
+    for state in ("pass", "fail", "warn", "skip"):
+        page.append(f'<strong class="{state}">{counts[state]} {state.upper()}</strong> &nbsp; ')
+    for group in groups:
+        page.append("<section><h2>" + escape(group["title"]) + "</h2>")
+        for state, label, value in group["checks"]:
+            page.append(f'<article><strong class="{state}">{state.upper()}</strong>'
+                        f'<b>{escape(label)}</b><span>{escape(value)}</span></article>')
+        if group.get("image"):
+            page.append(f'<img alt="Game screen" src="{escape(group["image"])}">')
+        page.append("</section>")
+    page.append("<p>Reports stay on this computer. Review screenshots before sharing.</p></html>")
+    (folder / "index.html").write_text("\n".join(page), encoding="utf-8")
+    return counts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apk", type=Path)
+    parser.add_argument("--tools", type=Path)
+    parser.add_argument("--adb", default="adb")
+    parser.add_argument("--serial", help="Include a running game on this ADB device")
+    parser.add_argument("--capture", action="store_true", help="Save local screen captures")
+    parser.add_argument("--baseline", type=Path, help="Compare to a local backup.py export")
+    parser.add_argument("--samples", type=int, default=1)
+    parser.add_argument("--interval", type=int, default=15, help="Seconds between samples")
+    args = parser.parse_args()
+    if not 1 <= args.samples <= 60 or args.interval < 1:
+        parser.error("Use 1 to 60 samples and a positive interval")
+    if not args.serial and (args.baseline or args.capture or args.samples != 1):
+        parser.error("Device checks require --serial")
+    baseline = summarize(args.baseline.read_bytes()) if args.baseline else None
+    folder = ROOT / "build" / "diagnostics" / datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
+    folder.mkdir(parents=True)
+    print(folder / "index.html", flush=True)
+    groups = [{"title": "Local checks", "checks": debug_local.run(args.apk, args.tools)}]
+    if not args.serial:
+        groups.append({"title": "Android", "checks": [("skip", "Device checks", "No --serial supplied")]})
+    counts = report(folder, groups)
+    if args.serial:
+        for n in range(1, args.samples+1):
+            if n > 1:
+                time.sleep(args.interval)
+            print(f"Android sample {n}/{args.samples}", flush=True)
+            rows, profile, frame = inspect_device(args, folder, n, baseline)
+            groups.append({"title": f"Android • sample {n} • {datetime.now():%H:%M:%S}",
+                           "checks": rows, "snapshot": profile, "image": frame})
+            if baseline is None:
+                baseline = profile
+            counts = report(folder, groups)
+    groups.append({"title": "Manual gameplay checks", "checks": [
+        ("skip", "Build and operate", "Place a ride, connect a path and verify guests and income."),
+        ("skip", "Coaster", "Build a custom track, test it and check the train after a restart."),
+        ("skip", "Save and resume", "Restart the game offline, then compare against the original export."),
+        ("skip", "Economy", "Check progression costs, reward prompts and store access without purchasing.")
+    ]})
+    counts = report(folder, groups)
+    for group in groups:
+        for state, name, detail in group["checks"]:
+            print(f"{state.upper():5} {name} - {detail}".encode("ascii", "replace").decode())
+    print(folder / "index.html")
+    return int(bool(counts["fail"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -10,12 +10,15 @@ The first playable milestone is a park that opens, earns income and survives a r
 
 ## 1. Verify the park on an emulator
 
-**Current test.** On Android 7.1.1 ARM32 the silent build passed park selection after the analytics fix. The emulator's OpenGL ES encoder failed while drawing water. A separate diagnostic build skips that draw call. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only.
+**Current test.** The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water disabled. The Ferris wheel and six new road tiles survived a force-stop. The next test is to resolve the wrench icon, verify guests can reach the ride and measure income. The Android 11 emulator crashed during ARM translation. The Android 17 image supports 64-bit apps only.
 
 - [x] Verify the local server independently from native rendering.
 - [x] Launch in airplane mode and interact with the park selection dialog on ARM32.
-- [ ] Find a stable ARM32 runtime and capture the first rendered park with networking disabled.
-- [ ] Place a ride and path, admit guests, collect income and edit a custom coaster.
+- [x] Capture an interactive park with networking disabled on ARM32.
+- [x] Build a Ferris wheel, add road tiles, collect from the ice cream stand and reach level 3.
+- [x] Restart offline once. Verify the layout, rotations, 108 XP and 94,750 coins with the [debugger](README.md#debugger).
+- [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
+- [ ] Build, test and edit a custom coaster.
 - [ ] Restart twice. Confirm the layout, cash, ride state and coaster track persist.
 
 A server response alone cannot pass this milestone.
@@ -32,7 +35,7 @@ A server response alone cannot pass this milestone.
 
 - [x] Confirm that the server can write a test park and reload it after a process restart.
 - [x] Add a versioned local snapshot exporter and test a [private backup server](cloud/README.md) locally with synthetic data.
-- [ ] Verify the exported snapshot against a park modified through game controls.
+- [x] Verify the exported snapshot against a park modified through game controls.
 - [ ] Restore an exported park into an empty test installation and verify gameplay.
 - [ ] After offline play works, test an optional owner-hosted backup over HTTPS. Confirm the game still works when the service is unavailable.
 - [ ] Simulate a failed write. Verify that the previous complete park remains recoverable.
