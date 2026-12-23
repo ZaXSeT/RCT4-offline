@@ -1,8 +1,4 @@
-"""Disconnect purchase and ad entry points in the pinned offline base.
-
-The green balance shortcuts are absent from these layouts and can still appear
-on the HUD. Billing and rewarded ads remain disconnected at the Android layer.
-"""
+"""Disconnect purchase and ad entry points in the pinned offline base."""
 import json
 from pathlib import Path
 import re
@@ -11,6 +7,7 @@ import re
 _VIEWS = "assets/Bundle/Tycoon/Views/"
 _SALE_ART = {"SaleBadge", "SaleSticker", "SpecialBackground"}
 _HIDE = {
+    "AmountFieldView.json": {"AddButtonContainer"},
     "MarketplaceMenuView.json": {"ResourcesBtn", "PromotionBtn", "MoreAtariBtn", "SaleBadge"},
     "StatusBarView.json": {"RewardedVideoContainer", "FreeTicketContainer", "TimedPromoContainer",
                            "BigSaverPromoContainer", "StarterPackPromoContainer"},
@@ -64,11 +61,22 @@ def patch_asset(name: str, data: bytes) -> bytes:
             if filename == "MarketplaceMenuView.json" and key == "ButtonsContainer":
                 _center_market(node["Children"])
                 updated = True
+            if filename == "AmountFieldView.json" and key == "AmountFieldView":
+                # The balance remains visible, including the live digit display.
+                node["Touchable"] = False
+                updated = True
             hide = blocked or key in hidden
             if hide:
                 node.update(Visible=False, Touchable=False)
                 node.pop("Map", None)
-                if key in _SALE_ART:
+                if filename == "AmountFieldView.json":
+                    # The button's empty event map allows a runtime handler.
+                    # Keep its named views, but move hit areas outside the HUD.
+                    if "Rectangle" in node:
+                        node["Rectangle"] = [-4096, -4096, -4095, -4095]
+                    if node.get("Type") == "ImageView":
+                        node.update(Scale=[0, 0], Color=[1, 1, 1, 0])
+                elif key in _SALE_ART:
                     # The engine can re-enable sale art when the menu reloads.
                     node.update(Scale=[0, 0], Color=[1, 1, 1, 0])
                 updated = True

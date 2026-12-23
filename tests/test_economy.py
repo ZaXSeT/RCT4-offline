@@ -27,6 +27,7 @@ def read_report(path):
 class EconomyTests(unittest.TestCase):
     def test_cli_retains_the_baseline_and_writes_standard_report(self):
         items = {"stand": building(), "ride": building(money_capacity=0),
+                 "inactive": building(profit_per_minute=0, money_capacity=0),
                  "slow": building(profit_per_minute=1, money_capacity=800)}
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -50,16 +51,50 @@ class EconomyTests(unittest.TestCase):
         self.assertEqual(row["price_money"], "3750")
         self.assertEqual(row["price_premium"], "0")
         self.assertEqual(row["coin_payback_min_ideal"], "150.0")
-        self.assertEqual(row["capacity_min_ideal"], "12.0")
-        self.assertEqual(row["offline_coins_15m"], "300")
-        self.assertEqual(row["offline_coins_8h"], "300")
-        self.assertEqual(row["offline_collections_to_payback"], "13")
-        self.assertEqual(standard["ride"]["offline_coins_8h"], "0")
+        self.assertEqual(row["build_time_before"], "80")
+        self.assertEqual(row["build_time"], "37")
+        self.assertEqual(row["completion_xp_before"], "50")
+        self.assertEqual(row["completion_xp"], "62")
+        self.assertEqual(row["money_capacity_before"], "300")
+        self.assertEqual(row["money_capacity"], "1500")
+        self.assertEqual(row["capacity_min_ideal"], "60.0")
+        self.assertEqual(row["offline_coins_15m"], "375")
+        self.assertEqual(row["offline_coins_8h"], "1500")
+        self.assertEqual(row["offline_collections_to_payback"], "3")
+        self.assertEqual(standard["ride"]["offline_coins_8h"], "1500")
+        self.assertEqual(standard["inactive"]["offline_coins_8h"], "0")
         for key in ("coin_payback_min_ideal", "capacity_min_ideal", "offline_collections_to_payback"):
-            self.assertEqual(standard["ride"][key], "")
+            self.assertEqual(standard["inactive"][key], "")
         self.assertEqual(standard["slow"]["capacity_min_ideal"], "800.0")
         self.assertEqual(standard["slow"]["offline_coins_8h"], "480")
         self.assertEqual(standard["slow"]["offline_collections_to_payback"], "8")
+
+    def test_standard_rules_apply_after_conversion_across_supported_types(self):
+        for kind in ("attraction", "business", "stand", "hotel", "decoration", "booth", "gift", "coaster"):
+            with self.subTest(kind=kind):
+                row = building(type=kind, price_money=1001, price_premium=2, completion_xp=0)
+                expected = dict(row, price_money=1501, price_premium=0, build_time=15,
+                                money_capacity=751, completion_xp=25)
+                self.assertEqual(economy.standard_building(row), expected)
+                self.assertEqual(row["price_premium"], 2)
+                self.assertEqual(row["money_capacity"], 300)
+                self.assertEqual(economy.standard_building(expected), expected)
+        other = building(type="other")
+        self.assertEqual(economy.standard_building(other), dict(other, price_money=3750, price_premium=0))
+
+    def test_balance_limits_keep_existing_faster_timers_and_larger_rewards(self):
+        cheap = building(price_money=99, price_premium=0, completion_xp=0, money_capacity=0)
+        self.assertEqual(economy.standard_building(cheap),
+                         dict(cheap, build_time=5, completion_xp=5, money_capacity=50))
+        expensive = building(price_money=9000, price_premium=0)
+        self.assertEqual(economy.standard_building(expensive),
+                         dict(expensive, build_time=60, completion_xp=100, money_capacity=1500))
+        for seconds in (0, 3):
+            better = dict(expensive, build_time=seconds, money_capacity=2000, completion_xp=150)
+            self.assertEqual(economy.standard_building(better), better)
+        for changes in ({"profit_per_minute": 0}, {"price_money": 0}):
+            row = dict(cheap, **changes)
+            self.assertEqual(economy.standard_building(row), dict(row, build_time=5))
 
     def test_expansion_precedes_price_conversion_and_preserves_source(self):
         items = {"Coaster": building(type="coaster", price_money=100, price_premium=2)}

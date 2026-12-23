@@ -16,7 +16,48 @@ public final class ParkRulesTest {
         return new JSONObject().put("id", id).put("state", 64);
     }
 
+    private static void progression() throws Exception {
+        JSONObject round = item(15, 200).put("type", "attraction").put("price_money", 1500)
+                .put("build_time", 30).put("completion_xp", 30);
+        JSONObject ride = item(100, 0).put("type", "attraction").put("price_money", 2000)
+                .put("build_time", 100).put("completion_xp", 0);
+        JSONObject large = item(200, 1500).put("type", "business").put("price_money", 18000)
+                .put("price_premium", 10).put("build_time", 2000).put("completion_xp", 300);
+        JSONObject road = item(0, 0).put("type", "decoration").put("price_money", 50)
+                .put("build_time", 0).put("completion_xp", 3);
+        JSONObject levels = new JSONObject().put("1", new JSONObject().put("xp", 0));
+        for (int i = 2; i <= 60; i++)
+            levels.put("" + i, new JSONObject().put("xp", 7021000).put("award_premium", 0));
+        levels.getJSONObject("10").put("award_money", 750).put("award_premium", 20);
+        JSONObject config = new JSONObject().put("buildings_list", new JSONObject()
+                .put("round", round).put("ride", ride).put("large", large).put("road", road))
+                .put("level_xp_table", levels);
+        ParkRules.prices(config);
+        String first = config.toString();
+        ParkRules.prices(config);
+        assert first.equals(config.toString());
+        assert round.getInt("build_time") == 15 && round.getInt("money_capacity") == 750;
+        assert round.getInt("completion_xp") == 30;
+        assert ride.getInt("build_time") == 20 && ride.getInt("money_capacity") == 1000;
+        assert ride.getInt("completion_xp") == 33;
+        assert large.getInt("price_money") == 20500 && large.getInt("price_premium") == 0;
+        assert large.getInt("build_time") == 60 && large.getInt("money_capacity") == 10250;
+        assert large.getInt("completion_xp") == 300;
+        assert road.getInt("build_time") == 0 && road.getInt("completion_xp") == 3;
+        int previous = 0;
+        for (int i = 2; i <= 60; i++) {
+            JSONObject row = levels.getJSONObject("" + i);
+            assert row.getInt("xp") > previous;
+            previous = row.getInt("xp");
+            assert row.getInt("award_money") == (i == 10 ? 750 : 500);
+            assert row.getInt("award_premium") == (i == 10 ? 20 : 15);
+        }
+        assert previous == 25330 && levels.getJSONObject("3").getInt("xp") == 250;
+        assert !levels.getJSONObject("1").has("award_money");
+    }
+
     public static void main(String[] args) throws Exception {
+        progression();
         JSONObject player = new JSONObject().put("money", 94750).put("premium", 1000);
         JSONObject items = new JSONObject()
                 .put("hotel", item(15, 1000).put("price_money", 1000).put("price_premium", 1))
@@ -44,8 +85,8 @@ public final class ParkRulesTest {
         assert !items.getJSONObject("hotel").has("breakdown_time_init");
         assert material.getInt("breakdown_time_init") == 14400;
         assert levels.getJSONObject("1").getInt("award_premium") == 0;
-        assert levels.getJSONObject("2").getInt("award_premium") == 5;
-        assert levels.getJSONObject("3").getInt("award_premium") == 7;
+        assert levels.getJSONObject("2").getInt("award_premium") == 15;
+        assert levels.getJSONObject("3").getInt("award_premium") == 15;
         JSONObject site = building("wheel").put("state", 32).put("buildingTimeStamp", NOW - 1000)
                 .put("build_time", 180);
         JSONArray buildings = new JSONArray().put(building("hotel")).put(building("stand"))

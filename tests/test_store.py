@@ -7,6 +7,44 @@ import store
 
 
 class StoreTests(unittest.TestCase):
+    def test_balance_shortcut_hidden_without_changing_digits_or_icon(self):
+        path = store._VIEWS + "AmountFieldView.json"
+        display = {
+            "FieldBackground": {"Visible": True, "Type": "ImageView"},
+            "LabelContainer": {"Children": {"Label": {"Visible": False},
+                                            "MechanicalDigitsLabel": {"Depth": 1}}},
+            "IconImageContainer": {"Children": {"IconImage": {"Visible": True}}},
+        }
+        button = {"Touchable": True, "Visible": True, "Map": {},
+                  "Rectangle": [1, 0, 24, 20], "Children": {
+                      f"Background {i}": {"Type": "ImageView", "Visible": i == 1}
+                      for i in range(1, 4)}}
+        background = {"Touchable": True, "Rectangle": [0, 0, 25.5, 20],
+                      "Children": {"LeftImage": {"Type": "ImageView"}}}
+        shortcut = {"Touchable": True, "Rectangle": [0, 0, 25.5, 20],
+                    "Children": {"ButtonBackgroundContainer": background, "AddButton": button}}
+        children = dict(display, AddButtonContainer=shortcut)
+        data = json.dumps({"AmountFieldView": {
+            "Touchable": True, "Visible": True, "Children": children}}).encode()
+        patched = store.patch_asset(path, data)
+        self.assertEqual(store.patch_asset(path, patched), patched)
+        field = json.loads(patched)["AmountFieldView"]
+        self.assertTrue(field["Visible"])
+        self.assertFalse(field["Touchable"])
+        hidden = field["Children"].pop("AddButtonContainer")
+        self.assertEqual(field["Children"], display)
+        for node in (hidden, *hidden["Children"].values()):
+            self.assertFalse(node["Visible"])
+            self.assertFalse(node["Touchable"])
+            self.assertNotIn("Map", node)
+            self.assertLess(max(node["Rectangle"]), 0)
+        for part in hidden["Children"].values():
+            for image in part["Children"].values():
+                self.assertFalse(image["Visible"])
+                self.assertFalse(image["Touchable"])
+                self.assertEqual(image["Scale"], [0, 0])
+                self.assertEqual(image["Color"][3], 0)
+
     def test_reactivated_badge_stays_transparent(self):
         data = store.patch_asset(store._VIEWS + "MenuBarButton.json", b'{"SaleBadge":{"Visible":true}}')
         badge = json.loads(data)["SaleBadge"]

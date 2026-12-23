@@ -79,13 +79,16 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Open the six-tile marketplace through Armbat and select a Ferris wheel from Attractions.
 - [x] Claim the level 2 ticket award in airplane mode. The balance increased from 1,000 to 1,005 without a purchase.
 - [x] Test both balance shortcuts in the restored level 3 park. No offers appeared and neither balances nor the purchase counter changed.
-- [ ] Remove the empty Resources screen reached from the coin and ticket plus buttons. Check every remaining pack, promotion, payment prompt and rewarded offer.
+- [x] Remove both balance shortcuts in 0.2.2. Tap the balances and old button positions before and after restart in Armbat.
+- [x] Earn level 3 and 4 rewards with no purchases. Both awarded 500 coins and 15 tickets. Confirm 261 XP and 1,035 tickets in the level 4 save.
+- [ ] Check every remaining pack, promotion, payment prompt and rewarded offer. Test late-game unlocks.
+- [ ] Investigate intermittent missing level-up text in the Android 17 guest.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
 
 ## 5. Balance standard play
 
-The test park started with 100,000 coins and 1,000 tickets. The first tuning pass uses 250 coins per ticket in building prices and a minimum of five tickets per level after level one. The [offline income model](README.md#offline-earnings) uses configured rates and capacities. Repeat each stage in a fresh, standard park. Keep sandbox results separate.
+The test park started with 100,000 coins and 1,000 tickets. Version 0.2.2 converts building prices at 250 coins per ticket and awards at least 500 coins and 15 tickets per level after level one. The [offline income model](README.md#offline-earnings) uses configured rates and capacities. Repeat each stage in a fresh, standard park. Keep sandbox results separate.
 
 | Stage | Measure | Acceptance check |
 | --- | --- | --- |
@@ -101,12 +104,14 @@ Generate a local spreadsheet-compatible baseline from a supported original or of
 py -3 economy.py "D:\Input\RCT4Mobile-1.13.5-original.apk"
 ```
 
-The command accepts either supported base. It writes the packaged sample to `build/economy-baseline.csv` and the standard configuration model to `build/economy-standard.csv`. The latter includes road orientations and coaster material variants. Its 127 entries include 63 price conversions and 24 entries with positive rates and storage. Nine more list a rate but have zero storage, so they earn nothing while away.
+The command accepts either supported base. It writes the packaged sample to `build/economy-baseline.csv` and the standard configuration model to `build/economy-standard.csv`. The latter includes road orientations and coaster material variants. The Java rules and Python report agreed on eight fields for all 127 entries. The report includes 63 price conversions, 46 shorter build timers, 17 increased XP awards and 28 larger storage caps. Nine entries previously earned nothing while away because storage was zero. All 33 positive-rate entries now have storage. Eligibility still depends on the actual park and building states.
+
+The XP table for levels 2 through 60 uses the lower of the existing value and `100 + 150n + 5n(n - 1)`, where `n` is the table index minus two. The test park reached level 4 by crossing the level 3 row at 250 XP. The last row falls from 7,021,000 to 25,330 XP. These are cumulative table values. The final unlock has yet to be played through.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Roundabout | 1,500 | 15 | 200 | 200 | 8 |
-| Ferris wheel | 5,000 | 50 | 800 | 750 | 7 |
+| Roundabout | 1,500 | 15 | 750 | 225 | 2 |
+| Ferris wheel | 5,000 | 50 | 2,500 | 750 | 2 |
 
 Both rides have a theoretical payback time of 100 minutes before storage limits. The last column assumes repeated absences long enough to reach the cap. Ideal times exclude downtime, demand and operating costs. Blank estimates indicate insufficient data or no offline payout. Compare actual earnings before tuning prices.
 
@@ -121,7 +126,17 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.1.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.1)
+[Release notes](docs/release-0.2.2.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.2)
+
+## 7. Windows EXE
+
+**Planned · no Windows game build yet.** The goal is to open a playable offline park from `RCT4 Offline.exe`. The Android engine is ARM32. The first prototype will evaluate a Windows launcher with a compatible local runtime. A native Windows port would require a separate feasibility study. Current Android emulator results are tracked above.
+
+- [ ] **Runtime feasibility.** Identify a supportable way to run the ARM32 client on Windows x64. Document runtime, graphics and virtualization requirements and test a cold launch without internet.
+- [ ] **Desktop launcher.** Start from `RCT4 Offline.exe`, import the player's compatible local base and reach a park without a terminal. Keep the server local and show actionable errors for missing prerequisites.
+- [ ] **Mouse and keyboard.** Test selection, drag to pan, wheel zoom, shortcuts, window resizing and fullscreen. Build a ride and reconnect a coaster with desktop controls.
+- [ ] **Saves and progression.** Keep Windows saves separate by default. Import a copy of an Android park, verify layout, XP and tickets, then close and reopen the EXE to check offline income.
+- [ ] **Windows preview.** Test on a clean PC, repeat the update and uninstall flow without losing parks, and publish a launcher with checksums and a compatibility guide. Keep original game files out of the download.
 
 ## Updating the chart
 

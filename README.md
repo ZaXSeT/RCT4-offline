@@ -2,15 +2,17 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.1/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.1.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.2/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.2.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy. Sound and water rendering are off.
 
 **Android 17 emulator test passed in airplane mode.** Armbat 0.2.2 launched a new park on the first attempt. Two fresh profiles also [recovered saved parks](#recover-a-saved-park-and-edit-a-coaster), including a level 3 park with an editable wooden coaster. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
-[Roadmap](ROADMAP.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
+[Roadmap](ROADMAP.md) · [Windows EXE plan](ROADMAP.md#7-windows-exe) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
 ## Status
+
+**Windows is planned.** The desktop goal is to launch the park offline from `RCT4 Offline.exe` with mouse and keyboard support. The current Windows tools build and test the Android app. A playable Windows EXE is still pending.
 
 [![Progress by milestone, including the current Android compatibility limits](docs/progress.svg)](ROADMAP.md)
 
@@ -19,6 +21,12 @@ Each bar measures completed checks in its own section. A partial check counts as
 ## Test results
 
 ### Android 17 with Armbat
+
+**Version 0.2.2.** In airplane mode, installer 0.2.1 updated in place. The new export retained its signing certificate and matched all 1,708 payload entries of the PC build. The level 2 park kept all 42 objects and received 1,119 coins for 2,089 seconds away. Both balance shortcuts disappeared. Tapping their former positions and the balances left the park open.
+
+The test added a Roundabout and a Ferris wheel for 6,500 coins. They took 15 and 50 seconds respectively. The first level-up popup lost some text in Armbat. A restart restored the numbers, preserved all 44 objects and paid 16 coins. A new plot was offered for zero coins. Completing an Octopus Ride on it brought the park to **level 4 with 261 XP**, 45 objects, 88,941 coins and 1,035 tickets. Both levels awarded 500 coins and 15 tickets each. No in-app purchases were recorded. A second cold start retained all 45 objects and the expanded map. It awarded 23 coins for nine seconds away, bringing the total to 88,964.
+
+**Known issues.** Text can temporarily disappear after construction. If a reward popup has no label, its green button still accepts the reward. Wait for a save before restarting the guest. Guest boarding and later unlocks still need testing.
 
 **Clean install, 0.2.1.** An Android 17 API 37 emulator had a fresh Armbat 0.2.2 profile, airplane mode on and both Wi-Fi and mobile data off. The installer was updated from 0.2.0 before importing the game. The new build closed both ZIP readers explicitly. The guest extracted 32 art packs, prepared 39 starter files and reached the park on the first launch. The first save arrived about 50 seconds after the server started. The crash buffer was empty.
 
@@ -93,16 +101,26 @@ The [income rules](src/ParkRules.java) count up to **eight hours** from the late
 | Example from the test park | Coins per minute | Capacity | After 15 minutes | After 8 hours |
 | --- | ---: | ---: | ---: | ---: |
 | Hostel | 15 | 1,000 | 225 | 1,000 |
-| Ice cream stand | 25 | 50 | 50 | 50 |
-| Total | 40 | 1,050 | 275 | 1,050 |
+| Ice cream stand | 25 | 75 | 75 | 75 |
+| Total | 40 | 1,075 | 300 | 1,075 |
 
 These examples assume both buildings were operating the entire time. Time since the last save can include unsaved time before closing. The calculation uses base rates and excludes demand, bonuses and running costs. Construction uses wall-clock time separately from the earnings cap. Reopen the park and use the game's finish button to collect XP.
 
 ### Playing without purchases
 
-The builder removes the Android billing permission, disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. In 0.2.1 both balance plus buttons still opened an empty Resources screen with a loading indicator. No offers appeared during the test. Closing both screens left the balances unchanged and the purchase counter at zero. The Armbat test showed six centered tiles in two rows. Attractions listed a Ferris wheel for 5,000 coins and a Roundabout for 1,500 coins. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
+The builder removes the Android billing permission, disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. Version 0.2.2 also removes the balance buttons that led to an empty Resources screen in 0.2.1. The Armbat test showed six centered tiles in two rows. Attractions listed a Ferris wheel for 5,000 coins and a Roundabout for 1,500 coins. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
 
-The first balance pass converts each ticket in a building price to **250 coins** on top of its original coin price. Level rewards after level one grant at least five tickets in the configuration. Existing ticket balances are kept. These are experimental settings for playtesting. Other ticket costs, including shortcuts, need individual checks.
+Each ticket in a building price converts to **250 coins** on top of the existing coin price. All 127 catalog entries, including variants, have zero ticket cost. Tickets remain earnable in the game. Existing balances carry over. Some shortcuts may still use tickets.
+
+| Progression | 0.2.1 | 0.2.2 |
+| --- | ---: | ---: |
+| Longest catalog build | 2,000 seconds | 60 seconds |
+| XP threshold for level 4 | 500 | 250 |
+| Minimum level reward after level 1 | 5 tickets | 500 coins and 15 tickets |
+| Roundabout storage | 200 coins | 750 coins |
+| Ferris wheel storage | 800 coins | 2,500 coins |
+
+The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 entries. It models costs and storage. The emulator test covers levels 2–4. Late-game progression still needs playtesting.
 
 For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 

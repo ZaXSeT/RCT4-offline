@@ -3,7 +3,9 @@
 The standard report models the pinned adapter's building configuration. Times are
 ideal minutes from opening, assuming timely collection and no downtime. Build
 times are seconds. Coaster prices exclude track pieces. Road variants share a
-template and should not be counted as separate unlocks.
+template and should not be counted as separate unlocks. In the standard CSV,
+columns ending in _before hold pre-balance values. The original field names
+show the standard settings after applying the 0.2.2 rules.
 """
 import argparse
 import csv
@@ -19,6 +21,8 @@ COINS_PER_TICKET = 250
 MAX_COINS = 2**31 - 1
 MAX_AWAY_SECONDS = 8 * 3600
 MATERIALS = ("wooden", "steel", "titanium", "carbon_fiber")
+BALANCED_TYPES = {"attraction", "business", "stand", "hotel", "decoration", "booth", "gift", "coaster"}
+BEFORE_FIELDS = ("build_time", "completion_xp", "money_capacity")
 
 
 def minutes(amount, rate):
@@ -71,6 +75,21 @@ def standard_price(row):
     return coins, tickets
 
 
+def standard_building(row):
+    """Apply the standard conversion and pacing rules without changing the template."""
+    coins, tickets = standard_price(row)
+    standard = dict(row, price_money=coins, price_premium=tickets)
+    if row["type"] not in BALANCED_TYPES:
+        return standard
+    if row["build_time"] > 0:
+        standard["build_time"] = min(row["build_time"], max(5, min(60, coins // 100)))
+    rate = row["profit_per_minute"]
+    if rate > 0 and coins > 0:
+        standard["money_capacity"] = max(row["money_capacity"], min((coins + 1) // 2, rate * 60))
+        standard["completion_xp"] = max(row["completion_xp"], min(100, max(5, coins // 60)))
+    return standard
+
+
 def income(seconds, rate, capacity):
     """Mirror ParkRules.income for a single eligible building."""
     if seconds < 1 or rate <= 0 or capacity <= 0:
@@ -81,18 +100,20 @@ def income(seconds, rate, capacity):
 def write_standard(path, items):
     with path.open("w", encoding="utf-8-sig", newline="") as f:
         out = csv.writer(f)
-        out.writerow(["item_id", "template_id", "coins_before", "tickets_before", *FIELDS,
+        out.writerow(["item_id", "template_id", "coins_before", "tickets_before",
+                      *(key + "_before" for key in BEFORE_FIELDS), *FIELDS,
                       "coin_payback_min_ideal", "capacity_min_ideal", "offline_coins_15m",
                       "offline_coins_8h", "offline_collections_to_payback"])
         for key, row in sorted(items.items()):
-            coins, tickets = standard_price(row)
-            standard = dict(row, price_money=coins, price_premium=tickets)
-            rate, cap = row["profit_per_minute"], row["money_capacity"]
+            standard = standard_building(row)
+            coins = standard["price_money"]
+            rate, cap = standard["profit_per_minute"], standard["money_capacity"]
             payout = income(MAX_AWAY_SECONDS, rate, cap)
             # No positive capacity means no offline payout, even with a listed rate.
             payback = minutes(coins, rate) if payout else ""
             collections = (coins + payout - 1) // payout if coins > 0 and payout else ""
             out.writerow([key, row["template_id"], row["price_money"], row["price_premium"],
+                          *(row[k] for k in BEFORE_FIELDS),
                           *(standard[k] for k in FIELDS), payback, minutes(cap, rate),
                           income(15 * 60, rate, cap), payout, collections])
 
@@ -120,6 +141,9 @@ def main():
     print("Standard configuration model:", standard)
     print("Entries:", len(items), "Converted prices:", sum(
         row["price_premium"] > 0 for row in items.values()))
+    changes = [(row, standard_building(row)) for row in items.values()]
+    for field in BEFORE_FIELDS:
+        print(field, "changed in", sum(old[field] != new[field] for old, new in changes), "entries")
     print("Offline estimates assume an open park and operating buildings. Blank times are unavailable.")
 
 

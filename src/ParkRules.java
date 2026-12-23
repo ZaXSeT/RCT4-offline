@@ -22,6 +22,39 @@ final class ParkRules {
         if (!item.has("breakdown_decay")) item.put("breakdown_decay", 0);
     }
 
+    // This runs both on fresh server data and on already tuned device caches.
+    // Absolute limits keep prices, rewards and timers stable across restarts.
+    private static void balanceBuilding(JSONObject item, String type) throws JSONException {
+        switch (type) {
+            case "attraction": case "business": case "stand": case "hotel":
+            case "decoration": case "booth": case "gift": case "coaster":
+                break;
+            default: return;
+        }
+        int coins = item.optInt("price_money");
+        int duration = item.optInt("build_time");
+        if (duration > 0)
+            item.put("build_time", Math.min(duration, Math.max(5, Math.min(60, coins / 100))));
+        int rate = item.optInt("profit_per_minute");
+        if (rate <= 0 || coins <= 0) return;
+        // Provide room for up to half the price or an hour of earnings.
+        int minimum = (int)Math.min((coins + 1L) / 2, rate * 60L);
+        item.put("money_capacity", Math.max(minimum, item.optInt("money_capacity")));
+        int xp = Math.min(100, Math.max(5, coins / 60));
+        item.put("completion_xp", Math.max(xp, item.optInt("completion_xp")));
+    }
+
+    private static void balanceLevel(String key, JSONObject level) throws JSONException {
+        if (level == null || !key.matches("[1-9][0-9]?")) return;
+        int number = Integer.parseInt(key);
+        if (number < 2 || number > 60) return;
+        int n = number - 2;
+        int ceiling = 100 + 150 * n + 5 * n * (n - 1);
+        if (level.optInt("xp") > ceiling) level.put("xp", ceiling);
+        level.put("award_money", Math.max(500, level.optInt("award_money")));
+        level.put("award_premium", Math.max(15, level.optInt("award_premium")));
+    }
+
     // Apply the same prices to the downloaded configuration and the device cache.
     static void prices(JSONObject config) throws JSONException {
         JSONObject items = config.optJSONObject("buildings_list");
@@ -39,6 +72,7 @@ final class ParkRules {
                 item.put("price_money", (int)Math.min(Integer.MAX_VALUE, coins));
                 item.put("price_premium", 0);
             }
+            balanceBuilding(item, type);
         }
         JSONObject materials = config.optJSONObject("coaster_material_settings");
         if (materials != null) for (Iterator<String> keys = materials.keys(); keys.hasNext();) {
@@ -60,9 +94,7 @@ final class ParkRules {
         JSONObject levels = config.optJSONObject("level_xp_table");
         if (levels != null) for (Iterator<String> keys = levels.keys(); keys.hasNext();) {
             String key = keys.next();
-            JSONObject level = levels.optJSONObject(key);
-            if (level != null && !"1".equals(key))
-                level.put("award_premium", Math.max(5, level.optInt("award_premium")));
+            balanceLevel(key, levels.optJSONObject(key));
         }
     }
 
