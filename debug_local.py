@@ -64,10 +64,10 @@ def run(apk: Path | None = None, tools: Path | None = None,
         economy = ("skip", "Offline economy", "Supply --json-jar to run the Java park tests")
         if json_jar:
             jar = str(json_jar.resolve())
-            economy = _commands("Offline economy", "Income, time limits, prices, pond and save checks passed",
+            economy = _commands("Offline economy", "Income, limits, prices, scenarios, pond and save checks passed",
                                 ["javac", "-cp", jar, "-d", classes, "src/ParkRules.java",
-                                 "src/ParkFiles.java", "src/TextureCache.java",
-                                 "src/OfflineProgress.java", "tests/ParkRulesTest.java",
+                                 "src/ParkFiles.java", "src/TextureCache.java", "src/ParkScenarios.java",
+                                 "src/OfflineProgress.java", "tests/ParkRulesTest.java", "tests/ParkScenariosTest.java",
                                  "src/StarterPond.java", "tests/StarterPondTest.java",
                                  "tests/OfflineProgressTest.java", *sorted((ROOT / "tests/fixtures").rglob("*.java"))],
                                 ["java", "-ea", "-cp", classes + pathsep + jar,
@@ -75,10 +75,16 @@ def run(apk: Path | None = None, tools: Path | None = None,
                                 ["java", "-ea", "-cp", classes + pathsep + jar,
                                  "com.atari.mobile.rct4m.OfflineProgressTest"],
                                 ["java", "-ea", "-cp", classes + pathsep + jar,
-                                 "com.atari.mobile.rct4m.StarterPondTest"])
+                                 "com.atari.mobile.rct4m.StarterPondTest"],
+                                ["java", "-ea", "-cp", classes + pathsep + jar,
+                                 "com.atari.mobile.rct4m.ParkScenariosTest"])
+        labels = _commands("Label buffers", "Reuse, size limits and thread isolation passed",
+                           ["javac", "-d", classes, "src/LabelBuffers.java", "tests/LabelBuffersTest.java"],
+                           ["java", "-ea", "-cp", classes, "com.atari.mobile.rct4m.LabelBuffersTest"])
     results = [
         java,
         economy,
+        labels,
         _commands("Python tests", "Unit tests passed",
                   [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"]),
         _commands("Worker tests", "Simulated snapshot checks passed",

@@ -2,11 +2,11 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.4/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.4.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.5/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.5.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
-**Keep the game offline.** The installer has no network permission. The exported game uses a local server and retains legacy SDKs. Version 0.2.4 skips Grow Mobile startup and open reporting. Keep Wi-Fi and mobile data off while testing. The debugger flags failed Grow Mobile lookups without saving the host or raw log.
+**Keep the game offline.** The installer has no network permission. The exported game uses a local server and retains legacy SDKs. The current build skips Grow Mobile startup and open reporting. Keep Wi-Fi and mobile data off while testing. The debugger flags failed Grow Mobile lookups without saving the host or raw log.
 
 **Android 17 emulator test passed in airplane mode.** Armbat 0.2.2 launched a new park on the first attempt. Two fresh profiles also [recovered saved parks](#recover-a-saved-park-and-edit-a-coaster), including a level 3 park with an editable wooden coaster. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
@@ -24,19 +24,21 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
+**Version 0.2.5 keeps shop text visible during repeated visits.** Earlier builds could lose individual digits and then entire labels. The new renderer reuses four field IDs and a small pool of text buffers. In one session the emulator opened 11 categories across five different menus. The balance, XP, names and prices were still visible at the end.
+
 **Version 0.2.3 adds sound and animated water.** Adjust **Music** and **Sounds** separately in Settings. One local track loops after the park loads. The music purchase panel is gone. The emulator captured 44.1 kHz audio with music on and with only effects enabled.
 
 **Version 0.2.4 restores the entrance in new parks.** Guests walked from the ticket booth along the paths. Four new road tiles connected the Roundabout to the starter paths for 200 coins. After a restart the debugger matched all 40 objects, 35 connected road cells, 30 XP, 1,015 tickets and 15 water tiles. The level 2 park earned 20 coins in 16 seconds. Watching a guest board and leave a ride is still on the checklist.
 
 New parks start with a 12-tile pond. Existing parks keep their layout. Choose **Build → Decorations → All → Water** to place a free tile. Confirm and wait for an autosave. [Water controls](installer/README.md#music-and-water) also cover expanding a pond.
 
-If numbers or labels disappear after leveling up, wait for the park to save and reopen the game. Restarting restored the text in the emulator. Under load Armbat sometimes showed a response warning during startup. Choosing **Wait** let the test continue.
+Under load Armbat sometimes showed a response warning during startup. Choosing **Wait** let the test continue.
 
 **Version 0.2.2.** In airplane mode, installer 0.2.1 updated in place. The new export retained its signing certificate and matched all 1,708 payload entries of the PC build. The level 2 park kept all 42 objects and received 1,119 coins for 2,089 seconds away. Both balance shortcuts disappeared. Tapping their former positions and the balances left the park open.
 
 The test added a Roundabout and a Ferris wheel for 6,500 coins. They took 15 and 50 seconds respectively. The first level-up popup lost some text in Armbat. A restart restored the numbers, preserved all 44 objects and paid 16 coins. A new plot was offered for zero coins. Completing an Octopus Ride on it brought the park to **level 4 with 261 XP**, 45 objects, 88,941 coins and 1,035 tickets. Both levels awarded 500 coins and 15 tickets each. No in-app purchases were recorded. A second cold start retained all 45 objects and the expanded map. It awarded 23 coins for nine seconds away, bringing the total to 88,964.
 
-**Known issues.** Text can temporarily disappear after construction. If a reward popup has no label, its green button still accepts the reward. Wait for a save before restarting the guest. Guest boarding and later unlocks still need testing.
+**Still to test.** Guest boarding, long sessions and later unlocks need more playtesting. If text goes missing, wait for a save and restart the guest.
 
 **Clean install, 0.2.1.** An Android 17 API 37 emulator had a fresh Armbat 0.2.2 profile, airplane mode on and both Wi-Fi and mobile data off. The installer was updated from 0.2.0 before importing the game. The new build closed both ZIP readers explicitly. The guest extracted 32 art packs, prepared 39 starter files and reached the park on the first launch. The first save arrived about 50 seconds after the server started. The crash buffer was empty.
 
@@ -130,7 +132,7 @@ Each ticket in a building price converts to **250 coins** on top of the existing
 | Roundabout storage | 200 coins | 750 coins |
 | Ferris wheel storage | 800 coins | 2,500 coins |
 
-The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water brings the modern catalog to 128. The level table now extends to 84 to cover all 50 scenario level requirements. Nine optional scenarios still ask for unavailable buildings. Emulator playtests have reached level 4. Later unlocks still need playtesting.
+The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water brings the modern catalog to 128. The level table now extends to 84 to cover all 50 scenario level requirements. Version 0.2.5 replaces 13 unavailable build targets in nine scenarios and fixes 11 coaster filters. The offline server returned all 50 expected scenario configurations. The audit checks the objectives and catalog. Loading each map and completing the challenges still need playtesting. Emulator playtests have reached level 4. Later unlocks still need playtesting.
 
 For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 
@@ -249,6 +251,10 @@ py -3 audit_progression.py path/to/rct.xml --json-jar path/to/json.jar --base $b
 ```
 
 The first command inspects local park exports without a running emulator. Multiple snapshots can belong to the same park. The second uses a private Android preferences copy and a JDK. It applies the Java rules twice, compares the building prices with the Python model, checks scenario requirements and verifies store changes in the APK. Keep preferences, APKs, captures and saves private. Missing scenario targets are reported separately from policy errors.
+
+To compare the actual server response with the 50 expected scenarios, open the park and append `--serial emulator-5586 --adb path/to/adb` to the audit command. Use the serial from `adb devices`. The check reads the configuration without saving the response.
+
+For a visual regression check, install Pillow and run `py -3 check_labels.py park.png shop.png`. Supply undimmed 1080 × 1920 emulator screenshots with the default letterboxed HUD and a two- or three-digit balance in thousands. The check looks for missing white strokes in the coin and XP fields. Inspect the actual numbers and shop labels manually.
 
 Use `--samples 3 --interval 15` to repeat checks with a 15-second pause between samples. Without an explicit baseline the first successful sample becomes the reference. A change triggers a warning so that normal gameplay can be distinguished from unexpected data loss. Skipped gameplay checks require visual confirmation. A failed check sets exit code 1. The debugger never installs, stops or edits the game.
 

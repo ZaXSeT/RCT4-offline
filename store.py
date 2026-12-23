@@ -71,6 +71,11 @@ def patch_asset(name: str, data: bytes) -> bytes:
                 # The balance remains visible, including the live digit display.
                 node["Touchable"] = False
                 updated = True
+            if filename == "MarketItemBusinessView.json" and key == "MascotLabel":
+                # Generic food stands skip business setup and keep both default
+                # descriptions. The game enables this label for actual mascots.
+                node["Visible"] = False
+                updated = True
             hide = blocked or key in hidden
             if hide:
                 node.update(Visible=False, Touchable=False)

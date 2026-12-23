@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="2168" viewBox="0 0 920 2168" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 92%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 63%, Windows / EXE 0%</desc>
+<desc id="desc">Playable park 92%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 69%, Windows / EXE 0%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
@@ -110,7 +110,7 @@
 <text x="876" y="1253" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Armbat loaded 32 art packs on the first launch</text>
 <circle cx="52" cy="1275" r="6" fill="#d29922"/>
 <text x="68" y="1280" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
-<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 4 and 45 objects, text can disappear during play</text>
+<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 4 reached, repeated shop visits kept prices visible</text>
 <circle cx="52" cy="1302" r="6" fill="#d29922"/>
 <text x="68" y="1307" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
 <text x="876" y="1307" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
@@ -133,12 +133,12 @@
 <text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
 <circle cx="52" cy="1544" r="6" fill="#d29922"/>
 <text x="68" y="1549" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
-<text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Updated from 0.2.3 on Android 17, phone test pending</text>
+<text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Updated from 0.2.4 on Android 17 with the same signing key</text>
 <rect x="24" y="1597" width="872" height="307" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="1630" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
-<text x="876" y="1630" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">63%</text>
+<text x="876" y="1630" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">69%</text>
 <rect x="44" y="1643" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1643" width="520.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="1643" width="572.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="1678" r="6" fill="#3fb950"/>
 <text x="68" y="1683" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
 <text x="876" y="1683" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
@@ -159,10 +159,10 @@
 <text x="876" y="1818" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 84 XP rows configured, played through level 4</text>
 <circle cx="52" cy="1840" r="6" fill="#d29922"/>
 <text x="68" y="1845" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
-<text x="876" y="1845" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.2 kept 42 objects and balances, late unlocks untested</text>
-<circle cx="52" cy="1867" r="6" fill="#6e7681"/>
+<text x="876" y="1845" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.5 reloaded 37 objects and earned 78 coins on restart</text>
+<circle cx="52" cy="1867" r="6" fill="#d29922"/>
 <text x="68" y="1872" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Optional scenarios</text>
-<text x="876" y="1872" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Nine scenarios still require unavailable buildings</text>
+<text x="876" y="1872" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 50 server configurations verified, map playtests pending</text>
 <rect x="24" y="1920" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="1953" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Windows / EXE</text>
 <text x="876" y="1953" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">0%</text>

@@ -36,11 +36,12 @@ class LocalChecks(unittest.TestCase):
     @patch("debug_local.subprocess.run")
     def test_suites_are_independent(self, command):
         ok = subprocess.CompletedProcess([], 0)
-        command.side_effect = [FileNotFoundError(), ok, subprocess.CompletedProcess([], 1), ok]
+        command.side_effect = [FileNotFoundError(), ok, ok, ok, subprocess.CompletedProcess([], 1), ok]
         rows = debug_local.run()
-        self.assertEqual([row[0] for row in rows], ["warn", "skip", "pass", "fail", "pass", "skip", "skip"])
+        self.assertEqual([row[0] for row in rows], ["warn", "skip", "pass", "pass", "fail", "pass", "skip", "skip"])
         self.assertEqual(rows[1][1], "Offline economy")
-        self.assertIn("discover", command.call_args_list[1].args[0])
+        self.assertEqual(rows[2][1], "Label buffers")
+        self.assertIn("discover", command.call_args_list[3].args[0])
         self.assertIn("--check", command.call_args_list[-1].args[0])
 
     @patch("debug_local.subprocess.run")

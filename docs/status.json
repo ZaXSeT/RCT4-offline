@@ -50,7 +50,7 @@
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["done", "Android 17 clean start", "Armbat loaded 32 art packs on the first launch"],
-        ["partial", "Android 17", "Level 4 and 45 objects, text can disappear during play"],
+        ["partial", "Android 17", "Level 4 reached, repeated shop visits kept prices visible"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
         ["partial", "64-bit-only gameplay", "Level 3 coaster runs in Armbat, phone recovery untested"]
       ]
@@ -61,7 +61,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "Updated from 0.2.3 on Android 17, phone test pending"]
+        ["partial", "Check updates", "Updated from 0.2.4 on Android 17 with the same signing key"]
       ]
     },
     {
@@ -73,8 +73,8 @@
         ["partial", "Replace paid rewards", "Levels 3 and 4 paid 500 coins and 15 tickets each"],
         ["done", "Check prices", "49 shop cards, 28 track prices and three add-ons audited"],
         ["partial", "Balance the economy", "84 XP rows configured, played through level 4"],
-        ["partial", "Protect existing parks", "0.2.2 kept 42 objects and balances, late unlocks untested"],
-        ["todo", "Optional scenarios", "Nine scenarios still require unavailable buildings"]
+        ["partial", "Protect existing parks", "0.2.5 reloaded 37 objects and earned 78 coins on restart"],
+        ["partial", "Optional scenarios", "50 server configurations verified, map playtests pending"]
       ]
     },
     {

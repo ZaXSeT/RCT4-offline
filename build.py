@@ -147,6 +147,37 @@ def guard_booth_entrance(data):
     return data[:pos] + bytes.fromhex("2c686968091b8910efd0c046") + data[pos+12:]
 
 
+def cache_text_fields(data):
+    """Resolve the four process-local TextRender field IDs once per library load."""
+    # Armbat 0.2.2 gives each GetFieldID call a new slot, including repeats.
+    # Keep the original class reference handling, field reads and buffer lifetime.
+    start = 0x3B22D0
+    header = 52 + 3 * 32
+    segment = struct.pack("<8I", 1, 0x96F1E0, 0x9701E0, 0x9701E0,
+                          0x4F9F8, 0x6329C, 6, 0x1000)
+    if (data[header:header+32] != segment or
+            hashlib.sha256(data[start:start+288]).hexdigest() !=
+            "c80ea9648a5995f366559a6bf9a0f91f85a911f865e7dbc00e0ea965c2784aa3"):
+        raise ValueError("Unexpected text renderer or writable segment")
+    result = bytearray(data)
+    # Extend the zero-filled end of the last writable PT_LOAD by four words.
+    # No on-disk offset or page boundary changes. Cache only IDs, never jobjects.
+    cache = 0x9701E0 + 0x6329C
+    struct.pack_into("<I", result, header + 20, 0x6329C + 16)
+    # Thumb loop. r7 = cache, r1 = byte offset. Resolve missing entries through
+    # the existing GetFieldID and exception helpers. Copy to sp+8..sp+20 for
+    # the original field reads. Branch over the table to TextRender+0x8c.
+    code = bytes.fromhex(
+        "154f7f440021 7858002812d1 0091124a7a440ba3 585c01335b5cd3181218"
+        "31466068fff7bcff 009978506068fff77eff0099 04311029e6d1"
+        "0fcf02af0fc7c8270de0")
+    # Offsets of the field names and signatures from the first field name.
+    table = bytes.fromhex("00080000 0a080000 13080000 1f280000")
+    literals = struct.pack("<II", cache - (start + 0x34), 0x8E486F - (start + 0x42))
+    result[start+0x2E:start+0x8C] = code + table + bytes(4) + literals
+    return bytes(result)
+
+
 def modern_engine(data):
     """Preserve the native water pass and OpenAL effects on the pinned client."""
     data = omit_ambient_audio(data)
@@ -160,7 +191,7 @@ def modern_engine(data):
     # per quad as before. Both paths continue through the normal cleanup.
     guard = bytes.fromhex("a968002906d00623594304200023194a")
     result = refresh_first_tile(data[:draw] + guard + data[draw+16:])
-    return guard_booth_entrance(result)
+    return cache_text_fields(guard_booth_entrance(result))
 
 
 def patch_new_park(raw):
@@ -217,6 +248,30 @@ def remove_launch_reporting(activity):
     return activity
 
 
+def patch_label_buffers(raw):
+    """Only change the allocation and read position of the ALPHA_8 mask."""
+    allocate = "invoke-static {v0}, Ljava/nio/ByteBuffer;->allocateDirect(I)Ljava/nio/ByteBuffer;"
+    copy = "invoke-virtual {v0, v1}, Landroid/graphics/Bitmap;->copyPixelsToBuffer(Ljava/nio/Buffer;)V"
+    if (raw.count(allocate) != 1 or raw.count(copy) != 1 or "->ALPHA_8:" not in raw
+            or "mul-int v0, p1, p2" not in raw):
+        raise ValueError("Unexpected text bitmap allocation")
+    new = allocate.replace("java/nio/ByteBuffer;->allocateDirect", PACKAGE.as_posix() + "/LabelBuffers;->acquire")
+    return raw.replace(allocate, new).replace(
+        copy, copy + "\n    invoke-virtual {v1}, Ljava/nio/ByteBuffer;->rewind()Ljava/nio/Buffer;")
+
+
+def patch_scenario_config(raw):
+    """Apply local scenario goals before the v2Checksums response is assembled."""
+    anchor = ('    const-string v0, "Bundle/Tycoon/challenges_config.json"\n\n'
+              f'    invoke-static {{v0}}, L{PACKAGE.as_posix()}/Modules;->asset(Ljava/lang/String;)Ljava/lang/String;\n\n'
+              '    move-result-object v0')
+    if raw.count(anchor) != 1 or "ParkScenarios;->fresh" in raw:
+        raise ValueError("Unexpected scenario loader")
+    return raw.replace(anchor, anchor +
+                       f"\n    invoke-static {{v0}}, L{PACKAGE.as_posix()}/ParkScenarios;->fresh(Ljava/lang/String;)Ljava/lang/String;"
+                       "\n    move-result-object v0")
+
+
 def assemble(tmp, base, apktool, tools, android):
     classes = tmp / "classes"
     classes.mkdir()
@@ -240,6 +295,8 @@ def assemble(tmp, base, apktool, tools, android):
     # crash handler during launch. Keep the activity context, skip their setup.
     main = decode("client", base.read("classes.dex"))
     folder = main / "smali" / PACKAGE
+    masks = folder / "text" / "TextContext.smali"
+    masks.write_text(patch_label_buffers(masks.read_text(encoding="utf-8")), encoding="utf-8")
     activity = folder / "rct.smali"
     text = remove_launch_reporting(activity.read_text(encoding="utf-8"))
     start = text.index("OfflineServer;->start(")
@@ -318,7 +375,7 @@ def assemble(tmp, base, apktool, tools, android):
     return-void
 """ + raw[stop:], encoding="utf-8")
     modules = target / "Modules.smali"
-    raw = patch_new_park(modules.read_text(encoding="utf-8"))
+    raw = patch_scenario_config(patch_new_park(modules.read_text(encoding="utf-8")))
     begin = raw.index(".method static configJson()")
     stop = raw.index(".end method", begin)
     anchor = "    :try_end_6"

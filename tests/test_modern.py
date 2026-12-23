@@ -1,3 +1,4 @@
+import struct
 import unittest
 from unittest.mock import patch
 
@@ -5,6 +6,56 @@ import build
 
 
 class ModernTests(unittest.TestCase):
+    def test_field_cache_is_zero_filled_and_limited_to_text_lookup(self):
+        # Synthetic ELF header. No game code is required in the test fixture.
+        header = 52 + 3 * 32
+        start = 0x3B22D0
+        struct.pack_into("<8I", self.engine, header, 1, 0x96F1E0, 0x9701E0, 0x9701E0,
+                         0x4F9F8, 0x6329C, 6, 0x1000)
+        with self.assertRaisesRegex(ValueError, "text renderer"):
+            build.cache_text_fields(self.engine)
+        with patch("build.hashlib.sha256") as digest:
+            digest.return_value.hexdigest.return_value = (
+                "c80ea9648a5995f366559a6bf9a0f91f85a911f865e7dbc00e0ea965c2784aa3")
+            out = build.cache_text_fields(self.engine)
+            digest.assert_called_once_with(bytes(288))
+            with self.assertRaises(ValueError):
+                build.cache_text_fields(out)
+        self.assertEqual(len(out), len(self.engine))
+        self.assertEqual(out[:header+20], self.engine[:header+20])
+        self.assertEqual(struct.unpack_from("<I", out, header+20)[0], 0x6329C + 16)
+        self.assertEqual(out[header+24:start+0x2E], self.engine[header+24:start+0x2E])
+        self.assertEqual(out[start+0x8C:], self.engine[start+0x8C:])
+        ids, names = struct.unpack_from("<II", out, start+0x84)
+        self.assertEqual(start+0x34+ids, 0x9701E0 + 0x6329C)
+        self.assertEqual(start+0x42+names, 0x8E486F)
+        self.assertEqual(list(out[start+0x70:start+0x80:4]), [0, 10, 19, 31])
+        self.assertEqual(list(out[start+0x71:start+0x80:4]), [8, 8, 8, 40])
+        self.assertEqual(0x6E + 4 + 2 * out[start+0x6E], 0x8C)
+
+    def test_only_expected_alpha_buffer_is_pooled(self):
+        sample = ("->ALPHA_8:\n    mul-int v0, p1, p2\n"
+                  "    invoke-static {v0}, Ljava/nio/ByteBuffer;->allocateDirect(I)Ljava/nio/ByteBuffer;\n"
+                  "    invoke-virtual {v0, v1}, Landroid/graphics/Bitmap;->copyPixelsToBuffer(Ljava/nio/Buffer;)V")
+        result = build.patch_label_buffers(sample)
+        self.assertIn("Lcom/atari/mobile/rct4m/LabelBuffers;->acquire(I)", result)
+        self.assertLess(result.index("copyPixelsToBuffer"), result.index("->rewind()"))
+        for invalid in (result, sample * 2, sample.replace("ALPHA_8", "ARGB_8888")):
+            with self.assertRaises(ValueError):
+                build.patch_label_buffers(invalid)
+
+    def test_scenario_hook_is_limited_to_challenge_config(self):
+        call = ('    const-string v0, "Bundle/Tycoon/challenges_config.json"\n\n'
+                '    invoke-static {v0}, Lcom/atari/mobile/rct4m/Modules;->asset(Ljava/lang/String;)Ljava/lang/String;\n\n'
+                '    move-result-object v0')
+        maps = call.replace("challenges_config", "challenge_maps_config")
+        result = build.patch_scenario_config(call + "\n" + maps)
+        self.assertEqual(result.count("Lcom/atari/mobile/rct4m/ParkScenarios;->fresh"), 1)
+        self.assertTrue(result.endswith(maps))
+        for invalid in (result, call * 2, maps):
+            with self.assertRaises(ValueError):
+                build.patch_scenario_config(invalid)
+
     def test_launch_reporting_disabled_without_changing_other_calls(self):
         prefix = "    invoke-static {}, Lcom/growmobile/GrowMobileSDK;->"
         activity = "\n".join(prefix + name for name in (
@@ -28,6 +79,7 @@ class ModernTests(unittest.TestCase):
                             (self.audio, "f0b56b4ba5b0c469")]:
             self.engine[pos:pos+len(header)//2] = bytes.fromhex(header)
 
+    @patch("build.cache_text_fields", new=lambda data: data)
     @patch("build.guard_booth_entrance", new=lambda data: data)
     @patch("build.refresh_first_tile", side_effect=lambda data: data)
     def test_no_other_engine_changes(self, refresh):

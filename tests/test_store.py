@@ -7,6 +7,17 @@ import store
 
 
 class StoreTests(unittest.TestCase):
+    def test_food_stand_uses_only_its_own_description_by_default(self):
+        view = {"BusinessDataContainer": {"Children": {
+            "MascotLabel": {"Properties": {"Text": "mascot"}},
+            "ReadyInLabel": {"Properties": {"Text": "yield"}},
+            "ServesLabel": {"Properties": {"Text": "type"}}}}}
+        path = store._VIEWS + "MarketItemBusinessView.json"
+        result = store.patch_asset(path, json.dumps(view).encode())
+        view["BusinessDataContainer"]["Children"]["MascotLabel"]["Visible"] = False
+        self.assertEqual(json.loads(result), view)
+        self.assertEqual(store.patch_asset(path, result), result)
+
     def test_music_purchase_removed_but_volume_still_works(self):
         slider = {"Touchable": True, "Map": {"Changed": "UpdateVolume"}}
         pack = {"Children": {"BuyMusicButton": {"Map": {"Tap": "Buy"}}}}

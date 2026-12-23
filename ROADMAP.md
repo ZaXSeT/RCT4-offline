@@ -92,7 +92,10 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Empty the three packaged offers. Verify all 22 modified layouts and the removal of billing permission and the old store adapter.
 - [x] Check 49 shop cards, 28 track prices and three add-ons against the standard rules. Reapply the configuration and confirm costs stay the same.
 - [ ] Check every remaining payment prompt and rewarded offer during play. Test late-game unlocks.
-- [ ] Investigate intermittent missing level-up text in the Android 17 guest.
+- [x] Reproduce missing digits on Android 17 and verify that text remains visible after repeated shop visits.
+- [x] Verify that the level 2 and 3 popups show 500 coins and 15 tickets and both rewards reach the save.
+- [ ] Check the empty Food stand and Mascots filters. The Food Stand card is available under All.
+- [ ] Check late rewards and text after a longer play session.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
 
@@ -118,7 +121,13 @@ The command accepts either supported base. It writes the packaged sample to `bui
 
 Rows 2 through 60 use the lower of the existing XP threshold and `100 + 150n + 5n(n - 1)`, where `n` is the row number minus two. Crossing row 3 at 250 XP took the test park to level 4. Row 60 falls from 7,021,000 to 25,330 XP. Version 0.2.4 extends the complete 60-row table through row 84 at 45,610 XP. Every new row awards 500 coins and 15 tickets.
 
-The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found that 22 of the 50 scenario gates exceed level 60. The updated table covers the highest gate. Scenarios 17, 19, 28, 31, 35, 39, 45, 46 and 49 still reference missing build targets. Scenario 19 also has a target outside its own shop filter. These scenarios and the native level limit still need testing.
+The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found that 22 of the 50 scenario gates exceed level 60. The updated table covers the highest gate. Version 0.2.5 adapts the challenge configuration when the server loads it. Existing parks and the bundled challenge maps keep their layout.
+
+- [x] Replace 13 missing build targets in scenarios 17, 19, 28, 31, 35, 39, 45, 46 and 49 with available items from their own shop lists.
+- [x] Replace 11 single-option coaster filters with steel or titanium. Keep the original goals, quantities, rewards and timing.
+- [x] Compare all 50 live scenario configurations with the expected result on the Android 17 emulator.
+- [ ] Check the 45 remaining unknown filter IDs and the starting maps. Verify road orientation in scenario 49.
+- [ ] Play through the first challenge at level 8, check the native level limit and complete the later scenarios.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -138,7 +147,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.4.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.4)
+[Release notes](docs/release-0.2.5.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.5)
 
 ## 7. Windows EXE
 

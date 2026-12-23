@@ -11,6 +11,94 @@ import debug
 
 
 class DebugTests(unittest.TestCase):
+    @staticmethod
+    def archive_park():
+        ride = {"id": "private-ride", "ownerCell": {"cellX": 1, "cellY": 2},
+                "state": 128, "breakdown_rate": 1}
+        return {"format": 1, "park": {
+            "park_info": {"encoded_park_name": "private-name", "joy_points": 3.5},
+            "player_data": {"level": 2, "xp_points": 30, "money": 99, "gameplay_time": 5,
+                            "premium": 12, "num_in_app_purchases": 0},
+            "buildings_data": {"one": ride}, "coasters_data": [], "crates": [],
+            "map_data": {"Cells": [{"x": 3, "y": 4, "wtr": True}]}}}
+
+    def test_archive_cli_is_local_aggregate_only(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(debug, "ROOT", Path(tmp)), \
+             patch("sys.argv", ["debug.py", "--archive", tmp]), patch("sys.stdout", io.StringIO()) as output, \
+             patch("debug.inspect_device") as device, patch("debug_local.run") as suites:
+            folder = Path(tmp)
+            (folder / "unrelated.json").write_text("invalid")
+            (folder / "nested").mkdir()
+            (folder / "nested" / "park-private.json").write_text("invalid")
+            data = self.archive_park()
+            first = folder / "park-private.json"
+            first.write_text(json.dumps(data))
+            original = first.read_bytes()
+            park = data["park"]
+            park["player_data"].update(level=5, premium=21)
+            del park["player_data"]["num_in_app_purchases"]
+            park["map_data"]["Cells"][0]["x"] = 0
+            (folder / "park-2.json").write_text(json.dumps(data))
+            self.assertEqual(debug.main(), 0)
+            device.assert_not_called()
+            suites.assert_not_called()
+            self.assertEqual(first.read_bytes(), original)
+            report = next(folder.glob("build/diagnostics/*/report.json"))
+            text = report.read_text()
+            self.assertEqual(len(json.loads(text)), 1)
+            for expected in ("2/2 exports", "2 distinct levels (2 to 5)", "Tickets 12 to 21",
+                             "Counter present in 1/2", "2 distinct nonempty layouts", "1 distinct building",
+                             "Repair flags in 2", "No live gameplay test"):
+                self.assertIn(expected, text)
+            self.assertNotIn("private-", text + output.getvalue() + report.with_name("index.html").read_text(
+                encoding="utf-8"))
+
+    def test_archive_rejects_bad_states_and_reports_open_coasters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            data = self.archive_park()
+            park = data["park"]
+            park["player_data"].update(money=-1, num_in_app_purchases=2)
+            park["buildings_data"]["one"]["state"] = -1
+            park["map_data"]["Cells"] *= 2
+            park["coasters_data"] = [{"id": "wood", "ownerCell": {"cellX": 2, "cellY": 3},
+                                      "previous_excitement_rating": 4.25,
+                                      "RailsList": [{"railRef": 1, "prevRailRef": 1, "nextRailRef": 2}]}]
+            (folder / "park-test.json").write_text(json.dumps(data))
+            (folder / "park-private.json").write_text("invalid-private-data")
+            rows = {label: (state, detail) for state, label, detail in debug.archive_rows(folder)}
+            for label in ("Park archive", "Saved balances", "Progress and object states", "Water layouts"):
+                self.assertEqual(rows[label][0], "fail")
+            self.assertEqual(rows["Coaster links"][0], "warn")
+            self.assertIn("0/1 saved coaster", rows["Coaster links"][1])
+            self.assertEqual(rows["In-app purchases"][0], "warn")
+            self.assertIn("4.25", rows["Saved ratings"][1])
+            self.assertNotIn("private", str(rows))
+            park["coasters_data"][0]["RailsList"][0]["nextRailRef"] = 1
+            self.assertEqual(debug.archive_sample(json.dumps(data).encode())["closed_loops"], 1)
+
+    def test_archive_missing_data_is_not_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self.assertEqual(debug.archive_rows(folder)[0][0], "fail")
+            data = self.archive_park()
+            del data["park"]["player_data"]["num_in_app_purchases"]
+            data["park"]["map_data"].clear()
+            del data["park"]["park_info"]["joy_points"]
+            (folder / "park-test.json").write_text(json.dumps(data))
+            rows = {label: state for state, label, _ in debug.archive_rows(folder)}
+            for label in ("Water layouts", "In-app purchases", "Coaster links", "Saved ratings"):
+                self.assertEqual(rows[label], "skip")
+
+    def test_archive_rejects_conflicting_options(self):
+        for flags in (["--serial", "unused"], ["--capture"], ["--samples", "2"], ["--baseline", "x"],
+                      ["--snapshot", "x"], ["--expected-credit", "10"], ["--apk", "x"]):
+            with self.subTest(flags=flags), patch("sys.stderr", io.StringIO()), \
+                 patch("sys.argv", ["debug.py", "--archive", "unused", *flags]), \
+                 self.assertRaises(SystemExit) as result:
+                debug.main()
+            self.assertEqual(result.exception.code, 2)
+
     def test_active_audio_tracks_use_client_pid(self):
         track = (" 61    yes    5145/  10234     129      21 A  0x000 00000001 00000003  "
                  "44100  3   e  2   -39    -6    -6")

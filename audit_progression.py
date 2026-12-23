@@ -5,6 +5,7 @@ Only the two configuration objects are read from preferences. The report uses
 aggregate counts and scenario IDs. It never writes preferences or exports assets.
 """
 import argparse
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+import backup
 import build
 import economy
 import store
@@ -22,6 +24,15 @@ import store
 ROOT = Path(__file__).resolve().parent
 LAST_LEVEL = 84
 WATER = "water_id"
+CHALLENGES = "assets/Bundle/Tycoon/challenges_config.json"
+COASTER_FALLBACKS = {"coaster_hanging": "coaster_steel", "coaster_pipe": "coaster_titanium"}
+# Independent expected IDs let the audit check quantities per target, even for two replacements in one goal.
+BUILD_FALLBACKS = {
+    "billboard_1": "bush", "flying_jumbos": "chain_carousel", "frisbees": "spinning_hammer",
+    "bouncy_castle": "roundabout", "jungle_rush": "pirate_ship", "bullet": "bump_cars",
+    "tattoo_parlor": "photo_booth", "clothing": "souvenir_shop", "lake_pond": "small_fountain",
+    "tree_4": "tree", "wind_mill": "ferris_wheel", "centrifuge": "spinning_hammer",
+}
 HARNESS = """
 package com.atari.mobile.rct4m;
 import java.nio.charset.StandardCharsets;
@@ -31,30 +42,40 @@ import org.json.JSONObject;
 public class CheckProgression {
     public static void main(String[] args) throws Exception {
         String source = new Scanner(System.in, "UTF-8").useDelimiter("\\\\A").next();
+        JSONObject input = new JSONObject(source);
         StarterPond.enable();
-        String first = OfflineProgress.config(source);
+        String first = OfflineProgress.config(input.getJSONObject("config").toString());
         String second = OfflineProgress.config(first);
-        if (!new JSONObject(first).similar(new JSONObject(second)))
+        JSONObject config = new JSONObject(first);
+        if (!config.similar(new JSONObject(second)))
             throw new IllegalStateException("Repeated migration changed the configuration");
-        System.out.write(first.getBytes(StandardCharsets.UTF_8));
+        JSONObject buildings = config.getJSONObject("buildings_list");
+        String raw = input.getJSONObject("scenarios").toString();
+        JSONObject fresh = new JSONObject(ParkScenarios.fresh(raw));
+        String cached = ParkScenarios.adapt(raw, buildings);
+        JSONObject adapted = new JSONObject(cached);
+        if (!fresh.similar(adapted) || !adapted.similar(new JSONObject(ParkScenarios.adapt(cached, buildings))))
+            throw new IllegalStateException("Fresh and repeated scenario migrations disagree");
+        JSONObject result = new JSONObject().put("config", config).put("scenarios", adapted.getJSONArray("data"));
+        System.out.write(result.toString().getBytes(StandardCharsets.UTF_8));
     }
 }
 """
 
 
-def read_config(path):
+def read_config(path, *, wrapper=False):
     root = ET.parse(path).getroot()
     config = json.loads(root.findtext("string[@name='UserConfigDataKey']") or "{}")
     challenges = json.loads(root.findtext("string[@name='LDH_challenges_config']") or "{}")
     if not config.get("buildings_list") or not challenges.get("data"):
         raise ValueError("Missing game configuration")
-    return config, challenges["data"]
+    return config, challenges if wrapper else challenges["data"]
 
 
-def apply_policy(config, jar):
+def apply_policy(config, scenarios, jar):
     """Run the release code twice in the existing local Android test fixtures."""
     sources = [ROOT / "src" / (name + ".java") for name in
-               ("OfflineProgress", "ParkFiles", "ParkRules", "StarterPond", "TextureCache")]
+               ("OfflineProgress", "ParkFiles", "ParkRules", "ParkScenarios", "StarterPond", "TextureCache")]
     with TemporaryDirectory() as folder:
         main = Path(folder) / "CheckProgression.java"
         main.write_text(HARNESS, encoding="ascii")
@@ -64,14 +85,19 @@ def apply_policy(config, jar):
                        check=True, capture_output=True, timeout=60)
         result = subprocess.run(["java", "-cp", folder + os.pathsep + str(jar),
                                  "com.atari.mobile.rct4m.CheckProgression"],
-                                input=json.dumps(config).encode(), capture_output=True,
+                                input=json.dumps({"config": config, "scenarios": scenarios}).encode(),
+                                capture_output=True,
                                 timeout=30, check=True)
-        return json.loads(result.stdout)
+        output = json.loads(result.stdout)
+        return output["config"], output["scenarios"]
 
 
 def scenario_checks(challenges, buildings, max_level):
     filters, missing_goals, out_of_filter = set(), [], []
+    unavailable, required_coasters = [], []
     for challenge in challenges:
+        if type(challenge["id"]) is not int or type(challenge["minLevel"]) is not int:
+            raise ValueError("Invalid scenario ID or level")
         offered = {key for group in challenge["shop_config"].values()
                    if group.get("mode") == "show" for key in group["buildings_list"]}
         filters.update(offered)
@@ -80,6 +106,12 @@ def scenario_checks(challenges, buildings, max_level):
             missing_goals.append(challenge["id"])
         if required - offered:
             out_of_filter.append(challenge["id"])
+        group = challenge["shop_config"].get("roller_coasters", {})
+        choices = group.get("buildings_list", [])
+        if group.get("mode") == "show" and choices and buildings.keys().isdisjoint(choices):
+            unavailable.append(challenge["id"])
+            if any("coastersLength" in goal or "exRating" in goal for goal in challenge["goals"]):
+                required_coasters.append(challenge["id"])
     return {
         "count": len(challenges),
         "highest_player_gate": max(c["minLevel"] for c in challenges),
@@ -88,13 +120,61 @@ def scenario_checks(challenges, buildings, max_level):
         "filter_ids_missing_from_catalog": len(filters - buildings.keys()),
         "scenario_ids_with_missing_build_targets": sorted(missing_goals),
         "scenario_ids_with_targets_outside_filter": sorted(out_of_filter),
+        "scenario_ids_without_available_coaster": sorted(unavailable),
+        "scenario_ids_without_required_coaster": sorted(required_coasters),
     }
 
 
-def inspect_apk(base, apk, config, challenges):
+def scenario_migration(original, adapted, buildings, listed):
+    """Only missing targets and unavailable single-coaster filters may change."""
+    invalid, variants = set(), set()
+    changed_goals = changed_filters = 0
+    if len(original) != len(adapted):
+        raise ValueError("Scenario count changed")
+    for old, new in zip(original, adapted):
+        sid = old["id"]
+        shop = old["shop_config"].copy()
+        group = shop.get("roller_coasters", {})
+        choices = group.get("buildings_list", [])
+        if (group.get("mode") == "show" and len(choices) == 1
+                and choices[0] not in buildings and choices[0] in COASTER_FALLBACKS):
+            replacement = COASTER_FALLBACKS[choices[0]]
+            if replacement not in buildings or replacement not in listed:
+                invalid.add(sid)
+            shop["roller_coasters"] = {**group, "buildings_list": [replacement]}
+            changed_filters += 1
+        # This includes tier prizes, timing, gates, IDs and all unrelated filters.
+        if new != {**old, "shop_config": shop, "goals": new["goals"]} or len(old["goals"]) != len(new["goals"]):
+            invalid.add(sid)
+        offered = {key for section in shop.values() if section.get("mode") == "show"
+                   for key in section["buildings_list"]}
+        for source, target in zip(old["goals"], new["goals"]):
+            if "build" not in source:
+                if source != target:
+                    invalid.add(sid)
+                continue
+            before, after = source["build"], target.get("build", {})
+            expected = {key if key in buildings else BUILD_FALLBACKS.get(key, key): count
+                        for key, count in before.items()}
+            added = after.keys() - before.keys()
+            changed_goals += len(added)
+            if (target != {**source, "build": expected} or len(after) != len(before)
+                    or any(type(count) is not int or count < 1 for count in after.values())
+                    or not added <= listed or not after.keys() <= offered or not after.keys() <= buildings.keys()):
+                invalid.add(sid)
+            for key in after.keys() - listed:
+                road = re.fullmatch(r"(road_\d+)_\d+", key)
+                if road and road[1] in listed:
+                    variants.add(sid)
+                else:
+                    invalid.add(sid)
+    return {"build_targets_replaced": changed_goals, "coaster_filters_replaced": changed_filters,
+            "scenario_ids_using_road_templates": sorted(variants),
+            "scenario_ids_with_invalid_changes": sorted(invalid)}
+
+
+def inspect_apk(base, apk, config, original, adapted, cache):
     """Compare UI and billing changes with the pinned base, without running the APK."""
-    if build.digest(base) != build.BASE:
-        raise ValueError("Unknown base")
     with ZipFile(base) as before, ZipFile(apk) as after:
         bundle = "assets/Bundle/Tycoon/"
         manifest = "AndroidManifest.xml"
@@ -106,16 +186,16 @@ def inspect_apk(base, apk, config, challenges):
         for name in before.namelist():
             if not name.startswith(store._VIEWS):
                 continue
-            original = before.read(name)
-            patched = store.patch_asset(name, original)
-            if original != patched:
+            asset = before.read(name)
+            patched = store.patch_asset(name, asset)
+            if asset != patched:
                 changed += 1
                 mismatches += after.read(name) != patched
         return {
             "standard_build": after.read("assets/rct4m_variant.txt") == b"standard",
             "policy_matches_packaged_templates": matches,
-            "scenario_data_matches_cache": json.loads(
-                after.read(bundle + "challenges_config.json"))["data"] == challenges,
+            "scenario_data_matches_base": json.loads(after.read(CHALLENGES))["data"] == original,
+            "scenario_data_matches_cache": cache in (original, adapted),
             "billing_permission_removed": after.read(manifest) == build.remove_billing(before.read(manifest)),
             "old_store_adapter_absent": b"FreeStore;" not in after.read("classes3.dex"),
             "patched_store_and_ad_layouts": changed,
@@ -140,7 +220,7 @@ def matches_policy(before, after):
     return True
 
 
-def audit(before, config, challenges):
+def audit(before, config, original_challenges, challenges):
     """Validate the configured economy separately from actual gameplay and rendering."""
     items = config["buildings_list"]
     levels = config["level_xp_table"]
@@ -202,9 +282,16 @@ def audit(before, config, challenges):
         costs = prices.get(key, {})
         check(all(costs.get(p + "_premium") == 0 and costs.get(p + "_money", -1) >= 0
                   for p in parts), "Invalid coaster price for " + key)
+    initial = scenario_checks(original_challenges, items, len(levels))
     scenarios = scenario_checks(challenges, items, len(levels))
-    check(scenarios["count"] == 50 and scenarios["gates_above_table"] == 0,
+    migration = scenario_migration(original_challenges, challenges, items, listed)
+    check(scenarios["count"] == 50 and {row["id"] for row in challenges} == set(range(50))
+          and scenarios["gates_above_table"] == 0,
           "Scenario count or player level range changed")
+    check(not migration["scenario_ids_with_invalid_changes"], "Unexpected scenario changes or unavailable shop items")
+    check(not scenarios["scenario_ids_with_missing_build_targets"]
+          and not scenarios["scenario_ids_with_targets_outside_filter"], "Unreachable scenario build targets")
+    check(not scenarios["scenario_ids_without_available_coaster"], "No available coaster in a scenario filter")
     starters = [items[k] for k in ("hostel", "ice_cream_stand")]
     income = sum(economy.income(900, r["profit_per_minute"], r["money_capacity"]) for r in starters)
     ride = items["roundabout"]
@@ -235,13 +322,35 @@ def audit(before, config, challenges):
                        "map_multiplier": config["map_config"]["price_multiplier"],
                        "promotion_base_cost": settings["promo_base_cost"],
                        "promotion_cost_per_level": settings["promo_per_level_cost"]},
+        "scenarios_before": initial,
+        "scenario_migration": migration,
         "scenarios": scenarios,
         "unverified": [
             "Native level limits, late rewards, maintenance, land expansion and optional rush charges.",
-            "Scenario-specific building availability, previous-scenario prerequisites and actual completion.",
+            "Scenario map loading, road orientation counts, prerequisites and actual completion.",
             "Special item timing, runtime ad or purchase prompts and any catalog outside the snapshot.",
         ],
     }
+
+
+def live_scenarios(adb, serial, expected):
+    """Compare the local game's v2Checksums response without reading or writing a park."""
+    with backup._forward(adb, serial) as (_, call):
+        health = call("/health")
+        if (health.get("service") != "park-local" or health.get("ready") is not True
+                or health.get("package") != "com.atari.mobile.rct4m"):
+            raise RuntimeError("Expected a ready game server")
+        response = call("/?module=v2Checksums")
+    outer = response.get("challengesConfig")
+    wrapper = outer.get("data") if isinstance(outer, dict) else None
+    rows = wrapper.get("data") if isinstance(wrapper, dict) else None
+    if response.get("status") != "OK" or not isinstance(rows, list):
+        raise RuntimeError("Missing scenario array in the local game response")
+    # Use trusted reference IDs only. Never copy the raw response or device identifiers into the report.
+    mismatches = [reference["id"] for index, reference in enumerate(expected)
+                  if index >= len(rows) or rows[index] != reference]
+    return {"count": len(rows), "matches_expected": rows == expected,
+            "mismatched_expected_ids": mismatches}
 
 
 def main():
@@ -250,15 +359,24 @@ def main():
     parser.add_argument("--json-jar", type=Path, required=True)
     parser.add_argument("--base", type=Path, help="Verified 1.13.5 offline base")
     parser.add_argument("--apk", type=Path, help="Standard game APK built from --base")
+    parser.add_argument("--serial", help="Also compare scenarios served by a running game on this ADB device")
+    parser.add_argument("--adb", default="adb", help="ADB executable for --serial")
     args = parser.parse_args()
     if bool(args.base) != bool(args.apk):
         parser.error("Provide --base and --apk together")
     try:
-        original, scenarios = read_config(args.preferences)
-        updated = apply_policy(original, args.json_jar)
-        result = audit(original, updated, scenarios)
+        original, cache = read_config(args.preferences, wrapper=True)
+        # When a base is supplied, audit even a previously adapted cache against the original goals.
+        source = cache
+        if args.base:
+            if build.digest(args.base) != build.BASE:
+                raise ValueError("Unknown base")
+            with ZipFile(args.base) as base:
+                source = json.loads(base.read(CHALLENGES))
+        updated, scenarios = apply_policy(original, source, args.json_jar)
+        result = audit(original, updated, source["data"], scenarios)
         if args.apk:
-            apk = inspect_apk(args.base, args.apk, updated, scenarios)
+            apk = inspect_apk(args.base, args.apk, updated, source["data"], scenarios, cache["data"])
             result["apk"] = apk
             if (any(value is False for value in apk.values()) or apk["layout_mismatches"]
                     or apk["patched_store_and_ad_layouts"] != 22):
@@ -268,6 +386,13 @@ def main():
     except (OSError, BadZipFile, ValueError, ET.ParseError, KeyError, TypeError, AttributeError,
             subprocess.SubprocessError) as error:
         parser.error(f"Cannot run the local audit ({type(error).__name__}). Check inputs, JDK and JSON JAR.")
+    if args.serial:
+        try:
+            result["live_scenarios"] = live_scenarios(args.adb, args.serial, scenarios)
+            if not result["live_scenarios"]["matches_expected"]:
+                result["errors"].append("Live v2Checksums scenarios differ from the expected offline configuration")
+        except (OSError, HTTPException, RuntimeError, ValueError, subprocess.SubprocessError):
+            result["errors"].append("Could not check live scenarios. Check ADB and start the game on the selected device.")
     print(json.dumps(result, indent=2))
     return int(bool(result["errors"]))
 
