@@ -6,7 +6,53 @@ import java.util.Arrays;
 import org.json.*;
 
 public final class ParkWorldTest {
+    private static void unchanged(String raw) {
+        assert raw.equals(ParkWorld.restoreValue(raw));
+    }
+
+    private static void restoreValue() throws Exception {
+        JSONObject info = new JSONObject().put("park_value", "12300").put("visitors", 42);
+        JSONObject player = new JSONObject().put("money", 401).put("premium", 62)
+                .put("tycoon_value", "90000").put("xp_points", 25);
+        JSONObject save = new JSONObject().put("park_info", info).put("player_data", player)
+                .put("buildings_data", new JSONArray().put(new JSONObject().put("id", "test")));
+        JSONObject reply = new JSONObject().put("status", "OK").put("module", "v2PullState")
+                .put("parkId", "1").put("request_id", "synthetic").put("data", save.toString());
+        String result = ParkWorld.restoreValue(reply.toString());
+        JSONObject restored = new JSONObject(result);
+        JSONObject state = new JSONObject(restored.getString("data"));
+        assert "12300".equals(state.getJSONObject("player_data").remove("park_value"));
+        assert state.similar(save);
+        assert restored.put("data", state.toString()).similar(reply);
+        unchanged(result);
+
+        assert ParkWorld.restoreValue(null) == null;
+        unchanged("invalid");
+        unchanged(reply.put("status", "ERROR").toString());
+        unchanged(reply.put("status", "OK").put("module", "v3PullState").toString());
+        unchanged(reply.put("module", "v2PullState").put("parkId", "../1").toString());
+        unchanged(reply.put("parkId", 1).put("data", save).toString());
+        unchanged(reply.put("data", "invalid").toString());
+        unchanged(reply.put("data", new JSONObject().put("player_data", player).toString()).toString());
+        info.put("park_id", 2);
+        unchanged(reply.put("data", save.toString()).toString());
+        info.put("park_id", 1);
+        player.put("park_value", "300");
+        unchanged(reply.put("data", save.toString()).toString());
+        player.remove("park_value");
+        for (Object invalid : new Object[]{null, JSONObject.NULL, true, 0, -1, 0.5, "", "009", "1e3",
+                "10 ", "2147483648", "999999999999999999999999"}) {
+            info.put("park_value", invalid);
+            unchanged(reply.put("data", save.toString()).toString());
+        }
+        info.put("park_value", 30);
+        restored = new JSONObject(ParkWorld.restoreValue(reply.put("data", save.toString()).toString()));
+        state = new JSONObject(restored.getString("data"));
+        assert "30".equals(state.getJSONObject("player_data").get("park_value"));
+    }
+
     public static void main(String[] args) throws Exception {
+        restoreValue();
         JSONObject settings = new JSONObject();
         ParkWorld.configure(settings);
         ParkWorld.configure(settings);

@@ -1,10 +1,98 @@
 package com.atari.mobile.rct4m;
 
 import java.io.ByteArrayInputStream;
+import java.util.*;
 import org.json.*;
 
 public final class MissionPreviewTest {
+    private static final class History implements MissionPreview.Responder {
+        String saved = "[]";
+        int writes;
+
+        public String respond(String name, Map<String,String> fields) {
+            if ("SetCompletedChallenges".equals(name)) {
+                saved = fields.get("completedChallenges");
+                writes++;
+            }
+            return "{\"status\":\"OK\",\"completedChallenges\":" + saved + "}";
+        }
+
+        JSONObject send(String data) throws JSONException {
+            Map<String, String> fields = new HashMap<>();
+            fields.put("requestId", "sync");
+            fields.put("completedChallenges", data);
+            JSONObject result = new JSONObject(MissionPreview.respond("SetCompletedChallenges", fields, this));
+            assert fields.get("completedChallenges").equals(data);
+            assert result.getString("requestId").equals("sync");
+            return result;
+        }
+    }
+
+    private static void testHistory() throws Exception {
+        History h = new History();
+        h.send("[{\"challengeId\":0,\"rating\":3}]");
+        h.send("[{\"challengeId\":1,\"rating\":1}]");
+        h.send("[{\"challengeId\":1,\"rating\":3},{\"challengeId\":0,\"rating\":1}]");
+        JSONArray best = h.send("[]").getJSONArray("completedChallenges");
+        assert best.length() == 2;
+        for (int i = 0; i < 2; ++i) {
+            assert best.getJSONObject(i).getInt("challengeId") == i;
+            assert best.getJSONObject(i).getInt("rating") == 3;
+        }
+        String stable = h.saved;
+        for (String bad : new String[]{"bad", "[{}]", "[{\"challengeId\":0,\"rating\":4}]",
+                "[{\"challengeId\":0,\"rating\":1.2}]", "[{\"challengeId\":50,\"rating\":3}]"}) {
+            try {
+                h.send(bad);
+                throw new AssertionError("Invalid result accepted");
+            } catch (JSONException expected) {
+                assert stable.equals(h.saved) && h.writes == 4;
+            }
+        }
+        h.saved = "[{\"challengeId\":49,\"rating\":2,\"extra\":true}]";
+        assert h.send("[]").getJSONArray("completedChallenges").getJSONObject(0).getBoolean("extra");
+        h.saved = "[{}]";
+        try {
+            h.send("[]");
+            throw new AssertionError("Corrupt history overwritten");
+        } catch (JSONException expected) {
+            assert h.saved.equals("[{}]") && h.writes == 5;
+        }
+    }
+
+    private static void testStartup() {
+        String home = "{\"module\":\"v2PullState\",\"status\":\"OK\",\"parkId\":1}";
+        String world = "{\"status\":\"OK\",\"user_default_park\":\"1\"}";
+        MissionPreview.Startup boot = new MissionPreview.Startup();
+        assert boot.restore("Login", "{}", "active") == null;
+        assert boot.restore("v2PullState", home, "active") == null;
+        assert "active".equals(boot.restore("getWorldMap", world, ""));
+        assert boot.finished();
+        assert boot.restore("v2PullState", home, "stale") == null;
+        assert boot.restore("getWorldMap", world, "") == null;
+        for (String end : new String[]{"v3PushState", "SetCompletedChallenges", "v2PullState"}) {
+            boot = new MissionPreview.Startup();
+            assert boot.restore("v2PullState", home, "saved") == null;
+            assert boot.restore(end, home, "") == null && boot.finished();
+            assert boot.restore("getWorldMap", world, "") == null;
+        }
+        for (String invalid : new String[]{"{}", "bad", home.replace(":1", ":2")}) {
+            boot = new MissionPreview.Startup();
+            assert boot.restore("v2PullState", invalid, "saved") == null;
+            assert boot.restore("getWorldMap", world, "") == null;
+        }
+        boot = new MissionPreview.Startup();
+        assert boot.restore("v2PullState", home, "saved") == null;
+        assert boot.restore("getWorldMap", world, "replacement") == null;
+        assert boot.restore("getWorldMap", world, "") == null;
+        boot = new MissionPreview.Startup();
+        assert boot.restore("v2PullState", home, "saved") == null;
+        assert boot.restore("getWorldMap", world.replace("1", "2"), "") == null;
+    }
+
     public static void main(String[] args) throws Exception {
+        testStartup();
+        testHistory();
         String completed = new JSONObject().put("status", "OK").put("completedChallenges",
                 new JSONArray().put(new JSONObject().put("challengeId", 0).put("rating", 3))).toString();
         for (String module : new String[]{"GetCompletedChallenges", "SetCompletedChallenges"}) {
@@ -23,27 +111,35 @@ public final class MissionPreviewTest {
         JSONObject config = new JSONObject().put("settings", new JSONObject()).put("buildings_list", buildings);
         MissionPreview.configure(config);
         MissionPreview.configure(config);
-        assert buildings.length() == 7;
+        assert buildings.length() == 8;
+        assert buildings.has("flower_pot") && buildings.has("flower_pot_2");
         assert buildings.getJSONObject("bench_1").getInt("keep") == 1;
         assert bush.getInt("price_money") == 30;
         assert buildings.getJSONObject("tree_3").getInt("price_money") == 0;
         JSONObject settings = config.getJSONObject("settings");
-        assert new JSONObject(settings.getString("world_map_challenge_slots_config_v1_10_0")).getInt("1") == 0;
+        JSONObject slots = new JSONObject(settings.getString("world_map_challenge_slots_config_v1_10_0"));
+        assert !slots.has("0") && !slots.has("1");
+        assert slots.getInt("2") == 0 && slots.getInt("3") == 1;
+        JSONArray chapter = new JSONArray(settings.getString("world_map_chapters_config_v1_10_0"));
+        assert chapter.getJSONObject(0).getJSONArray("challengeIds").toString().equals("[0,1]");
         JSONObject first = new JSONObject().put("id", 0).put("name", "mission_01").put("minLevel", 8);
-        JSONObject rows = new JSONObject().put("data", new JSONArray().put(first).put(new JSONObject()));
+        JSONObject second = new JSONObject().put("id", 1).put("name", "mission_02").put("minLevel", 10);
+        JSONObject rows = new JSONObject().put("data", new JSONArray().put(first).put(second).put(new JSONObject()));
         JSONObject configBlock = new JSONObject().put("data", rows).put("checksum", "keep");
         String raw = new JSONObject().put("challengesConfig", configBlock)
                 .put("challengeMapsConfig", new JSONObject()).put("home", 1).toString();
         JSONObject map = new JSONObject().put("challengeId", 0)
                 .put("state", new JSONObject().put("parkState", "synthetic"));
-        JSONObject maps = new JSONObject().put("data", new JSONArray().put(map).put(new JSONObject()));
+        JSONObject other = new JSONObject(map.toString()).put("challengeId", 1);
+        JSONObject maps = new JSONObject().put("data", new JSONArray().put(map).put(other).put(new JSONObject()));
         JSONObject result = new JSONObject(MissionPreview.adapt(raw,
                 new ByteArrayInputStream(maps.toString().getBytes("UTF-8"))));
         JSONObject scenarios = result.getJSONObject("challengesConfig");
         assert scenarios.getString("checksum").equals("keep");
-        assert scenarios.getJSONArray("data").length() == 1;
+        assert scenarios.getJSONArray("data").length() == 2;
         assert scenarios.getJSONArray("data").getJSONObject(0).getInt("minLevel") == 8;
-        assert result.getJSONObject("challengeMapsConfig").getJSONArray("data").length() == 1;
+        assert scenarios.getJSONArray("data").getJSONObject(1).getInt("minLevel") == 10;
+        assert result.getJSONObject("challengeMapsConfig").getJSONArray("data").length() == 2;
         assert result.getInt("home") == 1;
         map.put("challengeId", 4);
         try {

@@ -48,7 +48,10 @@ import java.net.*;
 import java.util.Map;
 
 class ParkMusic { static void start(Context ctx) {} static void ready() {} }
-class ParkWorld { static String adapt(String value, File dir) { return value; } }
+class ParkWorld {
+    static String adapt(String value, File dir) { return value; }
+    static String restoreValue(String value) { return value; }
+}
 class StarterPond { static void enable() {} }
 class OfflineProgress {
     static int calls;

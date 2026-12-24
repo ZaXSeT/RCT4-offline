@@ -1,14 +1,58 @@
 package com.atari.mobile.rct4m;
 
 import java.io.*;
+import java.util.*;
 import org.json.*;
 
-/** One experimental mission on a disposable profile. Never compiled into the installer. */
+/** Early missions on a disposable profile. Never compiled into the installer. */
 final class MissionPreview {
     static final String MAPS = "Bundle/Tycoon/challenge_maps_config.json";
+    static final String ACTIVE = "LDH_challenge_state";
+    static final Startup STARTUP = new Startup();
+    private static final int COUNT = 2;
     private static final String[] SCENERY = {
-        "bench_1", "flag_1", "flower_pot_2", "lamp_post", "terrace_1", "tree_3"
+        "bench_1", "flag_1", "flower_pot", "flower_pot_2", "lamp_post", "terrace_1", "tree_3"
     };
+
+    // Only bridge the initial home load. The client clears its local challenge
+    // between the V2 response and the first map, before it can offer Resume.
+    // Leave the native save untouched and never keep a second copy on disk.
+    static final class Startup {
+        private boolean started, finished;
+        private String pending;
+        boolean finished() { return finished; }
+
+        String restore(String name, String reply, String current) {
+            if (finished) return null;
+            boolean map = "getWorldMap".equals(name);
+            if (!started && "v2PullState".equals(name)) {
+                started = true;
+                if (current == null || current.isEmpty()) return null;
+                try {
+                    JSONObject home = new JSONObject(reply);
+                    if ("OK".equals(home.optString("status")) && "1".equals(home.optString("parkId"))
+                            && "v2PullState".equals(home.optString("module"))) pending = current;
+                } catch (JSONException invalid) {
+                    pending = null;
+                }
+                return null;
+            }
+            if (!map && !"v3PushState".equals(name) && !"SetCompletedChallenges".equals(name)
+                    && !"v2PullState".equals(name)) return null;
+            finished = true;
+            String original = pending;
+            pending = null;
+            if (!map || original == null || (current != null && !current.isEmpty())) return null;
+            try {
+                JSONObject world = new JSONObject(reply);
+                if ("OK".equals(world.optString("status")) && "1".equals(world.optString("user_default_park")))
+                    return original;
+            } catch (JSONException invalid) {
+                return null;
+            }
+            return null;
+        }
+    }
 
     static void configure(JSONObject config) throws JSONException {
         JSONObject settings = config.getJSONObject("settings");
@@ -24,10 +68,53 @@ final class MissionPreview {
                     .put("rotation", 0);
             buildings.put(id, item);
         }
+        JSONObject slots = new JSONObject();
+        JSONArray ids = new JSONArray();
+        for (int id = 0; id < COUNT; ++id) {
+            // Slot zero is home. The land purchase tutorial targets slot one.
+            slots.put(Integer.toString(id + 2), id);
+            ids.put(id);
+        }
+        JSONObject chapter = new JSONObject().put("id", 1).put("challengeIds", ids)
+                .put("dependentByChapterIds", new JSONArray()).put("rewards", new JSONArray());
         settings.put("challenges_feature_enabled", 1);
-        settings.put("world_map_challenge_slots_config_v1_10_0", "{\"1\":0}");
-        settings.put("world_map_chapters_config_v1_10_0",
-                "[{\"id\":1,\"challengeIds\":[0],\"dependentByChapterIds\":[],\"rewards\":[]}]");
+        settings.put("world_map_challenge_slots_config_v1_10_0", slots.toString());
+        settings.put("world_map_chapters_config_v1_10_0", new JSONArray().put(chapter).toString());
+    }
+
+    interface Responder {
+        String respond(String name, Map<String, String> fields);
+    }
+
+    private static void collect(TreeMap<Integer, JSONObject> best, JSONArray rows, boolean incoming)
+            throws JSONException {
+        for (int i = 0; i < rows.length(); i++) {
+            JSONObject row = rows.getJSONObject(i);
+            if (!(row.opt("challengeId") instanceof Integer) || !(row.opt("rating") instanceof Integer))
+                throw new JSONException("Invalid mission result");
+            int id = row.getInt("challengeId");
+            int stars = row.getInt("rating");
+            if (id < 0 || id >= (incoming ? COUNT : 50) || stars < 1 || stars > 3)
+                throw new JSONException("Unsupported mission result");
+            JSONObject old = best.get(id);
+            if (old == null || old.getInt("rating") < stars) best.put(id, row);
+        }
+    }
+
+    static String respond(String name, Map<String, String> fields, Responder server) throws JSONException {
+        // The built-in adapter replaces the whole list. The client can send a
+        // single result. Read and merge on the same serial server worker.
+        if ("SetCompletedChallenges".equals(name) && fields.containsKey("completedChallenges")) {
+            String read = server.respond("GetCompletedChallenges", Collections.<String, String>emptyMap());
+            JSONObject previous = new JSONObject(read);
+            if (!"OK".equals(previous.optString("status"))) throw new JSONException("Cannot read mission history");
+            TreeMap<Integer, JSONObject> best = new TreeMap<>();
+            collect(best, previous.getJSONArray("completedChallenges"), false);
+            collect(best, new JSONArray(fields.get("completedChallenges")), true);
+            fields = new HashMap<>(fields);
+            fields.put("completedChallenges", new JSONArray(best.values()).toString());
+        }
+        return correlate(name, fields.get("requestId"), server.respond(name, fields));
     }
 
     // The client ignores challenge replies that do not match its outstanding request.
@@ -46,17 +133,26 @@ final class MissionPreview {
             int count;
             while ((count = in.read(buffer)) != -1) copy.write(buffer, 0, count);
         }
-        JSONObject first = new JSONObject(copy.toString("UTF-8")).getJSONArray("data").getJSONObject(0);
+        JSONArray layouts = new JSONObject(copy.toString("UTF-8")).getJSONArray("data");
         JSONObject reply = new JSONObject(raw);
         JSONObject scenarios = reply.getJSONObject("challengesConfig");
         JSONObject maps = reply.getJSONObject("challengeMapsConfig");
-        JSONObject mission = scenarios.getJSONObject("data").getJSONArray("data").getJSONObject(0);
-        if (mission.getInt("id") != 0 || !"mission_01".equals(mission.getString("name"))
-                || first.getInt("challengeId") != 0 || !first.getJSONObject("state").has("parkState"))
-            throw new JSONException("Unexpected mission or map");
+        JSONArray all = scenarios.getJSONObject("data").getJSONArray("data");
+        JSONArray selected = new JSONArray();
+        JSONArray states = new JSONArray();
+        for (int id = 0; id < COUNT; ++id) {
+            JSONObject mission = all.getJSONObject(id);
+            JSONObject layout = layouts.getJSONObject(id);
+            String expected = String.format(Locale.ROOT, "mission_%02d", id + 1);
+            if (mission.getInt("id") != id || !expected.equals(mission.getString("name"))
+                    || layout.getInt("challengeId") != id || !layout.getJSONObject("state").has("parkState"))
+                throw new JSONException("Unexpected mission or map");
+            selected.put(mission);
+            states.put(layout);
+        }
         // This client expects parallel arrays, without the inner checksum envelope.
-        scenarios.put("data", new JSONArray().put(mission));
-        maps.put("data", new JSONArray().put(first));
+        scenarios.put("data", selected);
+        maps.put("data", states);
         return reply.toString();
     }
 }

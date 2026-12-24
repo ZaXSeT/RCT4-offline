@@ -152,6 +152,7 @@ public final class OfflineServer {
         }
         Log.i(TAG, "RPC " + name);
         String result = Modules.respond(name, req.fields);
+        if (modern && "v2PullState".equals(name)) result = ParkWorld.restoreValue(result);
         if (modern && "getWorldMap".equals(name)) result = ParkWorld.adapt(result, filesDir());
         if ("v3PushState".equals(name)) {
             if (!firstPush) {

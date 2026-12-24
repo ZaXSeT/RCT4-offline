@@ -337,22 +337,29 @@ def patch_scenario_config(raw):
 
 
 def server_sources(tmp, preview):
-    """Keep the one-map experiment out of the regular server and installer."""
+    """Keep experimental maps out of the regular server and installer."""
     sources = {p.name: p for p in sorted((ROOT / "src").glob("*.java"))}
     if preview:
         hooks = {
-            "StarterPond.java": ("ParkCatalog.configure(buildings, shop);", "MissionPreview.configure(config);"),
+            "StarterPond.java": ("ParkCatalog.configure(buildings, shop);",
+                                 "ParkCatalog.configure(buildings, shop);\n        MissionPreview.configure(config);"),
             "OfflineServer.java": ("String result = Modules.respond(name, req.fields);",
+                                   'String result = MissionPreview.respond(name, req.fields, Modules::respond);\n        '
                                    'if ("v2Checksums".equals(name)) result = MissionPreview.adapt(result, '
                                    'ctx.getAssets().open(MissionPreview.MAPS));\n'
-                                   '        result = MissionPreview.correlate(name, req.fields.get("requestId"), result);'),
+                                   '        if (!MissionPreview.STARTUP.finished()) {\n'
+                                   '            android.content.SharedPreferences prefs = ctx.getSharedPreferences("rct", 0);\n'
+                                   '            String state = MissionPreview.STARTUP.restore(name, result,\n'
+                                   '                    prefs.getString(MissionPreview.ACTIVE, ""));\n'
+                                   '            if (state != null) prefs.edit().putString(MissionPreview.ACTIVE, state).apply();\n'
+                                   '        }'),
         }
         for name, (anchor, call) in hooks.items():
             text = sources[name].read_text(encoding="utf-8")
             if text.count(anchor) != 1 or "MissionPreview." in text:
                 raise ValueError("Unexpected preview hook in " + name)
             sources[name] = tmp / name
-            sources[name].write_text(text.replace(anchor, anchor + "\n        " + call), encoding="utf-8")
+            sources[name].write_text(text.replace(anchor, call), encoding="utf-8")
         sources["MissionPreview.java"] = ROOT / "preview" / "MissionPreview.java"
     return list(sources.values())
 
@@ -521,7 +528,7 @@ def main():
     parser.add_argument("--no-water", action="store_true", help="Skip drawing water on legacy ARM emulators")
     parser.add_argument("--modern", action="store_true", help="Enable park music, effects and water rendering")
     parser.add_argument("--scenario-preview", action="store_true",
-                        help="Experiment with mission 1 on a separate disposable emulator, requires --modern")
+                        help="Try early missions on a separate disposable emulator, requires --modern")
     args = parser.parse_args()
     if args.scenario_preview and not args.modern:
         parser.error("--scenario-preview requires --modern")

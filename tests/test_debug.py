@@ -445,6 +445,31 @@ class DebugTests(unittest.TestCase):
         self.assertEqual(debug.crash_check(other, armbat=True)[0], "pass")
         self.assertNotIn("Water", debug.crash_check(">>> dev.armbat:guest <<<\n" + other, True)[2])
 
+    def test_native_signal_without_tombstone(self):
+        log = ("F libc : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 33 "
+               "(GLThread 82), pid 32 (ev.armbat:guest)\n")
+        result = debug.crash_check(log, armbat=True)
+        self.assertEqual(result[0], "warn")
+        self.assertIn("Graphics thread", result[2])
+        self.assertNotIn("82", result[2])
+        self.assertEqual(debug.crash_check(log)[0], "pass")
+        other = log.replace("ev.armbat:guest", "other.armbat:guest")
+        self.assertEqual(debug.crash_check(other, armbat=True)[0], "pass")
+        direct = log.replace("ev.armbat:guest", debug.PACKAGE).replace("GLThread 82", "worker")
+        self.assertEqual(debug.crash_check(direct)[0], "warn")
+        self.assertEqual(debug.crash_check(direct, armbat=True)[0], "pass")
+        self.assertIn("texture", debug.crash_check(
+            log + ">>> dev.armbat:guest <<<\nbad adaptive filter value", armbat=True)[2])
+
+    def test_response_dialog_belongs_to_the_selected_host(self):
+        focus = "mCurrentFocus=Window{123 u0 Application Not Responding: %s}"
+        self.assertTrue(debug.response_dialog(focus % "dev.armbat", True))
+        self.assertTrue(debug.response_dialog(focus % "dev.armbat:guest", True))
+        self.assertTrue(debug.response_dialog(focus % debug.PACKAGE))
+        self.assertFalse(debug.response_dialog(focus % "dev.armbat"))
+        self.assertFalse(debug.response_dialog(focus % "dev.armbat.other", True))
+        self.assertFalse(debug.response_dialog(focus.replace("Current", "Last") % debug.PACKAGE))
+
     def test_only_the_game_window_counts(self):
         focus = "  mCurrentFocus=Window{1234 u0 %s}"
         game = focus % "com.atari.mobile.rct4m/.Game"

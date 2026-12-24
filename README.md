@@ -2,7 +2,7 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.7/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.7.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.8/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.8.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
@@ -24,7 +24,7 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
-**Version 0.2.7 adds ride ratings and restores World Map numbers.** The map shows the value and visitor count recorded in your park. On Android 17, a level 8 test park showed $0 and 109 visitors. Twelve attractions and four coaster materials now have rating settings. The [release notes](docs/release-0.2.7.md) cover startup checks, level 84 and the separate [first mission experiment](preview/README.md).
+**Version 0.2.8 keeps the park value after a restart.** On Android 17, a 50-coin flower raised the World Map value from $0 to $50. The exported game still showed $50 after a cold start. This fix carries forward the last saved value. It cannot reconstruct older values already saved as zero. See the [release notes](docs/release-0.2.8.md) and the separate [mission preview](preview/README.md).
 
 **Version 0.2.6 restores ride queues and six shop filters.** Select a ride and tap **Add Queue**. Place the free Queue Center once. Return to the ride, set the entrance and exit, choose a line style and connect the queue to a public path. Give the exit a separate path back to the park. The three styles cost 10, 20 and 30 coins per tile.
 
@@ -140,7 +140,7 @@ Each ticket in a building price converts to **250 coins** on top of the existing
 | Roundabout storage | 200 coins | 750 coins |
 | Ferris wheel storage | 800 coins | 2,500 coins |
 
-The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water and 40 queue components bring the modern catalog to 168. The XP table covers all 50 scenario gates through level 84. The server replaces 13 unavailable build targets and 11 coaster filters. Version 0.2.6 also trims unavailable choices from 197 mixed filters. All 50 server configurations matched the audit. The installer keeps optional missions disabled. The [isolated experiment](preview/README.md) earned three stars on the first map. The main park received the prize once and kept it after a restart. Regular playtests reached level 4. Separate test saves covered the transitions from level 7 to 8 and from 83 to 84.
+The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water and 40 queue components bring the modern catalog to 168. The XP table covers all 50 scenario gates through level 84. The server replaces 13 unavailable build targets and 11 coaster filters. Version 0.2.6 also trims unavailable choices from 197 mixed filters. All 50 server configurations matched the audit. The installer keeps optional missions disabled. The [isolated experiment](preview/README.md) earned three stars on the first map. The main park received the prize once and kept it after a restart. On the second map, the player recovered 808 feet of track after a force stop and reached the 950-foot goal with a fourth coaster. Both three-star results appeared on the map. Regular playtests reached level 4. Separate test saves covered the transitions from level 7 to 8 and from 83 to 84.
 
 For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 
@@ -229,7 +229,7 @@ Use `--armbat` when the game runs inside Armbat. Add `--device-only` for a quick
 py -3 debug.py --serial SERIAL --armbat --device-only --capture
 ```
 
-Guest mode checks the guest process and the game server identity before capturing the foreground guest activity. Android 17 can leave a default route through `dummy0` in airplane mode. The debugger ignores that interface and flags external default routes. A historical crash warning may refer to an earlier run. The starter cache check counts nonempty primary image and atlas pairs. Inspect the screen for missing textures even when all four are present.
+Guest mode checks the guest process and the game server identity before capturing the foreground guest activity. Android 17 can leave a default route through `dummy0` in airplane mode. The debugger ignores that interface and flags external default routes. When Android shows a response warning over the game, capture mode reports it and skips the screenshot. The debugger now recognizes native crashes from a fatal signal line even if Android shortens the process name and omits the full crash report. Check the timestamp because the crash buffer can include earlier runs. The starter cache check counts nonempty primary image and atlas pairs. Inspect the screen for missing textures even when all four are present.
 
 The debugger checks the ABI, radios, routing, game process, local server, park data and recent game crashes. It compares building positions, rotations, coaster rails, level, XP, tickets and coins. The report checks whether each coaster forms a single closed loop and flags saved maintenance states. Confirm train movement and guest boarding on screen. It writes `index.html` and `report.json` under `build/diagnostics/`. The optional `--capture` saves local screenshots when the game has focus. Notifications may be visible. Inspect the report before sharing. No screenshots, logs or saves are uploaded.
 

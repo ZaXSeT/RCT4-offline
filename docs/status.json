@@ -39,7 +39,7 @@
         ["done", "On-device HTTP server", "Loopback listener verified on port 8192"],
         ["done", "Registration and login", "Register, Login and v2login returned data offline"],
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
-        ["done", "Configuration and world map", "Tycoon Park displayed the saved $0 value and 109 visitors"],
+        ["done", "Configuration and world map", "Exported game kept a $50 park value after a cold start"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
         ["done", "Backup and recovery", "Two parks restored and played in fresh Android 17 emulators"]
       ]
@@ -62,7 +62,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "0.2.6 to 0.2.7 retained the signing key, phone test pending"]
+        ["partial", "Check updates", "0.2.6 to 0.2.8 kept the signing key, phone test pending"]
       ]
     },
     {
@@ -79,7 +79,9 @@
         ["partial", "Protect existing parks", "59 objects reloaded on Android 17, phone upgrade pending"],
         ["done", "Ride ratings", "12 attractions and four materials, Octopus Ride rated 6"],
         ["done", "First mission preview", "Three stars and one payout, no duplicate after restart"],
-        ["partial", "Optional scenarios", "One map tested separately, 49 still need playtests"]
+        ["done", "Resume a mission", "Second map kept 808 feet and two stars across a force stop"],
+        ["done", "Second mission reward", "Level 16 to 23, both three-star prizes paid once"],
+        ["partial", "Optional scenarios", "Two three-star maps, 48 unplayed. One guest crash on reload"]
       ]
     },
     {

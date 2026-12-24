@@ -318,6 +318,13 @@ def starter_check(health):
     return "pass", name, "4/4 primary image and atlas pairs present. Confirm rendering on screen."
 
 
+def response_dialog(windows, armbat=False):
+    """Only identify the foreground Android warning for this game or its host."""
+    target = r"dev\.armbat(?::guest)?" if armbat else re.escape(PACKAGE)
+    return bool(re.search(r"mCurrentFocus=Window\{[^}\n]*\bApplication Not Responding: "
+                          + target + r"\}", windows))
+
+
 def crash_check(log, armbat=False):
     name = "Recent crash log"
     package = GUEST if armbat else PACKAGE
@@ -338,6 +345,15 @@ def crash_check(log, armbat=False):
             if marker in own:
                 return "warn", name, hint + ". Log may include earlier sessions."
         return "warn", name, "Game crash recorded. Check local logcat for the timestamp."
+    # Android can log a fatal signal without a tombstone. The kernel thread
+    # name in the pid field may contain only the last 15 bytes of the package.
+    for match in re.finditer(
+            r"\bFatal signal \d+ \([A-Z0-9]+\)[^\n]*?\bin tid \d+ \(([^)\n]+)\), "
+            r"pid \d+ \(([\w.:]+)\)\s*$", log, re.MULTILINE):
+        thread, process = match.groups()
+        if process in (package, package[-15:]):
+            kind = "Graphics thread" if re.fullmatch(r"GLThread(?: \d+)?", thread) else "Native thread"
+            return "warn", name, kind + " fatal signal. Process names may be shortened. Check the session timestamp."
     return "pass", name, "No matching game crash in the sampled buffer"
 
 
@@ -463,6 +479,10 @@ def inspect_device(args, folder, number, baseline):
                        or shell("pidof " + process) != pid):
             return False
         windows = shell("dumpsys window | grep mCurrentFocus")
+        if response_dialog(windows, armbat):
+            rows.append(("warn", "Response dialog", "Android is showing a response warning. "
+                         "Choose Wait if the game is still loading. No screenshot saved."))
+            return False
         return game_window(windows, armbat)
 
     try:

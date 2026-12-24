@@ -14,6 +14,32 @@ final class ParkWorld {
             settings.put("world_map_friends_config_1", "[]");
     }
 
+    // The V2 loader reads both ParkInfo and Player from player_data. The local
+    // adapter keeps the park in a separate V3 block. Bridge only the response.
+    static String restoreValue(String raw) {
+        if (raw == null) return null;
+        try {
+            JSONObject reply = new JSONObject(raw);
+            if (!"OK".equals(reply.opt("status")) || !"v2PullState".equals(reply.opt("module"))
+                    || !(reply.opt("data") instanceof String)) return raw;
+            String id = reply.optString("parkId");
+            if (!id.matches("[1-9][0-9]{0,9}")) return raw;
+            JSONObject save = new JSONObject(reply.getString("data"));
+            JSONObject info = save.getJSONObject("park_info");
+            JSONObject player = save.getJSONObject("player_data");
+            if (player.has("park_value") || (info.has("park_id") && !id.equals(info.optString("park_id"))))
+                return raw;
+            // The ARM32 client reads a signed decimal long. Never substitute
+            // tycoon_value, which can include more than one park.
+            String value = info.optString("park_value");
+            if (!value.matches("[1-9][0-9]{0,9}") || Long.parseLong(value) > Integer.MAX_VALUE) return raw;
+            player.put("park_value", value);
+            return reply.put("data", save.toString()).toString();
+        } catch (JSONException invalid) {
+            return raw;
+        }
+    }
+
     private static JSONObject details(File dir, String id, boolean starter) throws IOException, JSONException {
         File park = new File(dir, "rct4m_park_" + id + ".json");
         // The first map request can precede the first push. A missing summary

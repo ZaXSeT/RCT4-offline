@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="2303" viewBox="0 0 920 2303" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="2357" viewBox="0 0 920 2357" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 93%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 79%, Windows / EXE 0%</desc>
+<desc id="desc">Playable park 93%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 82%, Windows / EXE 0%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
@@ -87,7 +87,7 @@
 <text x="876" y="984" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 92 packs unpacked in the Android 17 test app</text>
 <circle cx="52" cy="1006" r="6" fill="#3fb950"/>
 <text x="68" y="1011" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Configuration and world map</text>
-<text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Tycoon Park displayed the saved $0 value and 109 visitors</text>
+<text x="876" y="1011" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Exported game kept a $50 park value after a cold start</text>
 <circle cx="52" cy="1033" r="6" fill="#3fb950"/>
 <text x="68" y="1038" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and load requests</text>
 <text x="876" y="1038" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Park name and 41 building entries survived restart</text>
@@ -136,12 +136,12 @@
 <text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
 <circle cx="52" cy="1571" r="6" fill="#d29922"/>
 <text x="68" y="1576" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
-<text x="876" y="1576" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.6 to 0.2.7 retained the signing key, phone test pending</text>
-<rect x="24" y="1624" width="872" height="415" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="876" y="1576" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.6 to 0.2.8 kept the signing key, phone test pending</text>
+<rect x="24" y="1624" width="872" height="469" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="1657" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
-<text x="876" y="1657" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">79%</text>
+<text x="876" y="1657" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">82%</text>
 <rect x="44" y="1670" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1670" width="658.67" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="1670" width="683.43" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="1705" r="6" fill="#3fb950"/>
 <text x="68" y="1710" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
 <text x="876" y="1710" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
@@ -175,27 +175,33 @@
 <circle cx="52" cy="1975" r="6" fill="#3fb950"/>
 <text x="68" y="1980" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">First mission preview</text>
 <text x="876" y="1980" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Three stars and one payout, no duplicate after restart</text>
-<circle cx="52" cy="2002" r="6" fill="#d29922"/>
-<text x="68" y="2007" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Optional scenarios</text>
-<text x="876" y="2007" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - One map tested separately, 49 still need playtests</text>
-<rect x="24" y="2055" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
-<text x="44" y="2088" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Windows / EXE</text>
-<text x="876" y="2088" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">0%</text>
-<rect x="44" y="2101" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<circle cx="52" cy="2136" r="6" fill="#6e7681"/>
-<text x="68" y="2141" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Runtime feasibility</text>
-<text x="876" y="2141" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test the ARM32 client on Windows x64 offline</text>
-<circle cx="52" cy="2163" r="6" fill="#6e7681"/>
-<text x="68" y="2168" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Desktop launcher</text>
-<text x="876" y="2168" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Open a park from RCT4 Offline.exe using a local base</text>
+<circle cx="52" cy="2002" r="6" fill="#3fb950"/>
+<text x="68" y="2007" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Resume a mission</text>
+<text x="876" y="2007" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Second map kept 808 feet and two stars across a force stop</text>
+<circle cx="52" cy="2029" r="6" fill="#3fb950"/>
+<text x="68" y="2034" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Second mission reward</text>
+<text x="876" y="2034" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Level 16 to 23, both three-star prizes paid once</text>
+<circle cx="52" cy="2056" r="6" fill="#d29922"/>
+<text x="68" y="2061" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Optional scenarios</text>
+<text x="876" y="2061" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Two three-star maps, 48 unplayed. One guest crash on reload</text>
+<rect x="24" y="2109" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="2142" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Windows / EXE</text>
+<text x="876" y="2142" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">0%</text>
+<rect x="44" y="2155" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
 <circle cx="52" cy="2190" r="6" fill="#6e7681"/>
-<text x="68" y="2195" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Mouse and keyboard</text>
-<text x="876" y="2195" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, pan, zoom and edit a coaster with desktop controls</text>
+<text x="68" y="2195" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Runtime feasibility</text>
+<text x="876" y="2195" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test the ARM32 client on Windows x64 offline</text>
 <circle cx="52" cy="2217" r="6" fill="#6e7681"/>
-<text x="68" y="2222" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
-<text x="876" y="2222" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Import a park and verify offline earnings after restart</text>
+<text x="68" y="2222" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Desktop launcher</text>
+<text x="876" y="2222" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Open a park from RCT4 Offline.exe using a local base</text>
 <circle cx="52" cy="2244" r="6" fill="#6e7681"/>
-<text x="68" y="2249" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Windows preview</text>
-<text x="876" y="2249" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Clean PC install, update, save retention and checksums</text>
+<text x="68" y="2249" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Mouse and keyboard</text>
+<text x="876" y="2249" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, pan, zoom and edit a coaster with desktop controls</text>
+<circle cx="52" cy="2271" r="6" fill="#6e7681"/>
+<text x="68" y="2276" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
+<text x="876" y="2276" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Import a park and verify offline earnings after restart</text>
+<circle cx="52" cy="2298" r="6" fill="#6e7681"/>
+<text x="68" y="2303" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Windows preview</text>
+<text x="876" y="2303" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Clean PC install, update, save retention and checksums</text>
 </g>
 </svg>

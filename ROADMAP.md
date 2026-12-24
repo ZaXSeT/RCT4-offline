@@ -130,13 +130,17 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Replace 11 single-option coaster filters with steel or titanium. Keep the original goals, quantities, rewards and timing.
 - [x] Compare all 50 live scenario configurations with the expected result on the Android 17 emulator.
 - [x] Show the saved home park on the world map. The server supplied the park details and the emulator labeled Tycoon Park as Main Park.
+- [x] Carry a nonzero park value through the legacy loader. The mission preview retained $30. The regular export retained $50 with a separate tycoon value of $1,580.
 - [x] Check the World Map numbers against the park summary. The Android 17 test displayed $0 and 109 visitors.
 - [x] Provide rating settings for 12 attractions and four coaster materials. Check every restricted coaster list against its rating goal.
 - [x] Complete the first challenge on a [separate level 8 preview](preview/README.md). The map showed three stars and the server recorded a rating of 3. The main park retained its 59 objects.
 - [x] Remove 1,831 unavailable optional choices from 197 mixed filters. The audit found zero missing filter IDs across the 50 live configurations, down from 45. Preserve required objectives and restrict this change to the standard catalog.
 - [ ] Test the starting maps, including unavailable building and transport entries. Verify road orientation in scenario 49 and play each scenario through its reward.
 - [x] Restore the first three-star prize in the main park on restart. The client awarded 2,000 XP, 16,000 coins and 5 tickets. On the following launch, only 23 coins of offline income were added.
-- [ ] Save and restore an active mission, transfer completion history and check the 49 remaining maps before enabling missions in the installer.
+- [x] Resume the second mission after a cold start. The sold pot stayed gone, the clock advanced and the previous three stars were intact.
+- [x] Check all 50 starting layouts with [the offline audit](preview/README.md#check-map-dependencies). Four have complete template coverage. Resolve 35 building and three coaster or transport types before opening all maps.
+- [x] Reload the 808-foot coaster objective and finish the second mission with four coasters. The server retained both three-star results.
+- [ ] Transfer active missions and completion history to another profile and verify every remaining reward before enabling missions in the installer.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -154,12 +158,13 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [x] Reject a wrong input in airplane mode on Android 17 and export a locally signed APK using the supported base.
 - [x] Check the exported signature and alignment with Android SDK tools. Compare 1,708 payload entries byte for byte and confirm the installer retained its signing key after an update.
 - [x] Install the 0.2.6 preview in a fresh Android 17 emulator and export in airplane mode. Restore a 58-object test park, build one bush, claim the level 8 reward and restart. Match all 59 objects, 954 XP, 1,030 tickets, 12 water tiles and the 22-coin payout.
+- [x] Verify the 0.2.6 to 0.2.8 upgrade in airplane mode. The signing certificate matched the previous export and all 1,708 payload entries matched the new PC build. The exported game reloaded the 59-object park, added a flower and kept all 60 objects after a restart. Offline credits matched both times at 2,325 and 26 coins.
 - [x] Update the installer from 0.2.6 to 0.2.7 in airplane mode on Android 17. Verify the signing certificate, 1,708 exported entries, 59 saved objects and two distinct offline awards of 1,853 and 22 coins.
 - [ ] Investigate the recurring Armbat response dialog on cold starts. The game reopened after choosing Wait.
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.7.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.7)
+[Release notes](docs/release-0.2.8.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.8)
 
 ## 7. Windows EXE
 
