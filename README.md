@@ -271,6 +271,26 @@ To check one level reward, export twice in the same session. Start one XP below 
 py -3 level_fixture.py backups/BEFORE.json --next-level 84 --after-bush backups/AFTER.json
 ```
 
+### Check the first Ferris wheel
+
+Use the [wheel debugger](debug_wheel.py) with five private exports from a fresh standard park. Leave the park open for visitors. Use `py -3 backup.py export --serial SERIAL` after each autosave and keep the files in order. Avoid other purchases, ticket shortcuts and income collection.
+
+| Export | Action | Coins in the Android 17 test | XP | Tickets |
+| --- | --- | ---: | ---: | ---: |
+| Start | Open the new park | 100,000 | 0 | 1,000 |
+| Building | Spend 5,000 coins on a Ferris wheel and close the game during construction | 95,000 | 0 | 1,000 |
+| Ready | Reopen after the 50-second timer and leave the green check untouched | 95,073 | 0 | 1,000 |
+| Claimed | Tap the check, accept the level 2 reward and save before closing | 95,573 | 90 | 1,015 |
+| Reopened | Restart a second time and let the park save | 95,669 | 90 | 1,015 |
+
+After each restart, run `py -3 debug.py --serial SERIAL --device-only --armbat`. Record the seconds from **Last cold launch**. Omit `--armbat` for a direct installation. Substitute your own file paths and both elapsed times below.
+
+```powershell
+py -3 debug_wheel.py start.json building.json ready.json claimed.json reopened.json --away 69 51
+```
+
+The check calculates earnings separately for the booth, hostel and ice cream stand. The second interval includes the finished wheel. It checks the construction state, object positions, pond, XP, tickets, coins and recorded purchases and timed offers. It prints a summary and leaves the exports unchanged. It cannot establish whether guests boarded the ride.
+
 ### Check a batch of saves or the economy
 
 ```powershell

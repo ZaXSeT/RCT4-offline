@@ -67,7 +67,7 @@
 <text x="876" y="742" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - An overnight test credited 2,325 coins with the 8-hour cap</text>
 <circle cx="52" cy="764" r="6" fill="#3fb950"/>
 <text x="68" y="769" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Construction time</text>
-<text x="876" y="769" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Octopus Ride finished while away, 108 to 198 XP on claim</text>
+<text x="876" y="769" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Wheel finished offline, 90 XP and one level reward verified</text>
 <circle cx="52" cy="791" r="6" fill="#3fb950"/>
 <text x="68" y="796" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save protection</text>
 <text x="876" y="796" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - JVM test recovered an interrupted write with one payout</text>
@@ -110,7 +110,7 @@
 <text x="876" y="1253" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test on a physical Android device with ARM32 support</text>
 <circle cx="52" cy="1275" r="6" fill="#3fb950"/>
 <text x="68" y="1280" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17 clean start</text>
-<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Armbat loaded 32 art packs on the first launch</text>
+<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 0.2.9 reached level 2 after choosing Wait on first launch</text>
 <circle cx="52" cy="1302" r="6" fill="#d29922"/>
 <text x="68" y="1307" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
 <text x="876" y="1307" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Queues reloaded, startup warnings under load need follow-up</text>
@@ -156,7 +156,7 @@
 <text x="876" y="1791" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - No timed offers or payments in level 8 and 84 test saves</text>
 <circle cx="52" cy="1813" r="6" fill="#d29922"/>
 <text x="68" y="1818" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
-<text x="876" y="1818" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 500 coins and 15 tickets verified at levels 3, 4, 8 and 84</text>
+<text x="876" y="1818" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 500 coins and 15 tickets verified at levels 2, 3, 4, 8 and 84</text>
 <circle cx="52" cy="1840" r="6" fill="#3fb950"/>
 <text x="68" y="1845" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check prices</text>
 <text x="876" y="1845" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 49 shop cards, 28 track prices and three add-ons audited</text>

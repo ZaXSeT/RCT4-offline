@@ -23,7 +23,8 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Repair the Ferris wheel and confirm the next payout includes 275 coins from the wheel and 275 from Octopus Ride. The total was 682 coins after 331 seconds, with no duplicate XP.
 - [x] Close the game during a 180-second build. After 205 seconds, finish Octopus Ride with the green check and verify 90 XP, a single claim and 101 extra coins in the export.
 - [x] Check a fifth cold start after renaming the app. The debugger measured 2,149 coins over 1,999 seconds and preserved all 42 objects.
-- [ ] Test the exact same build on a clean install. Verify guest access, ride operation and income over time.
+- [x] Test the 0.2.9 export in a fresh Android 17 profile in airplane mode. The first launch needed repeated taps on Wait. The game saved 100 visitors. Closing nine seconds into a 50-second Ferris wheel build and reopening after the timer credited 73 coins. Claiming the ride awarded 90 XP and the level 2 prize once. The second restart added 96 coins, leaving 95,669 coins and 1,015 tickets. All 36 objects and 12 water tiles survived. See the [five-export check](README.md#check-the-first-ferris-wheel).
+- [ ] Confirm guests board a working ride and follow its income over a longer session.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
 - [x] Edit and reconnect the existing wooden coaster in Android 17. Verify the new rail and both neighboring links after a restart. Watch the train move again.
 - [ ] Observe guests boarding and leaving the coaster during sustained operation.
