@@ -30,6 +30,15 @@ final class MissionPreview {
                 "[{\"id\":1,\"challengeIds\":[0],\"dependentByChapterIds\":[],\"rewards\":[]}]");
     }
 
+    // The client ignores challenge replies that do not match its outstanding request.
+    static String correlate(String module, String requestId, String raw) throws JSONException {
+        if (!("GetCompletedChallenges".equals(module) || "SetCompletedChallenges".equals(module))
+                || requestId == null || requestId.length() > 256 || raw == null) return raw;
+        JSONObject response = new JSONObject(raw);
+        if (!"OK".equals(response.optString("status")) || response.has("requestId")) return raw;
+        return response.put("requestId", requestId).toString();
+    }
+
     static String adapt(String raw, InputStream localMaps) throws IOException, JSONException {
         ByteArrayOutputStream copy = new ByteArrayOutputStream();
         try (InputStream in = localMaps) {

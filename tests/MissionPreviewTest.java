@@ -5,6 +5,19 @@ import org.json.*;
 
 public final class MissionPreviewTest {
     public static void main(String[] args) throws Exception {
+        String completed = new JSONObject().put("status", "OK").put("completedChallenges",
+                new JSONArray().put(new JSONObject().put("challengeId", 0).put("rating", 3))).toString();
+        for (String module : new String[]{"GetCompletedChallenges", "SetCompletedChallenges"}) {
+            String reply = MissionPreview.correlate(module, "request-1", completed);
+            JSONObject parsed = new JSONObject(reply);
+            assert parsed.getString("requestId").equals("request-1");
+            assert parsed.getJSONArray("completedChallenges").getJSONObject(0).getInt("rating") == 3;
+            assert MissionPreview.correlate(module, "other", reply).equals(reply);
+            assert MissionPreview.correlate(module, null, completed).equals(completed);
+            String failed = new JSONObject().put("status", "ERROR").toString();
+            assert MissionPreview.correlate(module, "id", failed).equals(failed);
+        }
+        assert MissionPreview.correlate("v3PullState", "request-1", completed).equals(completed);
         JSONObject bush = new JSONObject().put("type", "decoration").put("price_money", 30);
         JSONObject buildings = new JSONObject().put("bush", bush).put("bench_1", new JSONObject().put("keep", 1));
         JSONObject config = new JSONObject().put("settings", new JSONObject()).put("buildings_list", buildings);

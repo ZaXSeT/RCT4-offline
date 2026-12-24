@@ -78,7 +78,8 @@
         ["partial", "Balance the economy", "84 XP rows, regular play tested through level 4"],
         ["partial", "Protect existing parks", "59 objects reloaded on Android 17, phone upgrade pending"],
         ["done", "Ride ratings", "12 attractions and four materials, Octopus Ride rated 6"],
-        ["partial", "Optional scenarios", "First map earned three stars in a test, rewards still missing"]
+        ["done", "First mission preview", "Three stars and one payout, no duplicate after restart"],
+        ["partial", "Optional scenarios", "One map tested separately, 49 still need playtests"]
       ]
     },
     {

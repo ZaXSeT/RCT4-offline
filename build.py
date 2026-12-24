@@ -344,7 +344,8 @@ def server_sources(tmp, preview):
             "StarterPond.java": ("ParkCatalog.configure(buildings, shop);", "MissionPreview.configure(config);"),
             "OfflineServer.java": ("String result = Modules.respond(name, req.fields);",
                                    'if ("v2Checksums".equals(name)) result = MissionPreview.adapt(result, '
-                                   'ctx.getAssets().open(MissionPreview.MAPS));'),
+                                   'ctx.getAssets().open(MissionPreview.MAPS));\n'
+                                   '        result = MissionPreview.correlate(name, req.fields.get("requestId"), result);'),
         }
         for name, (anchor, call) in hooks.items():
             text = sources[name].read_text(encoding="utf-8")

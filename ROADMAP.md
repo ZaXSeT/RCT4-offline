@@ -135,7 +135,8 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Complete the first challenge on a [separate level 8 preview](preview/README.md). The map showed three stars and the server recorded a rating of 3. The main park retained its 59 objects.
 - [x] Remove 1,831 unavailable optional choices from 197 mixed filters. The audit found zero missing filter IDs across the 50 live configurations, down from 45. Preserve required objectives and restrict this change to the standard catalog.
 - [ ] Test the starting maps, including unavailable building and transport entries. Verify road orientation in scenario 49 and play each scenario through its reward.
-- [ ] Verify one-time mission rewards in the main park, save and restore an active mission and check every remaining map before enabling missions in the installer.
+- [x] Restore the first three-star prize in the main park on restart. The client awarded 2,000 XP, 16,000 coins and 5 tickets. On the following launch, only 23 coins of offline income were added.
+- [ ] Save and restore an active mission, transfer completion history and check the 49 remaining maps before enabling missions in the installer.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
