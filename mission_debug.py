@@ -1,6 +1,7 @@
 """Check a running --scenario-preview game without launching it or exporting a save."""
 import argparse
 from http.client import HTTPException
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -72,7 +73,7 @@ def _fetch(call, module):
     return response
 
 
-def inspect_preview(adb, serial):
+def inspect_preview(adb, serial, reward_saves=None, return_credit=0):
     """Return only validated numeric data. Keep all raw responses in memory."""
     with backup._forward(adb, serial) as (_, call):
         health = call("/health")
@@ -105,6 +106,16 @@ def inspect_preview(adb, serial):
             if type(stars) is not int or not 1 <= stars <= 3:
                 raise InvalidPreview(f"Invalid rating for ID {key}.")
             ratings[key] = stars
+        if reward_saves:
+            from level_fixture import read_export
+            from mission_reward import verify
+            try:
+                exports = [read_export(path) for path in reward_saves]
+                credit = health.get("offlineCoins")
+                mission = verify(exports, rows, ratings, return_credit, credit)
+            except (ValueError, TypeError, OSError, OverflowError, KeyError, AttributeError, RecursionError):
+                raise InvalidPreview("Check export order, home layout, results, rewards and offline credits.") from None
+            print(f"PASS Mission ID {mission} paid once. Cold start added {credit} offline coins.")
         return gates, set(maps), ratings
 
 
@@ -148,18 +159,25 @@ def main(argv=None):
     parser.add_argument("--adb", default="adb", help="Path to ADB")
     parser.add_argument("--textures-only", action="store_true",
                         help="Only check Armbat for empty building images, even after a crash")
+    parser.add_argument("--reward-saves", type=Path, nargs=3, metavar=("BEFORE", "PAID", "REOPENED"),
+                        help="Verify a first three-star prize using three regular home exports and the live restart credit")
+    parser.add_argument("--return-credit", type=int,
+                        help="Coins credited offline between BEFORE and PAID, normally zero")
     parser.add_argument("--expect-count", type=int, metavar="1..50", help="Expected number of selected missions")
     parser.add_argument("--expect-completed", type=expected_ratings, metavar="ID[:STARS],...",
                         help="Exact history, e.g. 0:3,4:2 or 0,4. Use none for empty history.")
     args = parser.parse_args(argv)
     if args.expect_count is not None and not 1 <= args.expect_count <= 50:
         parser.error("--expect-count must be between 1 and 50")
-    if args.textures_only and (args.expect_count is not None or args.expect_completed is not None):
+    if args.return_credit is not None and (not args.reward_saves or args.return_credit < 0):
+        parser.error("--return-credit requires a nonnegative value and --reward-saves")
+    if args.textures_only and (args.expect_count is not None or args.expect_completed is not None
+                               or args.reward_saves):
         parser.error("--textures-only cannot check mission counts or results")
     try:
         if args.textures_only:
             return 0 if check_images(args.adb, args.serial) else 1
-        summary = inspect_preview(args.adb, args.serial)
+        summary = inspect_preview(args.adb, args.serial, args.reward_saves, args.return_credit or 0)
     except InvalidPreview as error:
         print("FAIL", error, file=sys.stderr)
         return 1

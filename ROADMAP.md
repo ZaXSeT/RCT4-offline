@@ -146,9 +146,10 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Check all 20 preview shop filters, goals and rewards against the standard catalog. The earlier preview had shop filter differences in all 20 missions. All 20 live mission configurations now match.
 - [x] Restore the missing decorative car sheet in mission 4. Rebuild the three numbered ride sheets, compare their bytes with the original files and confirm both rides render on Android 17.
 - [x] Resume the fourth mission with 57,000 coins after a crash and complete all five rides. All 12 stars survived a restart. The home park reached level 38 and earned only 26 offline coins on the next launch.
+- [x] Clear the fifth mission using 25,000 coins. [Compare three home saves](preview/README.md#fifth-mission-and-reward-check) with the live result. The park reached level 47 and retained 15 stars after a restart.
 - [ ] Resolve the graphics thread crashes in Armbat. Checkpoint progress before leaving a mission.
 - [x] Verify the first 20 live configuration and map pairs with the [mission debugger](preview/README.md#inspect-or-transfer-a-mission).
-- [ ] Test the next two groups on the World Map. Play the remaining 46 missions and verify their rewards before enabling them in the installer.
+- [ ] Test the next two groups on the World Map. Play the remaining 45 missions and verify their rewards before enabling them in the installer.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |

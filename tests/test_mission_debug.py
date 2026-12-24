@@ -95,6 +95,23 @@ class MissionDebugTests(unittest.TestCase):
         self.run_cli("--expect-count", "1", "--expect-completed", "none")
         self.assertIn("Missing completions 0", self.run_cli("--expect-completed", "0", status=1))
 
+    def test_prize_check_uses_live_credit_and_sanitizes_invalid_files(self):
+        self.health["offlineCoins"] = 18
+        self.completed["completedChallenges"][0]["rating"] = 3
+        args = ["--reward-saves", "before", "paid", "reopened", "--return-credit", "26"]
+        with patch("level_fixture.read_export", side_effect=[b"a", b"b", b"c"]), \
+                patch("mission_reward.verify", return_value=7) as verify:
+            self.assertIn("18 offline coins", self.run_cli(*args))
+            verify.assert_called_once_with([b"a", b"b", b"c"], {m["id"]: m for m in self.missions},
+                                           {7: 3}, 26, 18)
+        with patch("level_fixture.read_export", side_effect=ValueError("PRIVATE")):
+            self.assertIn("FAIL", self.run_cli(*args, status=1))
+
+    def test_reward_options_require_live_history(self):
+        for args in (["--return-credit", "2"], ["--textures-only", "--reward-saves", "a", "b", "c"]):
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                tool.main(["--serial", "test", *args])
+
     def test_empty_arrays_and_count_mismatch(self):
         self.run_cli("--expect-count", "3", status=1)
         self.select([])

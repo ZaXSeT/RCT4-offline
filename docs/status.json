@@ -86,7 +86,8 @@
         ["done", "Third mission reward", "All nine stars recorded, level 23 to 30"],
         ["done", "Mission shop filters", "All 20 live missions match the standard offline rules"],
         ["done", "Fourth mission reward", "Level 30 to 38, 12 stars and no repeat payout on restart"],
-        ["partial", "Optional scenarios", "20 map pairs checked, 4 of 50 played to completion"]
+        ["done", "Fifth mission reward", "15 stars, three saves matched the prize and 18 offline coins"],
+        ["partial", "Optional scenarios", "20 map pairs checked, 5 of 50 played to completion"]
       ]
     },
     {

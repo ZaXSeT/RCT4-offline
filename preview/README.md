@@ -83,6 +83,26 @@ The World Map and the local server both showed three stars for each of the first
 
 The 26 additional coins matched 26 seconds of offline income. The purchase count stayed at zero. All 105 cached building images had data, but the graphics thread can still crash. To save an unfinished mission, return to the World Map and look for **in progress** before closing the app.
 
+## Fifth mission and reward check
+
+The fifth park started at $106,900 with 30,000 coins. Four Octopus Rides and a Ferris Wheel cost 25,000 coins together. Claiming the fifth ride reached the $130,000 goal with 5,000 coins to spare. The World Map and the local server showed 15 stars across the first five missions.
+
+| Home export | Level | XP | Coins | Tickets |
+| --- | ---: | ---: | ---: | ---: |
+| Before the mission | 38 | 11,759 | 211,874 | 1,500 |
+| After the prize and nine level rewards | 47 | 16,259 | 253,374 | 1,640 |
+| After a cold start | 47 | 16,259 | 253,392 | 1,640 |
+
+The 41,500-coin increase came from the 37,000-coin prize and nine level rewards of 500 coins. The next launch added only 18 coins of offline income. The park kept all 60 objects and 12 water tiles.
+
+To check another first-time three-star result, run `py -3 backup.py export --adb $adb --serial emulator-5586` at three checkpoints. Save one export before entering the mission, one after all prizes have been paid at home and one after a cold start. Wait for a new autosave at each step. Leave the home park layout and balance untouched between exports. Run this during that last session, using the three local file paths in order.
+
+```powershell
+py -3 mission_debug.py --adb $adb --serial emulator-5586 --reward-saves $before $paid $reopened
+```
+
+The debugger reads the mission tiers, star history and latest offline credit from the running preview. If a restart between the first two exports also earned coins, record that credit separately and add `--return-credit N`. The default is zero. The check assumes standard level rewards, one newly paid mission and no other home income. It rejects a second prize, missing stars, changed building or coaster positions, changed water tiles, purchases and timed offers. Keep the exports private.
+
 ## Inspect or transfer a mission
 
 The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first group appeared on Android 17. The two later groups have automated configuration tests only.
@@ -90,7 +110,7 @@ The preview returns 20 mission and map pairs. It shows at most seven on the Worl
 Use the emulator's actual serial in place of the example below. The mission debugger only reads data. Omit `--expect-completed` to see the saved results without an expectation.
 
 ```powershell
-py -3 mission_debug.py --adb $adb --serial emulator-5586 --expect-count 20 --expect-completed 0:3,1:3,2:3,3:3
+py -3 mission_debug.py --adb $adb --serial emulator-5586 --expect-count 20 --expect-completed 0:3,1:3,2:3,3:3,4:3
 py -3 mission_backup.py export --adb $adb --serial emulator-5586
 ```
 
