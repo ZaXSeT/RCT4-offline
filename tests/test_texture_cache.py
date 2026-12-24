@@ -32,6 +32,42 @@ public class RecoverTest {
 
 @unittest.skipUnless(shutil.which("javac") and shutil.which("java"), "JDK required")
 class TextureCacheTest(unittest.TestCase):
+    def test_broken_image_does_not_publish_an_atlas_before_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "Bundle/Tycoon/Textures/buildings"
+            folder.mkdir(parents=True)
+            pack = folder / "hostel.zip"
+            with ZipFile(pack, "w") as archive:
+                archive.writestr("hostel/spritesheet.json", b"atlas")
+                archive.writestr("hostel/hostel.json", b"definition")
+                archive.writestr("hostel/spritesheet.png", b"primary")
+                archive.writestr("hostel/spritesheet1.png", b"secondary")
+            valid = pack.read_bytes()
+            # Leave lengths intact and make only the secondary image fail CRC.
+            pack.write_bytes(valid.replace(b"secondary", b"bad-image"))
+            with ZipFile(folder / "gift_shop.zip", "w") as archive:
+                archive.writestr("gift_shop/spritesheet.png", b"other")
+                archive.writestr("gift_shop/spritesheet.json", b"independent")
+            harness = root / "RecoverTest.java"
+            harness.write_text(HARNESS)
+            subprocess.run(["javac", "--release", "8", "-d", tmp,
+                            ROOT / "src/TextureCache.java", harness], check=True)
+            command = ["java", "-cp", tmp, "com.atari.mobile.rct4m.RecoverTest", tmp]
+            self.assertEqual(subprocess.check_output(command).strip(), b"3")
+            self.assertEqual((folder / "gift_shop/spritesheet.json").read_bytes(), b"independent")
+            self.assertEqual((folder / "hostel/spritesheet.png").read_bytes(), b"primary")
+            self.assertFalse((folder / "hostel/spritesheet1.png").exists())
+            self.assertFalse((folder / "hostel/spritesheet.json").exists())
+            self.assertFalse((folder / "hostel/hostel.json").exists())
+            self.assertFalse(list(folder.rglob("*.tmp")))
+            pack.write_bytes(valid)
+            self.assertEqual(subprocess.check_output(command).strip(), b"3")
+            self.assertEqual(subprocess.check_output(command).strip(), b"0")
+            self.assertEqual((folder / "hostel/spritesheet1.png").read_bytes(), b"secondary")
+            self.assertEqual((folder / "hostel/spritesheet.json").read_bytes(), b"atlas")
+            self.assertEqual((folder / "hostel/hostel.json").read_bytes(), b"definition")
+
     def test_create_missing_packs_after_extraction(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

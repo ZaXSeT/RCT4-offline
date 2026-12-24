@@ -1,6 +1,6 @@
 # Offline mission preview
 
-Use a **disposable Android profile**. The experiment shares the normal package name and changes cached map settings. A main park export omits the active mission and its completion record. Keep the experiment separate from any park you want to keep.
+Use a **disposable Android profile**. The experiment shares the normal package name and changes cached map settings. Use the mission backup command below to include the active mission and its completion record. Keep the experiment separate from any park you want to keep.
 
 ## Try it locally
 
@@ -32,7 +32,7 @@ In the Android 17 test, the clock went from 32:44:13 to 32:42:05 across a restar
 
 Three steel coasters brought the total to 808 feet. Armbat stopped drawing in the coaster menu. After a force stop, the game offered **Resume** with both stars and all 808 feet intact. During that test the main park earned 817 coins over 1,115 seconds. Its object count, XP and tickets stayed the same.
 
-A fourth steel coaster reached the 950-foot goal. The World Map showed three stars on both missions. The local server returned ratings of 3 for IDs 0 and 1. The 48 other missions have yet to be played.
+A fourth steel coaster reached the 950-foot goal. The World Map showed three stars on both missions. The local server returned ratings of 3 for IDs 0 and 1.
 
 Returning to Tycoon Park awarded 2,200 XP, 20,000 coins and 5 tickets. Seven level rewards added another 3,500 coins and 105 tickets.
 
@@ -46,17 +46,42 @@ One relaunch crashed in the guest graphics thread after the first save. The next
 
 The client can clear its own active mission while loading the home park. The preview holds that state in memory from the first successful home load to the first map response. It restores it only if the client cleared the value. A new save, a second load or a completion cancels recovery. Single-result updates keep the best star count per mission.
 
+## Third mission on another emulator
+
+An Android 17 test restored a level 23 home park with two three-star results. Mission 3 opened with 25,000 coins and a park value of $105,050. One Octopus Ride increased the value to $110,050. The player returned to the World Map and exported the active mission.
+
+A fresh emulator running the same APK read the identical 156,545-byte mission state. The home park retained all 60 objects, 146,727 coins, 5,159 XP and 1,265 tickets. The first attempt to resume stopped with a PNG decoding error in Armbat. On relaunch, the Octopus Ride was in place, the clock had advanced, and 20,000 coins remained in the mission. Two more Octopus Rides and a Ferris Wheel brought the park to $125,050. The map and local server recorded three stars for each of the first three missions. The home park reached level 30 with 7,759 XP and 1,375 tickets. The balance rose from 175,292 to 175,360 on the next launch, matching only the 68 coins earned in 64 seconds away. The exported record showed all three results and no active mission.
+
+## Inspect or transfer a mission
+
+The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first group appeared on Android 17. The two later groups have automated configuration tests only.
+
+Use the emulator's actual serial in place of the example below. The mission debugger only reads data. Omit `--expect-completed` to see the saved results without an expectation.
+
+```powershell
+py -3 mission_debug.py --adb $adb --serial emulator-5586 --expect-count 20 --expect-completed 0:3,1:3
+py -3 mission_backup.py export --adb $adb --serial emulator-5586
+```
+
+Finish pending rewards and let the park save before exporting. If a mission is active, return to the World Map and check that it says **in progress**. The tool reads the last saved home park, mission history and any active mission in one request. It refuses a snapshot if the stars and paid rewards differ. Keep the resulting `backups/missions-*.json` private. A regular park backup omits mission history and active play.
+
+For a transfer, use a **fresh Android emulator** with Armbat initialized and stopped. Copy the exact same preview APK into its Armbat folder as `RCT4-Offline.apk` before starting the game. Supply the path printed by the export command.
+
+```powershell
+py -3 mission_backup.py stage $snapshot --adb $adb --serial emulator-5588
+```
+
+Staging checks the APK digest, refuses an existing game profile and verifies every file before publishing the new profile. Open the game, let the park load, then check the previous stars and the **Resume** button. Keep the original emulator and backup until you have checked the result. This workflow is for your own local saves. There is no cloud upload.
+
 ## Check map dependencies
 
-The preview places the first two missions in slots 2 and 3. Slot 1 is reserved for the land tutorial. Seven additional scenery definitions cover the two starting layouts. The regular installer excludes this code and rejects preview inputs.
+The preview uses seven scenery definitions and twelve additional building templates for the first twenty starting layouts. The latter keep the local artwork and placed IDs but borrow parameters from similar offline buildings. They do not add new shop cards. These approximations can affect ratings and income. The regular installer excludes mission code.
 
 Run the audit with your private stock preferences and base APK. Keep both files local.
 
 ```powershell
 py -3 mission_audit.py path/to/rct.xml --base $base --summary
-py -3 mission_audit.py path/to/rct.xml --base $base --mission 1
+py -3 mission_audit.py path/to/rct.xml --base $base --mission 2
 ```
 
-The audit uses zero-based IDs. IDs 0, 1, 9 and 18 have all their starting templates. Across all 50 maps, 46 reference at least one of 35 missing building types, and 14 use one of three missing coaster or transport types. These counts overlap. A complete inventory cannot verify paths, ride behavior or rewards.
-
-Cross-device transfer of mission history and active missions remains untested. Keep the preview on a disposable profile. Armbat may repeatedly show a response warning even when the park is running.
+IDs start at zero. The first 20 layouts have their required templates. The remaining 30 reference 23 unavailable building types. Fourteen of those maps also reference three unavailable coaster or transport types. Availability checks cannot verify paths, textures, income or rewards. Only three maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.

@@ -45,6 +45,12 @@ class MissionAuditTests(unittest.TestCase):
             with self.subTest(entries=entries), self.assertRaises(ValueError):
                 ma.scenery("String[] SCENERY = {" + entries + "};")
 
+    def test_only_resolvable_template_chains_count(self):
+        source = 'String[][] ALIASES = {{"up", "stock"}, {"next", "up"}, {"bad", "absent"}};'
+        self.assertEqual(ma.aliases(source, {"stock"}), {"up", "next"})
+        with self.assertRaises(ValueError):
+            ma.aliases(source.replace('"bad"', '"up"'), {"stock"})
+
     def test_layout_coverage_is_separate_from_level_gates(self):
         self.missions[1]["minLevel"] = 84
         self.missions[3]["minLevel"] = 85

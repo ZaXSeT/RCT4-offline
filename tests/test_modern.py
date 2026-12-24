@@ -15,10 +15,11 @@ class ModernTests(unittest.TestCase):
             preview = build.server_sources(root, True)
             self.assertTrue(all(p.parent == build.ROOT / "src" for p in normal))
             self.assertFalse(any("MissionPreview" in p.read_text(encoding="utf-8") for p in normal))
-            self.assertEqual(set(p.name for p in preview) - set(p.name for p in normal), {"MissionPreview.java"})
+            self.assertEqual(set(p.name for p in preview) - set(p.name for p in normal), {
+                "MissionPreview.java", "MissionBridge.java", "MissionTransfer.java", "MissionTemplates.java"})
             self.assertTrue(all(p.is_file() for p in preview))
-            for name in ["StarterPond.java", "OfflineServer.java"]:
-                self.assertIn("MissionPreview.", (root / name).read_text(encoding="utf-8"))
+            self.assertIn("MissionPreview.", (root / "StarterPond.java").read_text(encoding="utf-8"))
+            self.assertIn("MissionBridge.", (root / "OfflineServer.java").read_text(encoding="utf-8"))
 
     def test_offline_map_only_skips_ship_prompt(self):
         addr = 0x46C224

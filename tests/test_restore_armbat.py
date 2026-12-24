@@ -66,6 +66,8 @@ class ArmbatRestoreTests(unittest.TestCase):
         if cmd == f"mkdir {self.temporary} && mkdir {self.temporary}/files":
             self.events.append(("mkdir", self.temporary))
             return ""
+        if cmd == "sha256sum /sdcard/armbat/RCT4-Offline.apk":
+            return "a" * 64 + "  RCT4-Offline.apk"
         if cmd.startswith("sha256sum "):
             target = cmd.removeprefix("sha256sum ")
             name = target.rsplit("/", 1)[-1]
@@ -95,6 +97,19 @@ class ArmbatRestoreTests(unittest.TestCase):
             ("push", "rct4m_state_1.txt"), ("verify", "rct4m_state_1.txt"),
             ("publish", self.profile),
         ])
+
+    def test_stage_preview_data_only_with_same_apk(self):
+        transfer = (b"home", [{"challengeId": 1, "rating": 2}], "active", "a" * 64)
+        restore.stage("mock-adb", "emulator-5580", self.source, mission=transfer)
+        self.assertEqual((self.folder / "rct4m_resume.txt").read_bytes(), b"active")
+        self.assertIn(("verify", "rct4m_challenges.json"), self.events)
+        self.assertEqual(self.events[-2:], [("verify", "rct4m_resume.txt"), ("publish", self.profile)])
+
+    def test_stop_before_upload_when_preview_build_differs(self):
+        transfer = (b"home", [], "", "b" * 64)
+        with self.assertRaisesRegex(RuntimeError, "same preview"):
+            restore.stage("mock-adb", "emulator-5580", self.source, mission=transfer)
+        self.assertEqual(self.events, [])
 
     def test_wrong_device_or_missing_runtime(self):
         for serial in ("physical-device", "emulator-5580-extra", "localhost:5580"):

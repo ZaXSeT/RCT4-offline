@@ -9,7 +9,8 @@ final class MissionPreview {
     static final String MAPS = "Bundle/Tycoon/challenge_maps_config.json";
     static final String ACTIVE = "LDH_challenge_state";
     static final Startup STARTUP = new Startup();
-    private static final int COUNT = 2;
+    static final int COUNT = 20;
+    static final int PAGE = 7;
     private static final String[] SCENERY = {
         "bench_1", "flag_1", "flower_pot", "flower_pot_2", "lamp_post", "terrace_1", "tree_3"
     };
@@ -21,6 +22,7 @@ final class MissionPreview {
         private boolean started, finished;
         private String pending;
         boolean finished() { return finished; }
+        boolean awaitingHome() { return !started && !finished; }
 
         String restore(String name, String reply, String current) {
             if (finished) return null;
@@ -54,7 +56,33 @@ final class MissionPreview {
         }
     }
 
-    static void configure(JSONObject config) throws JSONException {
+    // Only slots 2 through 8 are used. Move on after a full group has earned
+    // at least one star. Completed IDs and their best scores remain on disk.
+    static int firstMission(JSONArray completed) throws JSONException {
+        TreeMap<Integer, JSONObject> best = new TreeMap<>();
+        collect(best, completed, false);
+        for (int id = 0; id < COUNT; ++id) {
+            if (!best.containsKey(id)) return id - id % PAGE;
+        }
+        return (COUNT - 1) / PAGE * PAGE;
+    }
+
+    static void configure(JSONObject config, File dir) throws JSONException {
+        int first = 0;
+        if (dir != null) {
+            File history = new File(dir, "rct4m_challenges.json");
+            if (history.isFile()) {
+                try {
+                    first = firstMission(new JSONArray(MissionTransfer.read(history, 128 * 1024)));
+                } catch (IOException | JSONException malformed) {
+                    // A partial history cannot unlock another page. Keep it untouched.
+                }
+            }
+        }
+        configurePage(config, first);
+    }
+
+    static void configurePage(JSONObject config, int first) throws JSONException {
         JSONObject settings = config.getJSONObject("settings");
         JSONObject buildings = config.getJSONObject("buildings_list");
         JSONObject bush = buildings.getJSONObject("bush");
@@ -68,11 +96,12 @@ final class MissionPreview {
                     .put("rotation", 0);
             buildings.put(id, item);
         }
+        MissionTemplates.configure(buildings);
         JSONObject slots = new JSONObject();
         JSONArray ids = new JSONArray();
-        for (int id = 0; id < COUNT; ++id) {
+        for (int id = first; id < Math.min(COUNT, first + PAGE); ++id) {
             // Slot zero is home. The land purchase tutorial targets slot one.
-            slots.put(Integer.toString(id + 2), id);
+            slots.put(Integer.toString(id - first + 2), id);
             ids.put(id);
         }
         JSONObject chapter = new JSONObject().put("id", 1).put("challengeIds", ids)

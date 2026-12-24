@@ -90,7 +90,42 @@ public final class MissionPreviewTest {
         assert boot.restore("getWorldMap", world.replace("1", "2"), "") == null;
     }
 
+    private static void testTransfer() throws Exception {
+        java.nio.file.Path root = java.nio.file.Files.createTempDirectory("mission-test");
+        java.io.File dir = root.toFile();
+        try {
+            java.nio.file.Files.write(root.resolve("rct4m_park_1.json"), new byte[]{1});
+            java.nio.file.Files.write(root.resolve("rct4m_state_1.txt"), new byte[]{1});
+            String active = "opaque state";
+            java.nio.file.Files.write(root.resolve(MissionTransfer.ACTIVE_FILE), active.getBytes("UTF-8"));
+            assert MissionTransfer.initial(dir, "").isEmpty();
+            java.nio.file.Files.write(root.resolve("rct4m_challenges.json"), "[]".getBytes("UTF-8"));
+            assert MissionTransfer.initial(dir, "").equals(active);
+            assert MissionTransfer.initial(dir, "new").equals("new");
+            java.nio.file.Files.createFile(root.resolve("rct4m_lastpush.json"));
+            assert MissionTransfer.initial(dir, "").isEmpty();
+            String key = "1234567890abcdef1234567890abcdef";
+            String park = new JSONObject().put("status", "OK").put("data", "{}").toString();
+            History history = new History();
+            for (String invalid : new String[]{"", "../", key}) {
+                try {
+                    MissionTransfer.export(dir, invalid, park, active, history);
+                    throw new AssertionError("Missing transfer request");
+                } catch (java.io.IOException expected) { }
+            }
+            java.nio.file.Files.createDirectory(root.resolve("mission-" + key));
+            JSONObject save = new JSONObject(MissionTransfer.export(dir, key, park, active, history));
+            assert save.getString("activeMission").equals(active);
+            assert save.getJSONArray("missionHistory").length() == 0;
+            assert history.writes == 0;
+        } finally {
+            for (java.io.File f : dir.listFiles()) java.nio.file.Files.delete(f.toPath());
+            java.nio.file.Files.delete(root);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        testTransfer();
         testStartup();
         testHistory();
         String completed = new JSONObject().put("status", "OK").put("completedChallenges",
@@ -109,8 +144,8 @@ public final class MissionPreviewTest {
         JSONObject bush = new JSONObject().put("type", "decoration").put("price_money", 30);
         JSONObject buildings = new JSONObject().put("bush", bush).put("bench_1", new JSONObject().put("keep", 1));
         JSONObject config = new JSONObject().put("settings", new JSONObject()).put("buildings_list", buildings);
-        MissionPreview.configure(config);
-        MissionPreview.configure(config);
+        MissionPreview.configure(config, null);
+        MissionPreview.configure(config, null);
         assert buildings.length() == 8;
         assert buildings.has("flower_pot") && buildings.has("flower_pot_2");
         assert buildings.getJSONObject("bench_1").getInt("keep") == 1;
@@ -121,7 +156,16 @@ public final class MissionPreviewTest {
         assert !slots.has("0") && !slots.has("1");
         assert slots.getInt("2") == 0 && slots.getInt("3") == 1;
         JSONArray chapter = new JSONArray(settings.getString("world_map_chapters_config_v1_10_0"));
-        assert chapter.getJSONObject(0).getJSONArray("challengeIds").toString().equals("[0,1]");
+        assert chapter.getJSONObject(0).getJSONArray("challengeIds").toString().equals("[0,1,2,3,4,5,6]");
+        JSONArray complete = new JSONArray();
+        for (int i = 0; i < 20; ++i) {
+            assert MissionPreview.firstMission(complete) == i / 7 * 7;
+            complete.put(new JSONObject().put("challengeId", i).put("rating", 1));
+        }
+        assert MissionPreview.firstMission(complete) == 14;
+        MissionPreview.configurePage(config, 14);
+        slots = new JSONObject(settings.getString("world_map_challenge_slots_config_v1_10_0"));
+        assert slots.getInt("2") == 14 && slots.getInt("7") == 19 && !slots.has("8");
         JSONObject first = new JSONObject().put("id", 0).put("name", "mission_01").put("minLevel", 8);
         JSONObject second = new JSONObject().put("id", 1).put("name", "mission_02").put("minLevel", 10);
         JSONObject rows = new JSONObject().put("data", new JSONArray().put(first).put(second).put(new JSONObject()));
@@ -132,14 +176,20 @@ public final class MissionPreviewTest {
                 .put("state", new JSONObject().put("parkState", "synthetic"));
         JSONObject other = new JSONObject(map.toString()).put("challengeId", 1);
         JSONObject maps = new JSONObject().put("data", new JSONArray().put(map).put(other).put(new JSONObject()));
+        for (int i = 2; i < MissionPreview.COUNT; ++i) {
+            rows.getJSONArray("data").put(i, new JSONObject().put("id", i)
+                    .put("name", String.format(Locale.ROOT, "mission_%02d", i + 1)));
+            maps.getJSONArray("data").put(i, new JSONObject(other.toString()).put("challengeId", i));
+        }
+        raw = new JSONObject(raw).put("challengesConfig", configBlock).toString();
         JSONObject result = new JSONObject(MissionPreview.adapt(raw,
                 new ByteArrayInputStream(maps.toString().getBytes("UTF-8"))));
         JSONObject scenarios = result.getJSONObject("challengesConfig");
         assert scenarios.getString("checksum").equals("keep");
-        assert scenarios.getJSONArray("data").length() == 2;
+        assert scenarios.getJSONArray("data").length() == MissionPreview.COUNT;
         assert scenarios.getJSONArray("data").getJSONObject(0).getInt("minLevel") == 8;
         assert scenarios.getJSONArray("data").getJSONObject(1).getInt("minLevel") == 10;
-        assert result.getJSONObject("challengeMapsConfig").getJSONArray("data").length() == 2;
+        assert result.getJSONObject("challengeMapsConfig").getJSONArray("data").length() == MissionPreview.COUNT;
         assert result.getInt("home") == 1;
         map.put("challengeId", 4);
         try {

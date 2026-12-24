@@ -35,6 +35,21 @@ def scenery(source):
     return ids
 
 
+def aliases(source, stock):
+    """Follow the template pairs in order, including chained upgrades."""
+    matches = re.findall(r'\bString\[\]\[\]\s+ALIASES\s*=\s*\{(.*?)\}\s*;', source, re.S)
+    if len(matches) != 1:
+        raise ValueError("Expected one preview template list")
+    pairs = re.findall(r'\{\s*"([a-z][a-z0-9_]*)"\s*,\s*"([a-z][a-z0-9_]*)"\s*\}', matches[0])
+    if not pairs or len(pairs) != matches[0].count("{") or len({k for k, _ in pairs}) != len(pairs):
+        raise ValueError("Invalid preview template pairs")
+    added = set()
+    for key, parent in pairs:
+        if key not in stock and (parent in stock or parent in added):
+            added.add(key)
+    return added
+
+
 def templates(prefs, base, extra):
     raw = ET.parse(prefs).findtext("string[@name='UserConfigDataKey']")
     catalog = json.loads(raw or "{}")["buildings_list"]
@@ -126,9 +141,14 @@ def inspect(prefs, apk, only=None):
     extra = scenery(PREVIEW.read_text(encoding="utf-8"))
     with ZipFile(apk) as base:
         standard = templates(prefs, base, extra)
+        derived = aliases(PREVIEW.with_name("MissionTemplates.java").read_text(encoding="utf-8"), standard)
         missions = json.loads(base.read(progression.CHALLENGES))["data"]
         maps = json.loads(base.read(progression.CHALLENGE_MAPS))["data"]
-    return audit(missions, maps, standard, extra, only)
+    report = audit(missions, maps, standard | derived, extra, only)
+    if only is None:
+        report["standard_template_count"] = len(standard)
+        report["preview_alias_ids"] = sorted(derived)
+    return report
 
 
 def main():

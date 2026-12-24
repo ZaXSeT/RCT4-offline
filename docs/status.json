@@ -62,7 +62,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "0.2.6 to 0.2.8 kept the signing key, phone test pending"]
+        ["partial", "Check updates", "0.2.6 to 0.2.9 kept the signing key, phone test pending"]
       ]
     },
     {
@@ -81,7 +81,9 @@
         ["done", "First mission preview", "Three stars and one payout, no duplicate after restart"],
         ["done", "Resume a mission", "Second map kept 808 feet and two stars across a force stop"],
         ["done", "Second mission reward", "Level 16 to 23, both three-star prizes paid once"],
-        ["partial", "Optional scenarios", "Two three-star maps, 48 unplayed. One guest crash on reload"]
+        ["done", "Transfer a mission", "Third park resumed on another emulator after one retry"],
+        ["done", "Third mission reward", "All nine stars recorded, level 23 to 30"],
+        ["partial", "Optional scenarios", "20 map pairs checked, 3 of 50 played to completion"]
       ]
     },
     {

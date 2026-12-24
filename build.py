@@ -342,25 +342,18 @@ def server_sources(tmp, preview):
     if preview:
         hooks = {
             "StarterPond.java": ("ParkCatalog.configure(buildings, shop);",
-                                 "ParkCatalog.configure(buildings, shop);\n        MissionPreview.configure(config);"),
+                                 "ParkCatalog.configure(buildings, shop);\n        MissionPreview.configure(config, OfflineServer.filesDir());"),
             "OfflineServer.java": ("String result = Modules.respond(name, req.fields);",
-                                   'String result = MissionPreview.respond(name, req.fields, Modules::respond);\n        '
-                                   'if ("v2Checksums".equals(name)) result = MissionPreview.adapt(result, '
-                                   'ctx.getAssets().open(MissionPreview.MAPS));\n'
-                                   '        if (!MissionPreview.STARTUP.finished()) {\n'
-                                   '            android.content.SharedPreferences prefs = ctx.getSharedPreferences("rct", 0);\n'
-                                   '            String state = MissionPreview.STARTUP.restore(name, result,\n'
-                                   '                    prefs.getString(MissionPreview.ACTIVE, ""));\n'
-                                   '            if (state != null) prefs.edit().putString(MissionPreview.ACTIVE, state).apply();\n'
-                                   '        }'),
+                                   "String result = MissionBridge.respond(name, req.fields);"),
         }
         for name, (anchor, call) in hooks.items():
             text = sources[name].read_text(encoding="utf-8")
-            if text.count(anchor) != 1 or "MissionPreview." in text:
+            if text.count(anchor) != 1 or "MissionPreview." in text or "MissionBridge." in text:
                 raise ValueError("Unexpected preview hook in " + name)
             sources[name] = tmp / name
             sources[name].write_text(text.replace(anchor, call), encoding="utf-8")
-        sources["MissionPreview.java"] = ROOT / "preview" / "MissionPreview.java"
+        for name in ("MissionPreview.java", "MissionBridge.java", "MissionTransfer.java", "MissionTemplates.java"):
+            sources[name] = ROOT / "preview" / name
     return list(sources.values())
 
 

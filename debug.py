@@ -377,7 +377,7 @@ def guest_log_rows(log, pid):
     state = ("skip", "Guest response log", "No matching guest events available")
     started, warning, sampled, lookup = None, None, False, False
     timings = {}
-    graphics = 0
+    graphics = png_errors = 0
     pending = None
     for line in log.splitlines():
         entry = re.match(r"^\s*\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+(\d+)\s+"
@@ -392,7 +392,7 @@ def guest_log_rows(log, pid):
                     # A recycled PID may have entries from an earlier process.
                     started, warning, pending, sampled, lookup = None, None, None, True, False
                     timings.clear()
-                    graphics = 0
+                    graphics = png_errors = 0
                 elif tag == "am_anr" and fields[2] == GUEST:
                     warning = "Android recorded an ANR for this guest process"
         elif tag == "ActivityManager":
@@ -402,6 +402,8 @@ def guest_log_rows(log, pid):
             pending = (sender, tid) if message.split()[:3] == ["ANR", "in", GUEST] else None
         elif tag == "GrowMobileSDK" and sender == pid and "UnknownHostException" in message:
             lookup = True
+        elif tag == "Guest" and sender == pid and message.startswith("libpng error:"):
+            png_errors += 1
         elif tag == "GFXSTREAM" and sender == pid and re.search(
                 r"\b(?:index|indx) >= CODEC_MAX_VERTEX_ATTRIBUTES\b", message):
             graphics += 1
@@ -431,6 +433,9 @@ def guest_log_rows(log, pid):
             values = [f"{key} {timings[key]:,} ms" for key in keys if key in timings]
             if values:
                 rows.append(("pass", name, ", ".join(values)))
+    if png_errors:
+        rows.append(("warn", "Guest image decoding", f"libpng reported {png_errors} errors in this guest. "
+                     "Check textures and retry from a saved park. Keep the original backup."))
     if graphics:
         rows.append(("warn", "Guest graphics", f"Android logged {graphics:,} invalid vertex attribute calls. "
                      "Check that the display responds after reopening the park."))
@@ -452,7 +457,7 @@ def guest_checks(shell, pid):
 
     audio = sample("dumpsys media.audio_flinger")
     log = sample("logcat -d -v threadtime -b main -b system -b events "
-                 "ParkMusic:I ParkLocal:I GrowMobileSDK:E GFXSTREAM:E am_anr:I am_proc_start:I ActivityManager:E '*:S'")
+                 "ParkMusic:I ParkLocal:I GrowMobileSDK:E Guest:E GFXSTREAM:E am_anr:I am_proc_start:I ActivityManager:E '*:S'")
     if sample("pidof " + GUEST) != pid:
         return unavailable
     return [guest_audio(audio, pid), *guest_log_rows(log, pid)]

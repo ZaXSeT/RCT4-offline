@@ -1,6 +1,7 @@
 """Stage a first-park recovery in a new Armbat emulator profile before first play."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -14,12 +15,24 @@ PROFILE = PARENT + "/com.atari.mobile.rct4m"
 NAMES = ("rct4m_park_1.json", "rct4m_state_1.txt")
 
 
-def stage(adb, serial, source):
+def stage(adb, serial, source, *, mission=None):
     if not re.fullmatch(r"emulator-[0-9]+", serial):
         raise ValueError("Use a dedicated Android emulator.")
-    with source.open("rb") as stream:
-        data = stream.read(backup.LIMIT + 1)
-    folder = backup.prepare_restore(data)
+    names = list(NAMES)
+    if mission is None:
+        with source.open("rb") as stream:
+            data = stream.read(backup.LIMIT + 1)
+        folder = backup.prepare_restore(data)
+    else:
+        data, completed, active, digest = mission
+        folder = backup.prepare_restore(data)
+        extra = {"rct4m_challenges.json": json.dumps(completed, separators=(",", ":"))}
+        if active:
+            extra["rct4m_resume.txt"] = active
+        for name, text in extra.items():
+            with (folder / name).open("xb") as stream:
+                stream.write(text.encode("utf-8"))
+            names.append(name)
 
     def run(*args):
         return subprocess.check_output([adb, "-s", serial, *args], text=True,
@@ -41,6 +54,9 @@ def stage(adb, serial, source):
         if run("shell", guard) != "ready":
             raise RuntimeError("Use a fresh profile with RCT4-Offline.apk in the Armbat folder.")
 
+        if mission is not None and run("shell", f"sha256sum {ROOT}/RCT4-Offline.apk").split()[:1] != [digest]:
+            raise RuntimeError("Use the same preview APK on both emulators.")
+
     check_empty()
     for directory in (ROOT, ROOT + "/android", PARENT):
         if run("shell", f"mkdir -p {directory} && realpath {directory}") != (
@@ -48,7 +64,7 @@ def stage(adb, serial, source):
             raise RuntimeError("Unexpected Armbat storage location.")
     temporary = PARENT + "/." + folder.name
     run("shell", f"mkdir {temporary} && mkdir {temporary}/files")
-    for name in NAMES:
+    for name in names:
         path = folder / name
         target = temporary + "/files/" + name
         run("push", str(path), target)

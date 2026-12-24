@@ -127,6 +127,18 @@ class DebugTests(unittest.TestCase):
                                      "listener 8 ms, textures 1,500 ms, firstPush 27,000 ms")])
         self.assertEqual(len(debug.guest_log_rows(log + "\n" + restart, "5145")), 2)
 
+    def test_guest_image_errors_ignore_other_sessions_and_color_warnings(self):
+        prefix = "12-23 22:03:20.506 5145 5163 E Guest: libpng "
+        log = prefix + "warning: iCCP: known incorrect sRGB profile"
+        self.assertEqual(len(debug.guest_log_rows(log, "5145")), 2)
+        log += "\n" + prefix + "error: bad adaptive filter value private.png"
+        rows = debug.guest_log_rows(log, "5145")
+        self.assertEqual(rows[-1][:2], ("warn", "Guest image decoding"))
+        self.assertNotIn("private.png", str(rows))
+        self.assertEqual(len(debug.guest_log_rows(log, "514")), 2)
+        restart = "12-23 22:03:25.005 812 810 I am_proc_start: [0,5145,12345,dev.armbat:guest]"
+        self.assertEqual(len(debug.guest_log_rows(log + "\n" + restart, "5145")), 2)
+
     def test_music_events_are_scoped_and_ordered(self):
         start = "12-23 22:03:20.506  5145  5145 I ParkMusic: Playing local park music"
         error = "12-23 22:03:20.501  5145  5146 W ParkMusic: Music playback error 1/-21"

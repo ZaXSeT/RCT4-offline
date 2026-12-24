@@ -1,6 +1,8 @@
 package com.atari.mobile.rct4m;
 
 import java.io.*;
+import java.util.ArrayDeque;
+import java.util.regex.Pattern;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -8,6 +10,7 @@ import java.util.zip.ZipFile;
 /** Finish interrupted extraction of cached building sheets, without touching saves. */
 final class TextureCache {
     private static final int MAX_BYTES = 16 * 1024 * 1024;
+    private static final Pattern ENTRY = Pattern.compile("spritesheet[0-9]*\\.png|[a-zA-Z0-9_-]+\\.json");
 
     private static final String[] STARTERS = {"hostel", "ice_cream_stand", "gift_shop", "road_1"};
 
@@ -78,21 +81,36 @@ final class TextureCache {
                         || !folder.equals(folder.getCanonicalFile())) continue;
                 try (ZipFile zip = new ZipFile(pack)) {
                     if (zip.size() > 64) continue;
+                    String prefix = dir + "/";
+                    ArrayDeque<ZipEntry> pending = new ArrayDeque<>();
                     java.util.Enumeration<? extends ZipEntry> items = zip.entries();
                     while (items.hasMoreElements()) {
                         ZipEntry item = items.nextElement();
                         String name = item.getName();
-                        if (!name.matches(dir + "/(spritesheet[0-9]*\\.png|[a-zA-Z0-9_-]+\\.json)"))
+                        if (!name.startsWith(prefix) || !ENTRY.matcher(name).region(prefix.length(), name.length()).matches())
                             continue;
-                        File sheet = new File(root, name);
-                        // A complete cache needs only a size check. Keep the
-                        // canonical-path guard before any repair or directory write.
                         long size = item.getSize();
-                        if (size <= 0 || size > remaining || size > MAX_BYTES || size <= sheet.length()
-                                || !sheet.equals(sheet.getCanonicalFile())) continue;
+                        if (size > 0 && size <= new File(root, name).length()) continue;
+                        // Some archives list the atlas before its images. Never
+                        // expose new descriptors while a sheet is still missing.
+                        if (name.endsWith(".png")) pending.addFirst(item);
+                        else pending.addLast(item);
+                    }
+                    boolean imagesReady = true;
+                    for (ZipEntry item : pending) {
+                        boolean image = item.getName().endsWith(".png");
+                        if (!image && !imagesReady) break;
+                        File sheet = new File(root, item.getName());
+                        long size = item.getSize();
+                        if (size <= 0 || size > remaining || size > MAX_BYTES
+                                || !sheet.equals(sheet.getCanonicalFile())) {
+                            if (image) imagesReady = false;
+                            continue;
+                        }
                         if (!folder.isDirectory() && !folder.mkdir()) break;
                         remaining -= size;
                         if (repair(sheet, zip, item)) repaired++;
+                        else if (image) imagesReady = false;
                     }
                 }
             } catch (IOException ignored) {
