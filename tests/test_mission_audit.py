@@ -38,6 +38,23 @@ class MissionAuditTests(unittest.TestCase):
     def report(self, only=None):
         return ma.audit(self.missions, self.maps, self.standard, self.extra, only)
 
+    def test_counts_road_overlays_without_unlocking_maps_or_counting_flowers(self):
+        state = self.maps[4]["state"]
+        park = json.loads(state["parkState"])
+        park["buildings_data"][1]["serviceable_data"] = {"level": 0}
+        park["buildings_data"].extend([placement("road_1_5", 5), placement("trash_1", 5),
+                                       placement("trash_2", 5), placement("puke_1", 7)])
+        self.standard.add("road_1_5")
+        state["parkState"] = json.dumps(park)
+        result = self.report()
+        self.assertEqual(result["litter_placements"], 3)
+        self.assertEqual(result["litter_on_roads"], 2)
+        self.assertEqual(result["missions_with_litter"], 1)
+        self.assertEqual(result["unlisted_non_litter_ids"], 1)
+        self.assertNotIn(4, result["covered_starting_layout_ids"])
+        self.assertEqual(self.report(4)["litter_on_roads"], 2)
+        self.assertNotIn("ownerCell", json.dumps(result))
+
     def test_registry_uses_only_preview_literal_ids(self):
         self.assertEqual(ma.scenery('String[] SCENERY = { "red",\n "green_2", };'), {"red", "green_2"})
         self.assertIn("flower_pot", ma.scenery(ma.PREVIEW.read_text(encoding="utf-8")))

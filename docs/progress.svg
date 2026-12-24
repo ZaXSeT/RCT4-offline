@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="2411" viewBox="0 0 920 2411" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="2492" viewBox="0 0 920 2492" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 93%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 57%, Android installer preview 88%, Gameplay without microtransactions 84%, Windows / EXE 0%</desc>
+<desc id="desc">Playable park 93%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 56%, Android installer preview 88%, Gameplay without microtransactions 86%, Windows / EXE 0%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
@@ -94,11 +94,11 @@
 <circle cx="52" cy="1060" r="6" fill="#3fb950"/>
 <text x="68" y="1065" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Backup and recovery</text>
 <text x="876" y="1065" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Two parks restored and played in fresh Android 17 emulators</text>
-<rect x="24" y="1113" width="872" height="280" rx="9" fill="#161b22" stroke="#30363d"/>
+<rect x="24" y="1113" width="872" height="307" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="1146" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android compatibility</text>
-<text x="876" y="1146" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">57%</text>
+<text x="876" y="1146" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">56%</text>
 <rect x="44" y="1159" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1159" width="475.43" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="1159" width="468.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="1194" r="6" fill="#3fb950"/>
 <text x="68" y="1199" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Local APK build</text>
 <text x="876" y="1199" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signed package verified with APK Signature Schemes v1 to v3</text>
@@ -115,99 +115,108 @@
 <text x="68" y="1307" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
 <text x="876" y="1307" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Queues reloaded, startup warnings under load need follow-up</text>
 <circle cx="52" cy="1329" r="6" fill="#d29922"/>
-<text x="68" y="1334" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
-<text x="876" y="1334" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
+<text x="68" y="1334" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Mission graphics</text>
+<text x="876" y="1334" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Two rides visible after repair, Armbat still closes at times</text>
 <circle cx="52" cy="1356" r="6" fill="#d29922"/>
-<text x="68" y="1361" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
-<text x="876" y="1361" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 3 coaster runs in Armbat, phone recovery untested</text>
-<rect x="24" y="1409" width="872" height="199" rx="9" fill="#161b22" stroke="#30363d"/>
-<text x="44" y="1442" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android installer preview</text>
-<text x="876" y="1442" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">88%</text>
-<rect x="44" y="1455" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1455" width="728.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
-<circle cx="52" cy="1490" r="6" fill="#3fb950"/>
-<text x="68" y="1495" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build without game files</text>
-<text x="876" y="1495" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 30 patch records and no bundled game or expansion</text>
+<text x="68" y="1361" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Browser controls</text>
+<text x="876" y="1361" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Remote tap opened the marketplace, phone test pending</text>
+<circle cx="52" cy="1383" r="6" fill="#d29922"/>
+<text x="68" y="1388" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">64-bit-only gameplay</text>
+<text x="876" y="1388" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Level 3 coaster runs in Armbat, phone recovery untested</text>
+<rect x="24" y="1436" width="872" height="199" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="1469" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Android installer preview</text>
+<text x="876" y="1469" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">88%</text>
+<rect x="44" y="1482" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="1482" width="728.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="1517" r="6" fill="#3fb950"/>
-<text x="68" y="1522" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check the input</text>
-<text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Unsupported APK rejected on Android 17 in airplane mode</text>
+<text x="68" y="1522" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Build without game files</text>
+<text x="876" y="1522" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 30 patch records and no bundled game or expansion</text>
 <circle cx="52" cy="1544" r="6" fill="#3fb950"/>
-<text x="68" y="1549" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Export a signed APK</text>
-<text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
-<circle cx="52" cy="1571" r="6" fill="#d29922"/>
-<text x="68" y="1576" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
-<text x="876" y="1576" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.6 to 0.2.9 kept the signing key, phone test pending</text>
-<rect x="24" y="1624" width="872" height="523" rx="9" fill="#161b22" stroke="#30363d"/>
-<text x="44" y="1657" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
-<text x="876" y="1657" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">84%</text>
-<rect x="44" y="1670" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="1670" width="702.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
-<circle cx="52" cy="1705" r="6" fill="#3fb950"/>
-<text x="68" y="1710" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
-<text x="876" y="1710" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
+<text x="68" y="1549" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check the input</text>
+<text x="876" y="1549" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Unsupported APK rejected on Android 17 in airplane mode</text>
+<circle cx="52" cy="1571" r="6" fill="#3fb950"/>
+<text x="68" y="1576" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Export a signed APK</text>
+<text x="876" y="1576" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
+<circle cx="52" cy="1598" r="6" fill="#d29922"/>
+<text x="68" y="1603" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
+<text x="876" y="1603" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.6 to 0.2.9 kept the signing key, phone test pending</text>
+<rect x="24" y="1651" width="872" height="577" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="1684" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
+<text x="876" y="1684" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">86%</text>
+<rect x="44" y="1697" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
+<rect x="44" y="1697" width="716.44" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="1732" r="6" fill="#3fb950"/>
-<text x="68" y="1737" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Remove purchase catalog</text>
-<text x="876" y="1737" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Billing disabled, all three offers removed, 22 layouts verified</text>
+<text x="68" y="1737" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Economy inventory</text>
+<text x="876" y="1737" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 63 of 127 live building entries had ticket costs</text>
 <circle cx="52" cy="1759" r="6" fill="#3fb950"/>
-<text x="68" y="1764" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Restore shop filters</text>
-<text x="876" y="1764" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Six populated tabs tested in Food &amp; Biz and Decorations</text>
-<circle cx="52" cy="1786" r="6" fill="#d29922"/>
-<text x="68" y="1791" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check purchase prompts</text>
-<text x="876" y="1791" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - No timed offers or payments in level 8 and 84 test saves</text>
+<text x="68" y="1764" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Remove purchase catalog</text>
+<text x="876" y="1764" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Billing disabled, all three offers removed, 22 layouts verified</text>
+<circle cx="52" cy="1786" r="6" fill="#3fb950"/>
+<text x="68" y="1791" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Restore shop filters</text>
+<text x="876" y="1791" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Six populated tabs tested in Food &amp; Biz and Decorations</text>
 <circle cx="52" cy="1813" r="6" fill="#d29922"/>
-<text x="68" y="1818" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
-<text x="876" y="1818" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 500 coins and 15 tickets verified at levels 2, 3, 4, 8 and 84</text>
-<circle cx="52" cy="1840" r="6" fill="#3fb950"/>
-<text x="68" y="1845" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check prices</text>
-<text x="876" y="1845" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 49 shop cards, 28 track prices and three add-ons audited</text>
+<text x="68" y="1818" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check purchase prompts</text>
+<text x="876" y="1818" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - No timed offers or payments in level 8 and 84 test saves</text>
+<circle cx="52" cy="1840" r="6" fill="#d29922"/>
+<text x="68" y="1845" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Replace paid rewards</text>
+<text x="876" y="1845" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 500 coins and 15 tickets verified at levels 2, 3, 4, 8 and 84</text>
 <circle cx="52" cy="1867" r="6" fill="#3fb950"/>
-<text x="68" y="1872" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check level 84</text>
-<text x="876" y="1872" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Test park rose from 44,649 to 44,654 XP after one bush</text>
-<circle cx="52" cy="1894" r="6" fill="#d29922"/>
-<text x="68" y="1899" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Balance the economy</text>
-<text x="876" y="1899" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 84 XP rows, regular play tested through level 4</text>
+<text x="68" y="1872" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check prices</text>
+<text x="876" y="1872" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 49 shop cards, 28 track prices and three add-ons audited</text>
+<circle cx="52" cy="1894" r="6" fill="#3fb950"/>
+<text x="68" y="1899" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check level 84</text>
+<text x="876" y="1899" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Test park rose from 44,649 to 44,654 XP after one bush</text>
 <circle cx="52" cy="1921" r="6" fill="#d29922"/>
-<text x="68" y="1926" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
-<text x="876" y="1926" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 59 objects reloaded on Android 17, phone upgrade pending</text>
-<circle cx="52" cy="1948" r="6" fill="#3fb950"/>
-<text x="68" y="1953" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Ride ratings</text>
-<text x="876" y="1953" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 12 attractions and four materials, Octopus Ride rated 6</text>
+<text x="68" y="1926" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Balance the economy</text>
+<text x="876" y="1926" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 84 XP rows, regular play tested through level 4</text>
+<circle cx="52" cy="1948" r="6" fill="#d29922"/>
+<text x="68" y="1953" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Protect existing parks</text>
+<text x="876" y="1953" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 59 objects reloaded on Android 17, phone upgrade pending</text>
 <circle cx="52" cy="1975" r="6" fill="#3fb950"/>
-<text x="68" y="1980" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">First mission preview</text>
-<text x="876" y="1980" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Three stars and one payout, no duplicate after restart</text>
+<text x="68" y="1980" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Ride ratings</text>
+<text x="876" y="1980" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 12 attractions and four materials, Octopus Ride rated 6</text>
 <circle cx="52" cy="2002" r="6" fill="#3fb950"/>
-<text x="68" y="2007" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Resume a mission</text>
-<text x="876" y="2007" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Second map kept 808 feet and two stars across a force stop</text>
+<text x="68" y="2007" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">First mission preview</text>
+<text x="876" y="2007" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Three stars and one payout, no duplicate after restart</text>
 <circle cx="52" cy="2029" r="6" fill="#3fb950"/>
-<text x="68" y="2034" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Second mission reward</text>
-<text x="876" y="2034" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Level 16 to 23, both three-star prizes paid once</text>
+<text x="68" y="2034" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Resume a mission</text>
+<text x="876" y="2034" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Second map kept 808 feet and two stars across a force stop</text>
 <circle cx="52" cy="2056" r="6" fill="#3fb950"/>
-<text x="68" y="2061" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Transfer a mission</text>
-<text x="876" y="2061" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Third park resumed on another emulator after one retry</text>
+<text x="68" y="2061" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Second mission reward</text>
+<text x="876" y="2061" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Level 16 to 23, both three-star prizes paid once</text>
 <circle cx="52" cy="2083" r="6" fill="#3fb950"/>
-<text x="68" y="2088" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Third mission reward</text>
-<text x="876" y="2088" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - All nine stars recorded, level 23 to 30</text>
-<circle cx="52" cy="2110" r="6" fill="#d29922"/>
-<text x="68" y="2115" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Optional scenarios</text>
-<text x="876" y="2115" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 20 map pairs checked, 3 of 50 played to completion</text>
-<rect x="24" y="2163" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
-<text x="44" y="2196" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Windows / EXE</text>
-<text x="876" y="2196" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">0%</text>
-<rect x="44" y="2209" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<circle cx="52" cy="2244" r="6" fill="#6e7681"/>
-<text x="68" y="2249" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Runtime feasibility</text>
-<text x="876" y="2249" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test the ARM32 client on Windows x64 offline</text>
-<circle cx="52" cy="2271" r="6" fill="#6e7681"/>
-<text x="68" y="2276" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Desktop launcher</text>
-<text x="876" y="2276" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Open a park from RCT4 Offline.exe using a local base</text>
-<circle cx="52" cy="2298" r="6" fill="#6e7681"/>
-<text x="68" y="2303" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Mouse and keyboard</text>
-<text x="876" y="2303" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, pan, zoom and edit a coaster with desktop controls</text>
+<text x="68" y="2088" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Transfer a mission</text>
+<text x="876" y="2088" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Third park resumed on another emulator after one retry</text>
+<circle cx="52" cy="2110" r="6" fill="#3fb950"/>
+<text x="68" y="2115" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Third mission reward</text>
+<text x="876" y="2115" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - All nine stars recorded, level 23 to 30</text>
+<circle cx="52" cy="2137" r="6" fill="#3fb950"/>
+<text x="68" y="2142" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Mission shop filters</text>
+<text x="876" y="2142" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - All 20 live missions match the standard offline rules</text>
+<circle cx="52" cy="2164" r="6" fill="#3fb950"/>
+<text x="68" y="2169" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Fourth mission reward</text>
+<text x="876" y="2169" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Level 30 to 38, 12 stars and no repeat payout on restart</text>
+<circle cx="52" cy="2191" r="6" fill="#d29922"/>
+<text x="68" y="2196" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Optional scenarios</text>
+<text x="876" y="2196" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 20 map pairs checked, 4 of 50 played to completion</text>
+<rect x="24" y="2244" width="872" height="226" rx="9" fill="#161b22" stroke="#30363d"/>
+<text x="44" y="2277" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Windows / EXE</text>
+<text x="876" y="2277" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">0%</text>
+<rect x="44" y="2290" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
 <circle cx="52" cy="2325" r="6" fill="#6e7681"/>
-<text x="68" y="2330" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
-<text x="876" y="2330" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Import a park and verify offline earnings after restart</text>
+<text x="68" y="2330" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Runtime feasibility</text>
+<text x="876" y="2330" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test the ARM32 client on Windows x64 offline</text>
 <circle cx="52" cy="2352" r="6" fill="#6e7681"/>
-<text x="68" y="2357" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Windows preview</text>
-<text x="876" y="2357" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Clean PC install, update, save retention and checksums</text>
+<text x="68" y="2357" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Desktop launcher</text>
+<text x="876" y="2357" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Open a park from RCT4 Offline.exe using a local base</text>
+<circle cx="52" cy="2379" r="6" fill="#6e7681"/>
+<text x="68" y="2384" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Mouse and keyboard</text>
+<text x="876" y="2384" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Build, pan, zoom and edit a coaster with desktop controls</text>
+<circle cx="52" cy="2406" r="6" fill="#6e7681"/>
+<text x="68" y="2411" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Save and resume</text>
+<text x="876" y="2411" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Import a park and verify offline earnings after restart</text>
+<circle cx="52" cy="2433" r="6" fill="#6e7681"/>
+<text x="68" y="2438" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Windows preview</text>
+<text x="876" y="2438" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Clean PC install, update, save retention and checksums</text>
 </g>
 </svg>

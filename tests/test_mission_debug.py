@@ -8,6 +8,21 @@ import mission_debug as tool
 
 
 class MissionDebugTests(unittest.TestCase):
+    def test_texture_sizes_work_with_guest_closed_and_reject_unreadable_output(self):
+        for raw, expected in [(b"302\n15\n", 0), (b"302\r\n0\r\n", 1),
+                              (b"", 1), (b"private-path\n", 1)]:
+            with patch.object(tool.subprocess, "check_output", return_value=raw) as shell, \
+                    patch.object(tool, "inspect_preview") as inspect, \
+                    redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as errors:
+                self.assertEqual(tool.main(["--serial", "test", "--textures-only"]), expected)
+                inspect.assert_not_called()
+                self.assertIn("-printf", shell.call_args.args[0][-1])
+                self.assertNotIn("private-path", output.getvalue() + errors.getvalue())
+
+    def test_texture_sizes_never_skip_an_expected_mission_check(self):
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            tool.main(["--serial", "test", "--textures-only", "--expect-completed", "none"])
+
     def setUp(self):
         self.health = {"ready": True, "service": "park-local", "package": "com.atari.mobile.rct4m"}
         self.select([7, 0])

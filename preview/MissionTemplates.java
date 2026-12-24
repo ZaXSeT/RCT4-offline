@@ -21,6 +21,11 @@ final class MissionTemplates {
         {"centrifuge_up", "centrifuge"}
     };
 
+    static boolean isAlias(String id) {
+        for (String[] pair : ALIASES) if (pair[0].equals(id)) return true;
+        return false;
+    }
+
     private static boolean compatible(String id, JSONObject item) {
         if (item == null || !id.equals(item.optString("id"))) return false;
         String type;

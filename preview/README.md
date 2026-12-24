@@ -52,6 +52,37 @@ An Android 17 test restored a level 23 home park with two three-star results. Mi
 
 A fresh emulator running the same APK read the identical 156,545-byte mission state. The home park retained all 60 objects, 146,727 coins, 5,159 XP and 1,265 tickets. The first attempt to resume stopped with a PNG decoding error in Armbat. On relaunch, the Octopus Ride was in place, the clock had advanced, and 20,000 coins remained in the mission. Two more Octopus Rides and a Ferris Wheel brought the park to $125,050. The map and local server recorded three stars for each of the first three missions. The home park reached level 30 with 7,759 XP and 1,375 tickets. The balance rose from 175,292 to 175,360 on the next launch, matching only the 68 coins earned in 64 seconds away. The exported record showed all three results and no active mission.
 
+## Mission shops and building graphics
+
+The first 20 live missions now match the standard offline configuration, including shop filters, objectives and rewards. Earlier previews counted scenery and upgraded rides already on the map as items the player could buy. That disabled the shop filter cleanup on all 20 maps. The preview now uses the original catalog for these checks while retaining the extra objects for rendering.
+
+The fourth mission exposed an interrupted download. The cache held a zero-byte image for a decorative car. The updated preview restored the 2,226,581-byte image from its local pack. Its SHA-256 matched the archived file. A second test moved the local Pirate Ship and Chain Carousel packs to a backup folder. The game rebuilt all three numbered sheets byte for byte. Some packs start at sheet 2. The preview supplies their missing early descriptors so the client can find the original images. It leaves existing descriptors intact.
+
+To check the cache after a crash, run the following even if Armbat is closed. The debugger reads file sizes only. A clean result cannot establish that every required image is present or renders correctly.
+
+```powershell
+py -3 mission_debug.py --adb $adb --serial emulator-5586 --textures-only
+```
+
+For a complete comparison of the 20 live missions, use the running preview, the standard PC build and the matching private base. The APK and billing checks apply to the standard file. The live comparison checks the preview.
+
+```powershell
+py -3 audit_progression.py path/to/rct.xml --json-jar $jsonJar --base $base --apk build/RCT4-Offline.apk --adb $adb --serial emulator-5586 --preview-count 20
+```
+
+## Fourth mission on Android 17
+
+Build a Pirate Ship and four Chain Carousels. This test spent 10,000 of the 65,000 starting coins. Armbat closed while the fourth ride was under construction. After reopening the game, the balance was still 57,000 coins. The goal briefly showed **0/5**. Tapping the green check over the finished ride brought the count back to **4/5**. Claiming the last ride completed the goal at **5/5**.
+
+The World Map and the local server both showed three stars for each of the first four missions. Returning to the home park awarded 4,000 XP, 30,000 coins and five tickets. Eight level rewards added another 4,000 coins and 120 tickets. The mission backup showed four completed missions and no active mission.
+
+| Home park | Level | XP | Coins | Tickets | Objects | Water tiles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| After the rewards | 38 | 11,759 | 211,848 | 1,500 | 60 | 12 |
+| After a cold start | 38 | 11,759 | 211,874 | 1,500 | 60 | 12 |
+
+The 26 additional coins matched 26 seconds of offline income. The purchase count stayed at zero. All 105 cached building images had data, but the graphics thread can still crash. To save an unfinished mission, return to the World Map and look for **in progress** before closing the app.
+
 ## Inspect or transfer a mission
 
 The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first group appeared on Android 17. The two later groups have automated configuration tests only.
@@ -59,7 +90,7 @@ The preview returns 20 mission and map pairs. It shows at most seven on the Worl
 Use the emulator's actual serial in place of the example below. The mission debugger only reads data. Omit `--expect-completed` to see the saved results without an expectation.
 
 ```powershell
-py -3 mission_debug.py --adb $adb --serial emulator-5586 --expect-count 20 --expect-completed 0:3,1:3
+py -3 mission_debug.py --adb $adb --serial emulator-5586 --expect-count 20 --expect-completed 0:3,1:3,2:3,3:3
 py -3 mission_backup.py export --adb $adb --serial emulator-5586
 ```
 
@@ -84,4 +115,4 @@ py -3 mission_audit.py path/to/rct.xml --base $base --summary
 py -3 mission_audit.py path/to/rct.xml --base $base --mission 2
 ```
 
-IDs start at zero. The first 20 layouts have their required templates. The remaining 30 reference 23 unavailable building types. Fourteen of those maps also reference three unavailable coaster or transport types. Availability checks cannot verify paths, textures, income or rewards. Only three maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.
+IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only three maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.

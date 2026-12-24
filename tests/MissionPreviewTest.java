@@ -124,7 +124,36 @@ public final class MissionPreviewTest {
         }
     }
 
+    private static void testTextureList() {
+        String[] starter = {"hostel", "ice_cream_stand", "gift_shop", "road_1"};
+        List<String> packs = Arrays.asList(MissionPreview.texturePacks(starter));
+        assert packs.subList(0, 4).equals(Arrays.asList(starter));
+        assert packs.size() == new HashSet<>(packs).size();
+        for (String id : packs) assert id.matches("[a-z0-9_]{1,48}");
+        for (String id : new String[]{"fancy_retro_car_1", "bench_2", "bush_2", "asian_restaurant",
+                "bump_cars_up", "hostel_luxury", "chain_carousel", "pirate_ship", "hotdog_stand",
+                "photo_booth"}) assert packs.contains(id);
+    }
+
+    private static void testShopCatalog() throws Exception {
+        JSONObject catalog = new JSONObject();
+        for (String id : new String[]{"bush", "water_id", "chain_carousel", "custom_ride",
+                                      "flag_1", "centrifuge", "centrifuge_up"})
+            catalog.put(id, new JSONObject().put("id", id).put("asset_path", id));
+        String original = catalog.toString();
+        JSONObject stock = MissionPreview.shopCatalog(catalog);
+        assert stock.length() == 4 && stock.has("bush") && stock.has("water_id");
+        assert stock.has("chain_carousel") && stock.has("custom_ride");
+        assert !stock.has("flag_1") && !stock.has("centrifuge") && !stock.has("centrifuge_up");
+        assert catalog.toString().equals(original);
+        assert MissionPreview.shopCatalog(stock).toString().equals(stock.toString());
+        catalog.getJSONObject("flag_1").put("asset_path", "another");
+        assert MissionPreview.shopCatalog(catalog) == catalog;
+    }
+
     public static void main(String[] args) throws Exception {
+        testTextureList();
+        testShopCatalog();
         testTransfer();
         testStartup();
         testHistory();

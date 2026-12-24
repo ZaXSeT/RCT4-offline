@@ -236,6 +236,27 @@ class ProgressionTests(unittest.TestCase):
 class LiveScenarioTests(unittest.TestCase):
     HEALTH = {"service": "park-local", "ready": True, "package": "com.atari.mobile.rct4m"}
 
+    def test_preview_matches_entire_prefix_and_rejects_extra_shop_choices(self):
+        goal = [{"build": {"chain_carousel": 2}}]
+        row = {"id": 0, "goals": goal, "shop_config": {"attractions": {"buildings_list": ["chain_carousel"]}}}
+        bad = {**row, "shop_config": {"attractions": {"buildings_list": ["chain_carousel", "private-id"]}}}
+        expected = [row, {"id": 1}]
+        for rows, ok in [([row], True), ([bad], False), (expected, False), ([], False)]:
+            response = {"status": "OK", "challengesConfig": {"data": rows}}
+            with patch.object(audit.backup, "_forward") as forward:
+                forward.return_value.__enter__.return_value = (None, Mock(side_effect=[self.HEALTH, response]))
+                report = audit.live_scenarios("adb", "serial", expected, preview_count=1)
+                self.assertIs(report["matches_expected"], ok)
+                self.assertNotIn("private-id", json.dumps(report))
+
+    def test_preview_rejects_the_normal_response_and_invalid_counts(self):
+        response = {"status": "OK", "challengesConfig": {"data": {"data": [{"id": 0}]}}}
+        for count in [1, 2, 0, True]:
+            with patch.object(audit.backup, "_forward") as forward:
+                forward.return_value.__enter__.return_value = (None, Mock(side_effect=[self.HEALTH, response]))
+                with self.assertRaises(RuntimeError if count == 1 and type(count) is int else ValueError):
+                    audit.live_scenarios("adb", "serial", [{"id": 0}], preview_count=count)
+
     def test_live_response_compares_only_the_challenge_array(self):
         expected = [{"id": 2, "goals": [{"build": {"ride": 2}}]}, {"id": 3, "minLevel": 18}]
         for rows, mismatches in ((expected, []), ([{"id": "secret"}, expected[1]], [2]),

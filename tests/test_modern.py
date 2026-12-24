@@ -20,6 +20,15 @@ class ModernTests(unittest.TestCase):
             self.assertTrue(all(p.is_file() for p in preview))
             self.assertIn("MissionPreview.", (root / "StarterPond.java").read_text(encoding="utf-8"))
             self.assertIn("MissionBridge.", (root / "OfflineServer.java").read_text(encoding="utf-8"))
+            scenarios = (root / "ParkScenarios.java").read_text(encoding="utf-8")
+            self.assertIn("MissionPreview.shopCatalog(catalog)", scenarios)
+            self.assertIn("boolean trim = standardCatalog(stock);", scenarios)
+            self.assertLess(scenarios.index("if (trim) catalog = stock;"),
+                            scenarios.index("changed |= objectives("))
+            cache = (root / "TextureCache.java").read_text(encoding="utf-8")
+            self.assertIn("String[] PACKS = MissionPreview.texturePacks(STARTERS);", cache)
+            self.assertEqual(cache.count("for (String dir : PACKS)"), 2)
+            self.assertIn("for (String dir : STARTERS)", cache)
 
     def test_offline_map_only_skips_ship_prompt(self):
         addr = 0x46C224

@@ -32,6 +32,41 @@ public class RecoverTest {
 
 @unittest.skipUnless(shutil.which("javac") and shutil.which("java"), "JDK required")
 class TextureCacheTest(unittest.TestCase):
+    def test_preview_numbered_atlases_require_matching_metadata_and_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "Bundle/Tycoon/Textures/buildings"
+            (folder / "buildings_0_v16").mkdir(parents=True)
+            # Exercise the same pack selection as a preview with synthetic names.
+            source = (ROOT / "src/TextureCache.java").read_text(encoding="utf-8")
+            source = source.replace("String[] PACKS = STARTERS;",
+                                    'String[] PACKS = {"ride", "missing", "empty", "hostel"};')
+            cache = root / "TextureCache.java"
+            cache.write_text(source, encoding="utf-8")
+            for key in ("ride", "missing", "empty", "hostel"):
+                with ZipFile(root / (key + "_high.zip"), "w") as archive:
+                    archive.writestr(key + "/" + key + ".json", b"descriptor")
+                    for index in (2, 3):
+                        stem = key + "/spritesheet" + str(index)
+                        archive.writestr(stem + ".json", f"atlas-{index}".encode())
+                        if key == "missing" and index == 3:
+                            continue
+                        archive.writestr(stem + ".png", b"" if key == "empty" else b"image")
+            harness = root / "RecoverTest.java"
+            harness.write_text(HARNESS)
+            subprocess.run(["javac", "--release", "8", "-d", tmp, cache, harness], check=True)
+            command = ["java", "-cp", tmp, "com.atari.mobile.rct4m.RecoverTest", tmp, "prepare"]
+            self.assertEqual(subprocess.check_output(command).strip(), b"7/0")
+            self.assertEqual(subprocess.check_output(command).strip(), b"0/0")
+            self.assertEqual([p.name for p in folder.glob("*.zip")], ["ride.zip"])
+            self.assertEqual((folder / "ride/spritesheet3.png").read_bytes(), b"image")
+            self.assertFalse((folder / "ride/spritesheet.png").exists())
+            self.assertEqual((folder / "ride/spritesheet.json").read_bytes(), b"atlas-2")
+            self.assertEqual((folder / "ride/spritesheet1.json").read_bytes(), b"atlas-3")
+            (folder / "ride/spritesheet.json").write_bytes(b"custom")
+            self.assertEqual(subprocess.check_output(command).strip(), b"0/0")
+            self.assertEqual((folder / "ride/spritesheet.json").read_bytes(), b"custom")
+
     def test_broken_image_does_not_publish_an_atlas_before_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

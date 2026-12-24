@@ -7,10 +7,28 @@ import sys
 from uuid import uuid4
 
 import backup
+from restore_armbat import PROFILE
 
 
 class InvalidPreview(Exception):
     """A diagnostic message that contains no device-supplied strings."""
+
+
+def check_images(adb, serial):
+    """Inspect file sizes only. This also works after the graphics thread exits."""
+    command = (f"cd {PROFILE}/files/Bundle/Tycoon/Textures/buildings && "
+               "find . -mindepth 2 -maxdepth 2 -type f -name 'spritesheet*.png' -printf '%s\\n'")
+    sizes = subprocess.check_output([adb, "-s", serial, "shell", command], timeout=20,
+                                    stderr=subprocess.DEVNULL).splitlines()
+    if not sizes or any(not re.fullmatch(rb"[0-9]{1,12}", size) for size in sizes):
+        raise InvalidPreview("No readable Armbat image sizes. Check the profile and local file access.")
+    empty = sum(int(size) == 0 for size in sizes)
+    print(f"Building image sheets {len(sizes)}, empty files {empty}")
+    if empty:
+        print("FAIL Wait for extraction to finish. Reopen the preview to retry recovery and check again.")
+        return False
+    print("PASS No empty sheets found. Missing files and decoding errors still need separate checks.")
+    return True
 
 
 def expected_ratings(value):
@@ -128,13 +146,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True, help="ADB serial for the running test profile")
     parser.add_argument("--adb", default="adb", help="Path to ADB")
+    parser.add_argument("--textures-only", action="store_true",
+                        help="Only check Armbat for empty building images, even after a crash")
     parser.add_argument("--expect-count", type=int, metavar="1..50", help="Expected number of selected missions")
     parser.add_argument("--expect-completed", type=expected_ratings, metavar="ID[:STARS],...",
                         help="Exact history, e.g. 0:3,4:2 or 0,4. Use none for empty history.")
     args = parser.parse_args(argv)
     if args.expect_count is not None and not 1 <= args.expect_count <= 50:
         parser.error("--expect-count must be between 1 and 50")
+    if args.textures_only and (args.expect_count is not None or args.expect_completed is not None):
+        parser.error("--textures-only cannot check mission counts or results")
     try:
+        if args.textures_only:
+            return 0 if check_images(args.adb, args.serial) else 1
         summary = inspect_preview(args.adb, args.serial)
     except InvalidPreview as error:
         print("FAIL", error, file=sys.stderr)

@@ -13,9 +13,37 @@ final class TextureCache {
     private static final Pattern ENTRY = Pattern.compile("spritesheet[0-9]*\\.png|[a-zA-Z0-9_-]+\\.json");
 
     private static final String[] STARTERS = {"hostel", "ice_cream_stand", "gift_shop", "road_1"};
+    private static final String[] PACKS = STARTERS;
 
     interface Generator {
         byte[] create(File textures, String filename) throws IOException;
+    }
+
+    private static boolean complete(ZipFile archive, String dir) {
+        if (archive.size() > 64) return false;
+        String prefix = dir + "/";
+        String id = "road_1".equals(dir) ? "road_1_0" : dir;
+        if (!present(archive, prefix + id + ".json")) return false;
+        // The starter views use the unnumbered sheet. Some mission rides
+        // instead start at sheet 2 and reference more than one atlas.
+        boolean found = false;
+        java.util.Enumeration<? extends ZipEntry> entries = archive.entries();
+        while (entries.hasMoreElements()) {
+            String name = entries.nextElement().getName();
+            if (!name.startsWith(prefix + "spritesheet")) continue;
+            String suffix = name.substring(prefix.length());
+            if (!suffix.matches("spritesheet[0-9]*\\.(png|json)")) continue;
+            String stem = name.substring(0, name.lastIndexOf('.'));
+            if (!present(archive, stem + ".png") || !present(archive, stem + ".json")) return false;
+            found = true;
+        }
+        return found && (!java.util.Arrays.asList(STARTERS).contains(dir)
+                || present(archive, prefix + "spritesheet.png"));
+    }
+
+    private static boolean present(ZipFile archive, String name) {
+        ZipEntry entry = archive.getEntry(name);
+        return entry != null && entry.getSize() > 0 && entry.getSize() <= MAX_BYTES;
     }
 
     // If a guest still has download flags but lost its cache, the client never
@@ -26,7 +54,7 @@ final class TextureCache {
         File source = new File(root, "buildings_0_v16");
         if (!source.equals(source.getCanonicalFile()) || !source.isDirectory()) return 0;
         boolean created = false;
-        for (String dir : STARTERS) {
+        for (String dir : PACKS) {
             File pack = new File(root, dir + ".zip");
             if (pack.exists() || !pack.equals(pack.getCanonicalFile())) continue;
             try {
@@ -39,10 +67,7 @@ final class TextureCache {
                     }
                     // Do not publish a partial archive or an unrelated pack.
                     try (ZipFile archive = new ZipFile(temp)) {
-                        if (archive.size() > 64 || archive.getEntry(dir + "/spritesheet.png") == null
-                                || archive.getEntry(dir + "/spritesheet.json") == null
-                                || archive.getEntry(dir + "/" + dir +
-                                        ("road_1".equals(dir) ? "_0" : "") + ".json") == null) continue;
+                        if (!complete(archive, dir)) continue;
                     }
                     if (!pack.exists() && temp.renameTo(pack)) created = true;
                 } finally {
@@ -70,10 +95,10 @@ final class TextureCache {
         File root = new File(files.getCanonicalFile(), "Bundle/Tycoon/Textures/buildings");
         if (!root.equals(root.getCanonicalFile())) return 0;
         int repaired = 0;
-        // The starter park downloads these individual archives separately from
-        // the versioned, multi-building packs. Never scan or extract other ZIPs.
+        // Only check explicitly selected individual building archives. Never
+        // scan versioned packs or accept arbitrary names from a park save.
         long remaining = 48L * 1024 * 1024;
-        for (String dir : STARTERS) {
+        for (String dir : PACKS) {
             File pack = new File(root, dir + ".zip");
             File folder = new File(root, dir);
             try {
@@ -111,6 +136,30 @@ final class TextureCache {
                         remaining -= size;
                         if (repair(sheet, zip, item)) repaired++;
                         else if (image) imagesReady = false;
+                    }
+                    if (imagesReady && remaining > 0 && !present(zip, prefix + "spritesheet.png")
+                            && folder.isDirectory() && complete(zip, dir)) {
+                        // The legacy loader starts at the unnumbered descriptor.
+                        // Fill missing early indices with descriptors from the
+                        // end. Their metadata still points to the original PNGs.
+                        int first = 1;
+                        while (first <= 8 && !present(zip, prefix + "spritesheet" + first + ".png")) first++;
+                        if (first > 8) continue;
+                        int end = first;
+                        while (end < 8 && present(zip, prefix + "spritesheet" + (end + 1) + ".png")) end++;
+                        int count = Math.min(first, end - first + 1);
+                        for (int i = count - 1; i >= 0; i--) {
+                            String source = prefix + "spritesheet" + (end - count + 1 + i);
+                            File image = new File(root, source + ".png");
+                            ZipEntry atlas = zip.getEntry(source + ".json");
+                            if (atlas.getSize() > remaining || !image.equals(image.getCanonicalFile())
+                                    || image.length() != zip.getEntry(source + ".png").getSize()) break;
+                            File alias = new File(folder, "spritesheet" + (i == 0 ? "" : i) + ".json");
+                            if (alias.exists() || !alias.equals(alias.getCanonicalFile())) continue;
+                            remaining -= atlas.getSize();
+                            if (repair(alias, zip, atlas)) repaired++;
+                            else break;
+                        }
                     }
                 }
             } catch (IOException ignored) {

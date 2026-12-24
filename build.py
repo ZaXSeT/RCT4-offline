@@ -345,6 +345,12 @@ def server_sources(tmp, preview):
                                  "ParkCatalog.configure(buildings, shop);\n        MissionPreview.configure(config, OfflineServer.filesDir());"),
             "OfflineServer.java": ("String result = Modules.respond(name, req.fields);",
                                    "String result = MissionBridge.respond(name, req.fields);"),
+            "ParkScenarios.java": ("boolean trim = standardCatalog(catalog);",
+                                   "JSONObject stock = MissionPreview.shopCatalog(catalog);\n"
+                                   "            boolean trim = standardCatalog(stock);\n"
+                                   "            if (trim) catalog = stock;"),
+            "TextureCache.java": ("String[] PACKS = STARTERS;",
+                                  "String[] PACKS = MissionPreview.texturePacks(STARTERS);"),
         }
         for name, (anchor, call) in hooks.items():
             text = sources[name].read_text(encoding="utf-8")

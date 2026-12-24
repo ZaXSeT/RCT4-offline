@@ -18,6 +18,17 @@ import economy
 
 PREVIEW = Path(__file__).resolve().parent / "preview" / "MissionPreview.java"
 COUNT = 50
+LITTER = frozenset(("trash_1", "trash_2", "puke_1", "puke_2"))
+
+
+def litter_counts(items):
+    """These are overlays. Other objects with service data include ordinary plants."""
+    def cell(item):
+        return item["ownerCell"]["cellX"], item["ownerCell"]["cellY"]
+
+    roads = {cell(item) for item in items if item["id"].startswith("road_")}
+    litter = [item for item in items if item["id"] in LITTER]
+    return len(litter), sum(cell(item) in roads for item in litter)
 
 
 def scenery(source):
@@ -97,6 +108,7 @@ def audit(missions, maps, standard, extra, only=None):
         if not isinstance(grid, list) or not grid:
             raise ValueError("Missing map grid")
         buildings = inventory(park["buildings_data"])
+        litter, on_roads = litter_counts(park["buildings_data"])
         tracks = inventory(park["coasters_data"])
         if any(not isinstance(item["RailsList"], list) for item in park["coasters_data"]):
             raise ValueError("Missing track data")
@@ -108,6 +120,7 @@ def audit(missions, maps, standard, extra, only=None):
             "id": index, "min_level": gate, "buildings": buildings.total(),
             "booths": buildings["booth"], "roads": sum(v for k, v in buildings.items() if k.startswith("road_")),
             "preview_scenery": sum(buildings[key] for key in extra - standard),
+            "litter_placements": litter, "litter_on_roads": on_roads,
             "coasters_and_transports": tracks.total(),
             "rails": sum(len(item["RailsList"]) for item in park["coasters_data"]),
             "missing_buildings": missing, "missing_coasters_and_transports": unlisted,
@@ -126,6 +139,10 @@ def audit(missions, maps, standard, extra, only=None):
         "covered_starting_layout_ids": [row["id"] for row in rows
                                         if not row["missing_buildings"] and not row["missing_coasters_and_transports"]],
         "unlisted_building_ids": len(missing_buildings),
+        "unlisted_non_litter_ids": len(missing_buildings.keys() - LITTER),
+        "missions_with_litter": sum(row["litter_placements"] > 0 for row in rows),
+        "litter_placements": sum(row["litter_placements"] for row in rows),
+        "litter_on_roads": sum(row["litter_on_roads"] for row in rows),
         "unlisted_coaster_and_transport_ids": len(missing_tracks),
         "missions_missing_buildings": sum(bool(row["missing_buildings"]) for row in rows),
         "missions_missing_coasters_and_transports": sum(bool(row["missing_coasters_and_transports"]) for row in rows),

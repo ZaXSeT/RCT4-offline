@@ -15,6 +15,39 @@ final class MissionPreview {
         "bench_1", "flag_1", "flower_pot", "flower_pot_2", "lamp_post", "terrace_1", "tree_3"
     };
 
+    // Generate these from the player's own sheets on the existing extraction
+    // worker. A failed first visit can leave a zero-byte PNG beside a good ZIP.
+    static String[] texturePacks(String[] starters) {
+        Set<String> packs = new LinkedHashSet<>(Arrays.asList(starters));
+        Collections.addAll(packs, SCENERY);
+        Collections.addAll(packs, "fancy_retro_car_1", "bench_2", "bush_2", "asian_restaurant",
+                "bump_cars_up", "hostel_luxury", "merry_go_round_up", "chain_carousel_up",
+                "bump_cars", "chain_carousel", "pirate_ship", "roundabout", "octopus_ride",
+                "ferris_wheel", "bush", "tree", "coffee_stand", "kids_restaurant",
+                "hotdog_stand", "photo_booth", "centrifuge", "centrifuge_up", "daycare",
+                "statue_2", "flower_pot_3", "billiards_pool_hall");
+        return packs.toArray(new String[0]);
+    }
+
+    // Placed scenery and ride variants have no shop cards. Leave them in the
+    // renderer's configuration, but exclude them when checking mission goals.
+    // The caller verifies the remaining stock IDs before using this view.
+    static JSONObject shopCatalog(JSONObject buildings) throws JSONException {
+        JSONObject catalog = new JSONObject();
+        List<String> scenery = Arrays.asList(SCENERY);
+        for (Iterator<String> keys = buildings.keys(); keys.hasNext();) {
+            String id = keys.next();
+            if (scenery.contains(id) || MissionTemplates.isAlias(id)) {
+                JSONObject item = buildings.optJSONObject(id);
+                if (item == null || !id.equals(item.optString("id"))
+                        || !id.equals(item.optString("asset_path"))) return buildings;
+                continue;
+            }
+            catalog.put(id, buildings.get(id));
+        }
+        return catalog;
+    }
+
     // Only bridge the initial home load. The client clears its local challenge
     // between the V2 response and the first map, before it can offer Resume.
     // Leave the native save untouched and never keep a second copy on disk.

@@ -452,7 +452,7 @@ def audit(before, config, original_challenges, challenges):
     }
 
 
-def live_scenarios(adb, serial, expected):
+def live_scenarios(adb, serial, expected, *, preview_count=None):
     """Compare the local game's v2Checksums response without reading or writing a park."""
     with backup._forward(adb, serial) as (_, call):
         health = call("/health")
@@ -462,7 +462,15 @@ def live_scenarios(adb, serial, expected):
         response = call("/?module=v2Checksums")
     outer = response.get("challengesConfig")
     wrapper = outer.get("data") if isinstance(outer, dict) else None
-    rows = wrapper.get("data") if isinstance(wrapper, dict) else None
+    if preview_count is None:
+        rows = wrapper.get("data") if isinstance(wrapper, dict) else None
+    else:
+        if type(preview_count) is not int or not 1 <= preview_count <= min(50, len(expected)):
+            raise ValueError("Invalid preview size")
+        # The preview returns a flat prefix, unlike the regular nested response.
+        # Check the entire mission, including shop filters and reward amounts.
+        rows = wrapper
+        expected = expected[:preview_count]
     if response.get("status") != "OK" or not isinstance(rows, list):
         raise RuntimeError("Missing scenario array in the local game response")
     # Use trusted reference IDs only. Never copy the raw response or device identifiers into the report.
@@ -479,10 +487,14 @@ def main():
     parser.add_argument("--base", type=Path, help="Verified 1.13.5 offline base")
     parser.add_argument("--apk", type=Path, help="Standard game APK built from --base")
     parser.add_argument("--serial", help="Also compare scenarios served by a running game on this ADB device")
+    parser.add_argument("--preview-count", type=int, metavar="N",
+                        help="Expect a flat preview response with the first N standard missions")
     parser.add_argument("--adb", default="adb", help="ADB executable for --serial")
     args = parser.parse_args()
     if bool(args.base) != bool(args.apk):
         parser.error("Provide --base and --apk together")
+    if args.preview_count is not None and (not args.serial or not 1 <= args.preview_count <= 50):
+        parser.error("--preview-count requires --serial and a count from 1 to 50")
     try:
         original, cache = read_config(args.preferences, wrapper=True)
         # When a base is supplied, audit even a previously adapted cache against the original goals.
@@ -507,7 +519,8 @@ def main():
         parser.error(f"Cannot run the local audit ({type(error).__name__}). Check inputs, JDK and JSON JAR.")
     if args.serial:
         try:
-            result["live_scenarios"] = live_scenarios(args.adb, args.serial, scenarios)
+            options = {} if args.preview_count is None else {"preview_count": args.preview_count}
+            result["live_scenarios"] = live_scenarios(args.adb, args.serial, scenarios, **options)
             if not result["live_scenarios"]["matches_expected"]:
                 result["errors"].append("Live v2Checksums scenarios differ from the expected offline configuration")
         except (OSError, HTTPException, RuntimeError, ValueError, subprocess.SubprocessError):

@@ -52,6 +52,7 @@
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["done", "Android 17 clean start", "0.2.9 reached level 2 after choosing Wait on first launch"],
         ["partial", "Android 17", "Queues reloaded, startup warnings under load need follow-up"],
+        ["partial", "Mission graphics", "Two rides visible after repair, Armbat still closes at times"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
         ["partial", "64-bit-only gameplay", "Level 3 coaster runs in Armbat, phone recovery untested"]
       ]
@@ -83,7 +84,9 @@
         ["done", "Second mission reward", "Level 16 to 23, both three-star prizes paid once"],
         ["done", "Transfer a mission", "Third park resumed on another emulator after one retry"],
         ["done", "Third mission reward", "All nine stars recorded, level 23 to 30"],
-        ["partial", "Optional scenarios", "20 map pairs checked, 3 of 50 played to completion"]
+        ["done", "Mission shop filters", "All 20 live missions match the standard offline rules"],
+        ["done", "Fourth mission reward", "Level 30 to 38, 12 stars and no repeat payout on restart"],
+        ["partial", "Optional scenarios", "20 map pairs checked, 4 of 50 played to completion"]
       ]
     },
     {
