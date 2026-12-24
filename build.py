@@ -178,6 +178,46 @@ def cache_text_fields(data):
     return bytes(result)
 
 
+def shop_filters(data):
+    """Route the three shop comparisons to the independent 'filter' key."""
+    result = bytearray(data)
+    word = lambda n: struct.pack("<I", n)
+    # These are PC-relative literals in PrependFoodstands and the adapter.
+    # Demand calculations and road construction keep their original keys.
+    key = 0x8EC4A1
+    if data[key:key+7] != b"filter\0":
+        raise ValueError("Unknown shop filter key")
+    for slot, pc, old in ((0x59DAAC, 0x59D9A6, 0x8E761C),
+                          (0x59F958, 0x59F8C2, 0x8E761C),
+                          (0x59F7A4, 0x59F58C, 0x8F3B6B)):
+        if data[slot:slot+4] != word(old-pc):
+            raise ValueError("Unknown shop filter lookup")
+        result[slot:slot+4] = word(key-pc)
+    # Leave out empty Mascots, Flags and Queue Line tabs. Queues belong
+    # to a specific ride. Move the Other filter ID next to its new label.
+    if (data[0x59DDD4:0x59DDDC] != bytes.fromhex("1649281c7944321c")
+            or data[0x59E018:0x59E020] != bytes.fromhex("244904ae301c7944")
+            or data[0x9B6278:0x9B6284] != struct.pack("<3I", 0x8F4EBA, 0x8E787F, 0x8E4E8D)):
+        raise ValueError("Unknown shop tabs")
+    result[0x59DDD4:0x59DDD6] = bytes.fromhex("0be0")
+    result[0x59E018:0x59E01A] = bytes.fromhex("1ae0")
+    result[0x9B6278:0x9B627C] = word(0x8E4E8D)
+    return bytes(result)
+
+
+def suppress_timed_promotions(data):
+    """Skip legacy timed offers, including a pending offer on an older save."""
+    result = bytearray(data)
+    # IsPromoActive, EnablePromo and Present. Leave rewards and save data alone.
+    for address, prologue in ((0x465BA8, "10b5041c6af7"),
+                              (0x465CF0, "f8b5041c69f7"),
+                              (0x4663B0, "f0b55b4e5b4b")):
+        if data[address:address+6] != bytes.fromhex(prologue):
+            raise ValueError("Unknown timed promotion controller")
+        result[address:address+4] = bytes.fromhex("00207047")  # return false
+    return bytes(result)
+
+
 def modern_engine(data):
     """Preserve the native water pass and OpenAL effects on the pinned client."""
     data = omit_ambient_audio(data)
@@ -191,7 +231,8 @@ def modern_engine(data):
     # per quad as before. Both paths continue through the normal cleanup.
     guard = bytes.fromhex("a968002906d00623594304200023194a")
     result = refresh_first_tile(data[:draw] + guard + data[draw+16:])
-    return cache_text_fields(guard_booth_entrance(result))
+    result = shop_filters(cache_text_fields(guard_booth_entrance(result)))
+    return suppress_timed_promotions(result)
 
 
 def patch_new_park(raw):
@@ -262,13 +303,24 @@ def patch_label_buffers(raw):
 
 def patch_scenario_config(raw):
     """Apply local scenario goals before the v2Checksums response is assembled."""
+    branch = '    const-string v3, "v2Checksums"'
+    config = (f'    invoke-static {{}}, L{PACKAGE.as_posix()}/Modules;->configJson()Ljava/lang/String;\n\n'
+              '    move-result-object v2')
     anchor = ('    const-string v0, "Bundle/Tycoon/challenges_config.json"\n\n'
               f'    invoke-static {{v0}}, L{PACKAGE.as_posix()}/Modules;->asset(Ljava/lang/String;)Ljava/lang/String;\n\n'
               '    move-result-object v0')
-    if raw.count(anchor) != 1 or "ParkScenarios;->fresh" in raw:
+    if raw.count(branch) != 1 or raw.count(anchor) != 1 or "ParkScenarios;->fresh" in raw:
         raise ValueError("Unexpected scenario loader")
+    # The branch predicate in v3 is dead here. Pass the same response's catalog
+    # to the adapter without shared state or a second request for the configuration.
+    block = raw[raw.index(branch):raw.index(anchor)]
+    if block.count(config) != 1 or re.search(r"\bv3\b|^\s*(?:if-|goto|:|\.end method)",
+                                             block.split(config)[1], re.MULTILINE):
+        raise ValueError("Unexpected scenario configuration registers")
+    raw = raw.replace(block, block.replace(config, config + "\n    move-object v3, v2"))
     return raw.replace(anchor, anchor +
-                       f"\n    invoke-static {{v0}}, L{PACKAGE.as_posix()}/ParkScenarios;->fresh(Ljava/lang/String;)Ljava/lang/String;"
+                       f"\n    invoke-static {{v0, v3}}, L{PACKAGE.as_posix()}/ParkScenarios;->fresh"
+                       "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"
                        "\n    move-result-object v0")
 
 

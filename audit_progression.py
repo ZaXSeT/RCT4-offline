@@ -24,7 +24,12 @@ import store
 ROOT = Path(__file__).resolve().parent
 LAST_LEVEL = 84
 WATER = "water_id"
+QUEUE_IDS = ({"queue_line_center"}
+             | {f"queue_line_{kind}_{direction}" for kind in (1, 2, 3)
+                for direction in (0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 12)}
+             | {f"{end}_booth_{kind}" for end in ("entrance", "exit") for kind in (1, 2, 3)})
 CHALLENGES = "assets/Bundle/Tycoon/challenges_config.json"
+CHALLENGE_MAPS = "assets/Bundle/Tycoon/challenge_maps_config.json"
 COASTER_FALLBACKS = {"coaster_hanging": "coaster_steel", "coaster_pipe": "coaster_titanium"}
 # Independent expected IDs let the audit check quantities per target, even for two replacements in one goal.
 BUILD_FALLBACKS = {
@@ -51,7 +56,7 @@ public class CheckProgression {
             throw new IllegalStateException("Repeated migration changed the configuration");
         JSONObject buildings = config.getJSONObject("buildings_list");
         String raw = input.getJSONObject("scenarios").toString();
-        JSONObject fresh = new JSONObject(ParkScenarios.fresh(raw));
+        JSONObject fresh = new JSONObject(ParkScenarios.fresh(raw, first));
         String cached = ParkScenarios.adapt(raw, buildings);
         JSONObject adapted = new JSONObject(cached);
         if (!fresh.similar(adapted) || !adapted.similar(new JSONObject(ParkScenarios.adapt(cached, buildings))))
@@ -75,7 +80,8 @@ def read_config(path, *, wrapper=False):
 def apply_policy(config, scenarios, jar):
     """Run the release code twice in the existing local Android test fixtures."""
     sources = [ROOT / "src" / (name + ".java") for name in
-               ("OfflineProgress", "ParkFiles", "ParkRules", "ParkScenarios", "StarterPond", "TextureCache")]
+               ("OfflineProgress", "ParkFiles", "ParkRules", "ParkScenarios", "ParkCatalog", "ParkWorld",
+                "StarterPond", "TextureCache")]
     with TemporaryDirectory() as folder:
         main = Path(folder) / "CheckProgression.java"
         main.write_text(HARNESS, encoding="ascii")
@@ -126,9 +132,10 @@ def scenario_checks(challenges, buildings, max_level):
 
 
 def scenario_migration(original, adapted, buildings, listed):
-    """Only missing targets and unavailable single-coaster filters may change."""
+    """Verify replacements and the exact ordered subset of surviving optional choices."""
     invalid, variants = set(), set()
     changed_goals = changed_filters = 0
+    trimmed_groups = removed = 0
     if len(original) != len(adapted):
         raise ValueError("Scenario count changed")
     for old, new in zip(original, adapted):
@@ -143,6 +150,16 @@ def scenario_migration(original, adapted, buildings, listed):
                 invalid.add(sid)
             shop["roller_coasters"] = {**group, "buildings_list": [replacement]}
             changed_filters += 1
+        required = {key for goal in new["goals"] for key in goal.get("build", {})}
+        for category, group in shop.items():
+            choices = group.get("buildings_list", [])
+            if group.get("mode") != "show" or buildings.keys().isdisjoint(choices):
+                continue
+            kept = [key for key in choices if key in buildings or key in required]
+            if len(kept) < len(choices):
+                trimmed_groups += 1
+                removed += len(choices) - len(kept)
+                shop[category] = {**group, "buildings_list": kept}
         # This includes tier prizes, timing, gates, IDs and all unrelated filters.
         if new != {**old, "shop_config": shop, "goals": new["goals"]} or len(old["goals"]) != len(new["goals"]):
             invalid.add(sid)
@@ -169,8 +186,39 @@ def scenario_migration(original, adapted, buildings, listed):
                 else:
                     invalid.add(sid)
     return {"build_targets_replaced": changed_goals, "coaster_filters_replaced": changed_filters,
+            "mixed_filters_trimmed": trimmed_groups, "optional_choices_removed": removed,
             "scenario_ids_using_road_templates": sorted(variants),
             "scenario_ids_with_invalid_changes": sorted(invalid)}
+
+
+def map_coverage(data, buildings):
+    """Count preplaced map objects separately from the available shop choices."""
+    missing, missing_tracks = set(), set()
+    affected = affected_tracks = 0
+    for entry in data:
+        park = json.loads(entry["state"]["parkState"])
+        unknown = {item["id"] for item in park["buildings_data"]} - buildings.keys()
+        tracks = {item["id"] for item in park["coasters_data"]} - buildings.keys()
+        missing.update(unknown)
+        missing_tracks.update(tracks)
+        affected += bool(unknown)
+        affected_tracks += bool(tracks)
+    return {"count": len(data), "unlisted_building_ids": len(missing),
+            "maps_with_unlisted_buildings": affected, "unlisted_track_or_transport_ids": len(missing_tracks),
+            "maps_with_unlisted_tracks_or_transports": affected_tracks}
+
+
+def matches_scenario_cache(original, adapted, cache):
+    if cache in (original, adapted):
+        return True
+    # The preceding version replaced goals and single coaster options, leaving mixed lists intact.
+    previous = []
+    for old, new in zip(original, adapted):
+        shop = old["shop_config"].copy()
+        if len(shop.get("roller_coasters", {}).get("buildings_list", [])) == 1:
+            shop["roller_coasters"] = new["shop_config"]["roller_coasters"]
+        previous.append({**new, "shop_config": shop})
+    return cache == previous
 
 
 def inspect_apk(base, apk, config, original, adapted, cache):
@@ -181,7 +229,8 @@ def inspect_apk(base, apk, config, original, adapted, cache):
         sample = json.loads(before.read(bundle + "Temporary_Configs.json"))["buildings_list"]
         expected = economy.runtime_buildings(sample)
         items = config["buildings_list"]
-        matches = set(expected) | {WATER} == items.keys() and matches_policy(expected, items)
+        matches = matches_inventory(expected, items) and matches_policy(expected, items)
+        maps = before.read(CHALLENGE_MAPS)
         changed = mismatches = 0
         for name in before.namelist():
             if not name.startswith(store._VIEWS):
@@ -195,13 +244,70 @@ def inspect_apk(base, apk, config, original, adapted, cache):
             "standard_build": after.read("assets/rct4m_variant.txt") == b"standard",
             "policy_matches_packaged_templates": matches,
             "scenario_data_matches_base": json.loads(after.read(CHALLENGES))["data"] == original,
-            "scenario_data_matches_cache": cache in (original, adapted),
+            "scenario_data_matches_cache": matches_scenario_cache(original, adapted, cache),
+            "scenario_maps_unchanged": after.read(CHALLENGE_MAPS) == maps,
+            "map_coverage": map_coverage(json.loads(maps)["data"], items),
             "billing_permission_removed": after.read(manifest) == build.remove_billing(before.read(manifest)),
             "old_store_adapter_absent": b"FreeStore;" not in after.read("classes3.dex"),
             "patched_store_and_ad_layouts": changed,
             "layout_mismatches": mismatches,
             "empty_store_catalog": json.loads(after.read(store.OFFERS)) == [],
         }
+
+
+def matches_inventory(before, after):
+    """Allow a complete generated queue set without dropping or aliasing any original ID."""
+    original, current = set(before), set(after)
+    extra = current & QUEUE_IDS
+    if extra:
+        center = after.get("queue_line_center", {})
+        if (center.get("type") != "research" or center.get("size") != [3, 3] or "road" in center
+                or any(after[key].get("type") != "road" or after[key].get("subtype") != "queue_line"
+                       for key in extra - {"queue_line_center"})):
+            return False
+    return (len(current) in (128, 168) and (not extra or extra == QUEUE_IDS)
+            and (not original & QUEUE_IDS or QUEUE_IDS <= original)
+            and current == original | {WATER} | extra
+            and all(after[key].get("id") == key for key in extra))
+
+
+def shop_filters(items, groups, original):
+    """Resolve each card to its template. The base food stand appears in the business tab."""
+    categories = ("food_stands", "businesses", "decorations")
+    cards = {group: [card["id"] for card in groups[group]["items"]] for group in categories}
+    counts = {group: 0 for group in categories}
+    valid = True
+    for group, ids in cards.items():
+        expected_ids = {card["id"] for card in original[group]["items"]}
+        if group == "decorations":
+            expected_ids.add(WATER)
+        if len(ids) != len(expected_ids) or set(ids) != expected_ids:
+            valid = False
+        for key in ids:
+            template = items.get(key, {})
+            if "filter" not in template:
+                continue
+            if group == "decorations":
+                if key in ("tree", "flower", "bush"):
+                    expected = "greenhouse"
+                elif key.endswith("fountain") or key == "exhibition":
+                    expected = "stone"
+                elif key == WATER or re.fullmatch(r"road_[1-4]", key):
+                    expected = "other"
+                else:
+                    expected = None
+            elif group == "food_stands" or key == "base_foodstand":
+                expected = "food_stands"
+            else:
+                expected = "restaurants" if key.endswith("_restaurant") else "businesses"
+            if expected and template["filter"] == expected and template.get("id") == key:
+                counts[group] += 1
+            else:
+                valid = False
+    # Older 128-entry configurations may have no filters at all.
+    if any(counts.values()) or not QUEUE_IDS.isdisjoint(items):
+        valid &= counts == {"food_stands": 4, "businesses": 13, "decorations": 12}
+    return {**counts, "valid": valid}
 
 
 def matches_policy(before, after):
@@ -246,7 +352,7 @@ def audit(before, config, original_challenges, challenges):
                   f"Insufficient configured reward at row {i}")
         previous = xp
     original = before["buildings_list"]
-    check(len(items) == 128 and set(original) | {WATER} == items.keys(), "Building inventory changed")
+    check(matches_inventory(original, items), "Building inventory changed")
     check(matches_policy(original, items), "Java and Python building policies disagree")
     water = items.get(WATER, {})
     check(water.get("price_money") == 0 and water.get("type") == "decoration"
@@ -267,7 +373,10 @@ def audit(before, config, original_challenges, challenges):
     check(all(not groups[g]["items"] for g in ("resources", "promotion")), "Active store category")
     upgrades = {item["upgrade_id"] for item in items.values() if item.get("upgrade_id")}
     check(upgrades <= items.keys(), "Upgrade target missing")
-    unlisted = set(items) - listed - upgrades - {"booth", "gift"}
+    check(QUEUE_IDS.isdisjoint(listed), "A queue component is exposed as a shop item")
+    filters = shop_filters(items, groups, before["shop_list"])
+    check(filters["valid"], "Shop filters are missing or disagree with their linked templates")
+    unlisted = set(items) - listed - upgrades - {"booth", "gift"} - QUEUE_IDS
     check(all(re.fullmatch(r"road_\d+(_\d+)?", key) for key in unlisted), "Unlisted catalog item")
     check(set(materials) == set(economy.MATERIALS) and all(
         r["price_premium_min"] == r["price_premium_max"] == 0 for r in materials.values()),
@@ -310,6 +419,7 @@ def audit(before, config, original_challenges, challenges):
                    "xp_at_row_60": levels.get("60", {}).get("xp"), "xp_at_row_84": previous,
                    "interpretation": "Cumulative thresholds. Row 3 was crossed on entry to level 4."},
         "catalog": {"entries_including_water": len(items), "shop_cards": len(cards),
+                    "queue_entries": len(QUEUE_IDS.intersection(items)), "template_filters": filters,
                     "ticket_prices_converted": sum(r["price_premium"] > 0 for r in original.values()),
                     "positive_income_rates": sum(r["profit_per_minute"] > 0 for r in items.values()),
                     "upgrade_targets": len(upgrades), "special_items": sum(bool(i.get("special")) for i in items.values()),

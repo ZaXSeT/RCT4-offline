@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "groups": [
     {
       "name": "Playable park",
@@ -7,9 +7,10 @@
         ["done", "Launch the game", "Android 17 emulator entered the park in airplane mode"],
         ["done", "Enter the park offline", "Armbat loaded the starter buildings and animated pond"],
         ["done", "Build rides and paths", "Roundabout and seven new paths saved on Android 17"],
-        ["partial", "Run the park", "Visitors walked the paths, boarding still needs a test"],
+        ["done", "Build a ride queue", "Eight linked tiles, two gates and 41 connected roads reloaded"],
+        ["partial", "Run the park", "Guests used both gates, individual ride cycles unconfirmed"],
         ["done", "Design a coaster", "Replaced a rail and reloaded all eight connected pieces"],
-        ["done", "Save and resume", "Reloaded 42 objects, a custom track, 198 XP and 1,000 tickets"]
+        ["done", "Save and resume", "Reloaded 59 objects, 954 XP, 1,030 tickets and 12 water tiles"]
       ]
     },
     {
@@ -27,7 +28,7 @@
       "items": [
         ["done", "Income rules", "Checked a hostel, an ice cream stand and two working rides"],
         ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
-        ["done", "Credit coins on restart", "Five launches earned 590, 50, 101, 682 and 2,149 coins"],
+        ["done", "Credit coins on restart", "An overnight test credited 2,325 coins with the 8-hour cap"],
         ["done", "Construction time", "Octopus Ride finished while away, 108 to 198 XP on claim"],
         ["done", "Save protection", "JVM test recovered an interrupted write with one payout"]
       ]
@@ -38,7 +39,7 @@
         ["done", "On-device HTTP server", "Loopback listener verified on port 8192"],
         ["done", "Registration and login", "Register, Login and v2login returned data offline"],
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
-        ["done", "Configuration and world map", "v2Checksums and getWorldMap returned data"],
+        ["done", "Configuration and world map", "Tycoon Park appeared as the main park on the map"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
         ["done", "Backup and recovery", "Two parks restored and played in fresh Android 17 emulators"]
       ]
@@ -50,7 +51,7 @@
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
         ["done", "Android 17 clean start", "Armbat loaded 32 art packs on the first launch"],
-        ["partial", "Android 17", "Level 4 reached, repeated shop visits kept prices visible"],
+        ["partial", "Android 17", "Queues reloaded, startup warnings under load need follow-up"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
         ["partial", "64-bit-only gameplay", "Level 3 coaster runs in Armbat, phone recovery untested"]
       ]
@@ -61,7 +62,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "Updated from 0.2.4 on Android 17 with the same signing key"]
+        ["partial", "Check updates", "Updated from 0.2.5 with the same signing key, phone test pending"]
       ]
     },
     {
@@ -69,12 +70,13 @@
       "items": [
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
         ["done", "Remove purchase catalog", "Billing disabled, all three offers removed, 22 layouts verified"],
-        ["partial", "Check purchase prompts", "Shop and HUD tested, later unlock screens pending"],
-        ["partial", "Replace paid rewards", "Levels 3 and 4 paid 500 coins and 15 tickets each"],
+        ["done", "Restore shop filters", "Six populated tabs tested in Food & Biz and Decorations"],
+        ["partial", "Check purchase prompts", "No timed offer after level 8, later unlocks pending"],
+        ["partial", "Replace paid rewards", "Levels 3, 4 and a level 8 test paid 500 coins and 15 tickets"],
         ["done", "Check prices", "49 shop cards, 28 track prices and three add-ons audited"],
-        ["partial", "Balance the economy", "84 XP rows configured, played through level 4"],
-        ["partial", "Protect existing parks", "0.2.5 reloaded 37 objects and earned 78 coins on restart"],
-        ["partial", "Optional scenarios", "50 server configurations verified, map playtests pending"]
+        ["partial", "Balance the economy", "84 XP rows, level 4 in regular play and level 8 in a test save"],
+        ["partial", "Protect existing parks", "59 objects reloaded on Android 17, phone upgrade pending"],
+        ["partial", "Optional scenarios", "50 live configs, zero missing filter IDs, map tests pending"]
       ]
     },
     {

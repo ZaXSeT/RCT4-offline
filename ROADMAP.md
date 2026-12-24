@@ -49,7 +49,8 @@ A server response alone cannot pass this milestone.
 - [x] Restart during Roundabout construction. Match 35 objects and the 19-coin gain in 31 seconds. Claim 30 XP and five tickets. Verify the next save and the crash buffer.
 - [x] Lay seven Road-1 tiles to the Roundabout for 350 coins and 21 XP. Restart and verify 42 objects, 38 connected road cells and an 11-coin payout.
 - [x] Compare exported parks without a device. Count visitors, road groups and queue pieces separately.
-- [ ] Connect an entrance and exit. Observe a guest queue, ride and leave, then repeat after a restart.
+- [x] Build a free Queue Center and place both Roundabout gates. Spend 80 coins on eight queue tiles and 500 coins on ten public road tiles. Verify the banner, all eight links, both gate targets and the exit road in the reloaded save.
+- [ ] Follow one guest through the full ride and exit, then repeat after a restart. The route debugger can check the saved connections. It cannot track passengers.
 - [ ] Repeat clean starts on more devices and test interruptions during unpacking.
 - [ ] Test direct installation on a physical device with 32-bit ARM support. Record Android version, ABI list, memory page size and build hash.
 - [ ] Check touch input, rotation, backgrounding and resume on the physical phone.
@@ -91,10 +92,11 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Earn level 3 and 4 rewards with no purchases. Both awarded 500 coins and 15 tickets. Confirm 261 XP and 1,035 tickets in the level 4 save.
 - [x] Empty the three packaged offers. Verify all 22 modified layouts and the removal of billing permission and the old store adapter.
 - [x] Check 49 shop cards, 28 track prices and three add-ons against the standard rules. Reapply the configuration and confirm costs stay the same.
+- [x] Reproduce the timed promotion at level 8, disable the legacy offer, then repeat with the exported APK. A 30-coin bush brought a test save from 949 to 954 XP. The reward added 500 coins and 15 tickets. No promotion started and no purchase was recorded.
 - [ ] Check every remaining payment prompt and rewarded offer during play. Test late-game unlocks.
 - [x] Reproduce missing digits on Android 17 and verify that text remains visible after repeated shop visits.
 - [x] Verify that the level 2 and 3 popups show 500 coins and 15 tickets and both rewards reach the save.
-- [ ] Check the empty Food stand and Mascots filters. The Food Stand card is available under All.
+- [x] Restore the Food stand, Businesses, Restaurants, Greenhouse, Stone and Other filters. Hide empty Mascots, Flags and Queue Line categories. Keep the queue control on the ride.
 - [ ] Check late rewards and text after a longer play session.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
@@ -126,7 +128,10 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Replace 13 missing build targets in scenarios 17, 19, 28, 31, 35, 39, 45, 46 and 49 with available items from their own shop lists.
 - [x] Replace 11 single-option coaster filters with steel or titanium. Keep the original goals, quantities, rewards and timing.
 - [x] Compare all 50 live scenario configurations with the expected result on the Android 17 emulator.
-- [ ] Check the 45 remaining unknown filter IDs and the starting maps. Verify road orientation in scenario 49.
+- [x] Show the saved home park on the world map. The server supplied the park details and the emulator labeled Tycoon Park as Main Park.
+- [ ] Check the displayed park value and visitor numbers. The labels appeared without numbers in the Android 17 test.
+- [x] Remove 1,831 unavailable optional choices from 197 mixed filters. The audit found zero missing filter IDs across the 50 live configurations, down from 45. Preserve required objectives and restrict this change to the standard catalog.
+- [ ] Test the starting maps, including unavailable building and transport entries. Verify road orientation in scenario 49 and play each scenario through its reward.
 - [ ] Play through the first challenge at level 8, check the native level limit and complete the later scenarios.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
@@ -144,10 +149,11 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [x] Build a standalone installer without bundling a game APK or expansion data.
 - [x] Reject a wrong input in airplane mode on Android 17 and export a locally signed APK using the supported base.
 - [x] Check the exported signature and alignment with Android SDK tools. Compare 1,708 payload entries byte for byte and confirm the installer retained its signing key after an update.
+- [x] Install the 0.2.6 preview in a fresh Android 17 emulator and export in airplane mode. Restore a 58-object test park, build one bush, claim the level 8 reward and restart. Match all 59 objects, 954 XP, 1,030 tickets, 12 water tiles and the 22-coin payout.
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.5.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.5)
+[Release notes](docs/release-0.2.6.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.6)
 
 ## 7. Windows EXE
 

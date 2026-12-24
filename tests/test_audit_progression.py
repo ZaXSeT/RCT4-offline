@@ -12,6 +12,59 @@ import debug
 
 
 class ProgressionTests(unittest.TestCase):
+    def test_inventory_accepts_only_the_exact_generated_queue_set(self):
+        before = {f"item_{i}": {} for i in range(127)}
+        legacy = {**before, "water_id": {}}
+        additions = {key: {"id": key, "type": "road", "subtype": "queue_line"} for key in audit.QUEUE_IDS}
+        additions["queue_line_center"] = {"id": "queue_line_center", "type": "research", "size": [3, 3]}
+        modern = {**legacy, **additions}
+        self.assertEqual((len(legacy), len(modern)), (128, 168))
+        self.assertTrue(audit.matches_inventory(before, legacy))
+        self.assertTrue(audit.matches_inventory(before, modern))
+        self.assertTrue(audit.matches_inventory(legacy, modern))
+        self.assertTrue(audit.matches_inventory(modern, modern))
+        for key, changes in (("queue_line_center", {"type": "road"}), ("queue_line_center", {"road": 1}),
+                             ("queue_line_center", {"size": [1, 1]}), ("exit_booth_3", {"subtype": ""}),
+                             ("queue_line_2_5", {"type": "decoration"})):
+            self.assertFalse(audit.matches_inventory(before, {**modern, key: {**modern[key], **changes}}))
+        self.assertFalse(audit.matches_inventory(modern, legacy))
+        self.assertFalse(audit.matches_inventory({**before, "unknown": {}}, modern))
+        partial = modern.copy()
+        del partial["queue_line_2_12"]
+        self.assertFalse(audit.matches_inventory(before, partial))
+        self.assertFalse(audit.matches_inventory(partial, modern))
+        for unknown in ("queue_line_2_7", "queue_line_4_0", "exit_booth_0", "entrance_booth_4"):
+            self.assertFalse(audit.matches_inventory(before, {**partial, unknown: {"id": unknown}}))
+        self.assertFalse(audit.matches_inventory(before, {**modern, "queue_line_center": {"id": "wrong"}}))
+
+    def test_template_filters_follow_card_ids_and_original_groups(self):
+        def cards(ids):
+            return {"items": [{"id": key} for key in ids]}
+
+        stands = [f"stand_{n}" for n in range(4)]
+        businesses = ["base_foodstand", "demo_restaurant"] + [f"business_{n}" for n in range(11)]
+        plants = ["flower", "tree", "bush"]
+        stone = ["fountain", "large_fountain", "small_fountain", "exhibition"]
+        roads = [f"road_{n}" for n in range(1, 5)]
+        groups = {"food_stands": cards(stands), "businesses": cards(businesses),
+                  "decorations": cards(plants + stone + roads + ["water_id"])}
+        original = {**groups, "decorations": cards(plants + stone + roads)}
+        codes = {"food_stands": stands + ["base_foodstand"], "restaurants": ["demo_restaurant"],
+                 "businesses": businesses[2:], "greenhouse": plants, "stone": stone, "other": roads + ["water_id"]}
+        items = {key: {"id": key, "filter": group} for group, keys in codes.items() for key in keys}
+        self.assertEqual(audit.shop_filters(items, groups, original),
+                         {"food_stands": 4, "businesses": 13, "decorations": 12, "valid": True})
+        legacy = {key: {"id": key} for key in items}
+        self.assertTrue(audit.shop_filters(legacy, groups, original)["valid"])
+        for key, value in (("base_foodstand", "businesses"), ("demo_restaurant", "food_stands"),
+                           ("flower", "stone"), ("water_id", "greenhouse"), ("road_2", "unexpected")):
+            with self.subTest(key=key):
+                wrong = {**items, key: {"id": key, "filter": value}}
+                self.assertFalse(audit.shop_filters(wrong, groups, original)["valid"])
+        swapped = {**items, "stand_1": items["stand_2"]}
+        self.assertFalse(audit.shop_filters(swapped, groups, original)["valid"])
+        self.assertFalse(audit.shop_filters({**items, "tree": {}}, groups, original)["valid"])
+
     def test_challenge_level_and_catalog_are_independent(self):
         challenges = [
             {"id": 1, "minLevel": 3, "shop_config": {
@@ -74,7 +127,7 @@ class ProgressionTests(unittest.TestCase):
                                            [{**new, "shop_config": hidden}], items, set(items))
         self.assertEqual(blocked["scenario_ids_with_invalid_changes"], [19])
 
-    def test_only_unavailable_single_coaster_choices_may_change(self):
+    def test_sole_coaster_replacements_and_mixed_filters(self):
         def row(choices):
             return {"id": 24, "goals": [{"exRating": 8}],
                     "shop_config": {"roller_coasters": {"mode": "show", "buildings_list": choices}}}
@@ -86,10 +139,56 @@ class ProgressionTests(unittest.TestCase):
             self.assertEqual(report["coaster_filters_replaced"], 1)
             self.assertEqual(report["scenario_ids_with_invalid_changes"], [])
             wrong = row(list(set(items) - {expected}))
+            mixed = audit.scenario_migration([row([old, expected])], [after], items, set(items))
+            self.assertEqual(mixed["scenario_ids_with_invalid_changes"], [])
+            self.assertEqual(mixed["coaster_filters_replaced"], 0)
+            self.assertEqual(mixed["optional_choices_removed"], 1)
             for original, adapted, listed in ((before, wrong, set(items)), (before, after, set()),
-                                               (row([old, expected]), after, set(items))):
+                                               (row([old, expected]), wrong, set(items))):
                 result = audit.scenario_migration([original], [adapted], items, listed)
                 self.assertEqual(result["scenario_ids_with_invalid_changes"], [24])
+
+    def test_trimmed_filters_must_be_exact_ordered_subsets(self):
+        def row(choices, hidden=None, unavailable=None):
+            return {"id": 2, "goals": [{"parkValue": 3000}], "shop_config": {
+                "decorations": {"mode": "show", "buildings_list": choices},
+                "hotels": {"mode": "hide", "buildings_list": ["lost", "a"] if hidden is None else hidden},
+                "businesses": {"mode": "show", "buildings_list": ["lost", "other"] if unavailable is None
+                               else unavailable}}}
+
+        before = row(["b", "lost", "a", "lost", "b"])
+        choices = ["b", "a", "b"]
+        items = {"a": {}, "b": {}, "extra": {}}
+        report = audit.scenario_migration([before], [row(choices)], items, set(items))
+        self.assertEqual(report["mixed_filters_trimmed"], 1)
+        self.assertEqual(report["optional_choices_removed"], 2)
+        self.assertEqual(report["scenario_ids_with_invalid_changes"], [])
+        for altered in (row([]), row(["a", "b", "b"]), row(choices + ["extra"]), row(["b", "a"]),
+                        row(choices, unavailable=[]), row(choices, hidden=["a"]), before):
+            result = audit.scenario_migration([before], [altered], items, set(items))
+            self.assertEqual(result["scenario_ids_with_invalid_changes"], [2])
+
+    def test_cache_accepts_previous_goals_but_rejects_arbitrary_filters(self):
+        original = {"goals": [{"build": {"missing": 1}}], "shop_config": {
+            "roller_coasters": {"buildings_list": ["coaster_pipe"]},
+            "attractions": {"buildings_list": ["missing", "ride"]}}}
+        previous = {"goals": [{"build": {"ride": 1}}], "shop_config": {
+            **original["shop_config"], "roller_coasters": {"buildings_list": ["coaster_titanium"]}}}
+        adapted = {**previous, "shop_config": {
+            **previous["shop_config"], "attractions": {"buildings_list": ["ride"]}}}
+        for cache in (original, previous, adapted):
+            self.assertTrue(audit.matches_scenario_cache([original], [adapted], [cache]))
+        self.assertFalse(audit.matches_scenario_cache([original], [adapted], [{**previous, "goals": []}]))
+
+    def test_map_coverage_counts_static_objects_without_exposing_map_contents(self):
+        state = {"buildings_data": [{"id": "ride"}, {"id": "private"}, {"id": "private"}],
+                 "coasters_data": [{"id": "transport"}]}
+        entry = {"state": {"parkState": json.dumps(state)}}
+        report = audit.map_coverage([entry, entry], {"ride": {}})
+        self.assertEqual(report["unlisted_building_ids"], 1)
+        self.assertEqual(report["maps_with_unlisted_buildings"], 2)
+        self.assertEqual(report["unlisted_track_or_transport_ids"], 1)
+        self.assertNotIn("private", str(report))
 
     def test_road_orientation_needs_a_matching_shop_template(self):
         row = {"id": 49, "goals": [{"build": {"road_4_0": 100}}],

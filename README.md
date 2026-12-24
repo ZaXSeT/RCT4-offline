@@ -2,7 +2,7 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.5/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.5.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.6/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.6.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
@@ -23,6 +23,12 @@ Each bar measures completed checks in its own section. A partial check counts as
 ## Test results
 
 ### Android 17 with Armbat
+
+**Version 0.2.6 restores ride queues and six shop filters.** Select a ride and tap **Add Queue**. Place the free Queue Center once. Return to the ride, set the entrance and exit, choose a line style and connect the queue to a public path. Give the exit a separate path back to the park. The three styles cost 10, 20 and 30 coins per tile.
+
+In **Food & Biz**, use Food stand, Businesses or Restaurants. In **Decorations**, use Greenhouse, Stone or Other. Water is free under Other. Filters without any matching cards are hidden in these two menus.
+
+The exported game reloaded 59 objects, 41 connected roads, eight queue tiles and both Roundabout gates. After 19 seconds away, the balance rose by 22 coins. Guests used both gates. A full trip by one passenger is still unconfirmed. The [release notes](docs/release-0.2.6.md) cover the level 8 test, startup warnings and world map limitations.
 
 **Version 0.2.5 keeps shop text visible during repeated visits.** Earlier builds could lose individual digits and then entire labels. The new renderer reuses four field IDs and a small pool of text buffers. In one session the emulator opened 11 categories across five different menus. The balance, XP, names and prices were still visible at the end.
 
@@ -132,7 +138,7 @@ Each ticket in a building price converts to **250 coins** on top of the existing
 | Roundabout storage | 200 coins | 750 coins |
 | Ferris wheel storage | 800 coins | 2,500 coins |
 
-The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water brings the modern catalog to 128. The level table now extends to 84 to cover all 50 scenario level requirements. Version 0.2.5 replaces 13 unavailable build targets in nine scenarios and fixes 11 coaster filters. The offline server returned all 50 expected scenario configurations. The audit checks the objectives and catalog. Loading each map and completing the challenges still need playtesting. Emulator playtests have reached level 4. Later unlocks still need playtesting.
+The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water and 40 queue components bring the modern catalog to 168. The XP table covers all 50 scenario gates through level 84. The server replaces 13 unavailable build targets and 11 coaster filters. Version 0.2.6 also trims unavailable choices from 197 mixed filters. All 50 server configurations matched the audit. Loading maps and completing the challenges still need playtesting. Regular playtests reached level 4. A separate test save covered the transition from level 7 to 8.
 
 For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 
@@ -242,6 +248,18 @@ py -3 debug.py --snapshot backups/park-AFTER.json --baseline backups/park-BEFORE
 ```
 
 A single `--snapshot` shows the road groups, isolated cells, queue centers, queue pieces and ticket booths. A disconnected path can be intentional. Watch guests in the game to verify access.
+
+For a more detailed route check, pass one or more exports from the same park in time order. The optional base supplies ride footprint data. The report follows the queue from its banner to the entrance and checks whether the exit serves the same ride and touches a reachable road.
+
+```powershell
+py -3 paths.py backups/park-BEFORE.json backups/park-AFTER.json --base $base
+```
+
+To test an unlock, make a **private test copy** one XP below the selected level. This writes a separate file under `build/fixtures` and leaves the original export untouched. Use it only in a disposable emulator. A test copy does not show how long normal progression takes.
+
+```powershell
+py -3 level_fixture.py backups/park-EXAMPLE.json --next-level 8
+```
 
 ### Check a batch of saves or the economy
 

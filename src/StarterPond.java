@@ -19,6 +19,7 @@ final class StarterPond {
         if (!enabled) return;
         JSONObject settings = config.optJSONObject("settings");
         if (settings != null) {
+            ParkWorld.configure(settings);
             // The guest director divides visitor count by this ratio on reload.
             if (settings.optInt("peep_ratio") <= 0) settings.put("peep_ratio", 5);
             if (settings.optInt("peep_limit") <= 0) settings.put("peep_limit", 32);
@@ -45,13 +46,14 @@ final class StarterPond {
         if (source == null || !"decoration".equals(source.optString("type"))) return;
         JSONObject water = new JSONObject(source.toString());
         water.put("id", "water_id").put("asset_path", "water_id").put("name", "Water")
-            .put("description", "Add or remove water one tile at a time.")
+            .put("description", "Add or remove water one tile at a time.").put("filter", "other")
             .put("build_time", 0).put("price_money", 0).put("price_premium", 0)
             .put("completion_xp", 0).put("boost_area", 0).put("boost_volume", 0)
             .put("global_boost_volume", 0).put("movable", false)
             .put("size", new JSONArray().put(1).put(1));
         buildings.put("water_id", water);
         JSONObject shop = config.optJSONObject("shop_list");
+        ParkCatalog.configure(buildings, shop);
         JSONObject group = shop == null ? null : shop.optJSONObject("decorations");
         JSONArray items = group == null ? null : group.optJSONArray("items");
         if (items == null) return;

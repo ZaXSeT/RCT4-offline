@@ -129,6 +129,7 @@ public final class OfflineServer {
         }
         Log.i(TAG, "RPC " + name);
         String result = Modules.respond(name, req.fields);
+        if (modern && "getWorldMap".equals(name)) result = ParkWorld.adapt(result, filesDir());
         if (modern && "v3PushState".equals(name)) ParkMusic.ready();
         ParkHttp.reply(out, "200 OK", result);
     }

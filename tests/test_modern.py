@@ -6,6 +6,47 @@ import build
 
 
 class ModernTests(unittest.TestCase):
+    def test_promotion_guard_only_changes_the_three_entry_points(self):
+        data = bytearray(0x4663BA)
+        entries = [(0x465BA8, "10b5041c6af7"), (0x465CF0, "f8b5041c69f7"),
+                   (0x4663B0, "f0b55b4e5b4b")]
+        for address, signature in entries:
+            data[address:address+6] = bytes.fromhex(signature)
+        expected = data.copy()
+        for address, _ in entries:
+            expected[address:address+4] = bytes.fromhex("00207047")
+        self.assertEqual(build.suppress_timed_promotions(data), expected)
+        for address, _ in entries:
+            data[address+5] ^= 1
+            with self.assertRaisesRegex(ValueError, "timed promotion"):
+                build.suppress_timed_promotions(data)
+            data[address+5] ^= 1
+        for invalid in (expected, data[:-6]):
+            with self.assertRaises(ValueError):
+                build.suppress_timed_promotions(invalid)
+
+    def test_shop_filter_keys_and_tabs(self):
+        data = bytearray(0x9B6300)
+        data[0x8EC4A1:0x8EC4A8] = b"filter\0"
+        for addr, signature in [(0x59DAAC, "769c3400"), (0x59F958, "5a7d3400"),
+                                (0x59F7A4, "df453500"), (0x59DDD4, "1649281c7944321c"),
+                                (0x59E018, "244904ae301c7944")]:
+            data[addr:addr+len(signature)//2] = bytes.fromhex(signature)
+        struct.pack_into("<3I", data, 0x9B6278, 0x8F4EBA, 0x8E787F, 0x8E4E8D)
+        result = build.shop_filters(data)
+        self.assertEqual(len(result), len(data))
+        for slot, pc in [(0x59DAAC, 0x59D9A6), (0x59F958, 0x59F8C2), (0x59F7A4, 0x59F58C)]:
+            target = pc + struct.unpack_from("<I", result, slot)[0]
+            self.assertEqual(result[target:target+7], b"filter\0")
+        for branch, end in [(0x59DDD4, 0x59DDEE), (0x59E018, 0x59E050)]:
+            self.assertEqual(branch + 4 + 2 * result[branch], end)
+        self.assertEqual(result[0x9B6278:0x9B627C], data[0x9B6280:0x9B6284])
+        with self.assertRaises(ValueError):
+            build.shop_filters(result)
+        data[0x59E018] ^= 1
+        with self.assertRaisesRegex(ValueError, "tabs"):
+            build.shop_filters(data)
+
     def test_field_cache_is_zero_filled_and_limited_to_text_lookup(self):
         # Synthetic ELF header. No game code is required in the test fixture.
         header = 52 + 3 * 32
@@ -45,14 +86,21 @@ class ModernTests(unittest.TestCase):
                 build.patch_label_buffers(invalid)
 
     def test_scenario_hook_is_limited_to_challenge_config(self):
+        prefix = ('    const-string v3, "v2Checksums"\n'
+                  '    invoke-static {}, Lcom/atari/mobile/rct4m/Modules;->configJson()Ljava/lang/String;\n\n'
+                  '    move-result-object v2\n')
         call = ('    const-string v0, "Bundle/Tycoon/challenges_config.json"\n\n'
                 '    invoke-static {v0}, Lcom/atari/mobile/rct4m/Modules;->asset(Ljava/lang/String;)Ljava/lang/String;\n\n'
                 '    move-result-object v0')
         maps = call.replace("challenges_config", "challenge_maps_config")
-        result = build.patch_scenario_config(call + "\n" + maps)
+        result = build.patch_scenario_config(prefix + call + "\n" + maps)
         self.assertEqual(result.count("Lcom/atari/mobile/rct4m/ParkScenarios;->fresh"), 1)
+        self.assertIn("move-result-object v2\n    move-object v3, v2", result)
+        self.assertIn("invoke-static {v0, v3}, Lcom/atari/mobile/rct4m/ParkScenarios;->fresh"
+                      "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", result)
         self.assertTrue(result.endswith(maps))
-        for invalid in (result, call * 2, maps):
+        for invalid in (result, prefix + call * 2, maps, call, prefix + "    move-object v3, v1\n" + call,
+                        prefix + "    if-nez v1, :skip\n" + call):
             with self.assertRaises(ValueError):
                 build.patch_scenario_config(invalid)
 
@@ -79,6 +127,8 @@ class ModernTests(unittest.TestCase):
                             (self.audio, "f0b56b4ba5b0c469")]:
             self.engine[pos:pos+len(header)//2] = bytes.fromhex(header)
 
+    @patch("build.suppress_timed_promotions", new=lambda data: data)
+    @patch("build.shop_filters", new=lambda data: data)
     @patch("build.cache_text_fields", new=lambda data: data)
     @patch("build.guard_booth_entrance", new=lambda data: data)
     @patch("build.refresh_first_tile", side_effect=lambda data: data)

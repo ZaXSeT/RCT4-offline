@@ -68,6 +68,7 @@ public final class StarterPondTest {
         assert settings.getInt("peep_ratio") == 5 && settings.getInt("peep_limit") == 12;
         assert waterItem.getInt("price_money") == 0 && waterItem.getInt("price_premium") == 0;
         assert "decoration".equals(waterItem.getString("type"));
+        assert "other".equals(waterItem.getString("filter"));
         assert "bush".equals(decoration.getString("id")) && !decoration.has("price_money");
         JSONObject custom = new JSONObject().put("description", "Custom");
         buildings.put("water_id", custom);
@@ -76,6 +77,7 @@ public final class StarterPondTest {
         buildings.remove("water_id");
         StarterPond.configure(config);
         assert cards.length() == 1;
+        testCatalog();
         assert new JSONObject(OfflineProgress.config(config.toString()))
                 .getJSONObject("buildings_list").getJSONObject("water_id").getInt("price_money") == 0;
         JSONObject result = new JSONObject(StarterPond.apply(starter.toString()));
@@ -143,5 +145,42 @@ public final class StarterPondTest {
         OfflineServer.ctx.template = null;
         unchanged(starter);
         System.out.println("Starter pond checks passed");
+    }
+
+    private static void testCatalog() throws Exception {
+        JSONObject road = new JSONObject().put("type", "road").put("id", "road_1_0")
+            .put("subtype", "").put("price_money", 50).put("completion_xp", 3);
+        JSONObject items = new JSONObject().put("road_1_0", road);
+        JSONObject shops = new JSONObject();
+        String[] ids = {"pizza_stand", "base_foodstand", "kids_restaurant", "atm", "bush", "fountain", "road_2"};
+        String[] expected = {"food_stands", "food_stands", "restaurants", "businesses", "greenhouse", "stone", "other"};
+        for (int i = 0; i < ids.length; ++i) {
+            String category = i == 0 ? "food_stands" : i < 4 ? "businesses" : "decorations";
+            if (!shops.has(category)) shops.put(category, new JSONObject().put("items", new JSONArray()));
+            shops.getJSONObject(category).getJSONArray("items").put(new JSONObject().put("id", ids[i]));
+            items.put(ids[i], new JSONObject().put("demand_group", "1").put("subtype", ""));
+        }
+        ParkCatalog.configure(items, shops);
+        for (int i = 0; i < ids.length; ++i) {
+            JSONObject item = items.getJSONObject(ids[i]);
+            assert expected[i].equals(item.getString("filter"));
+            assert "1".equals(item.getString("demand_group")) && item.getString("subtype").isEmpty();
+        }
+        assert items.length() == ids.length + 41;
+        assert !items.has("queue_line_2_7") && !items.has("queue_line_1_15");
+        assert items.getJSONObject("queue_line_2_9").getInt("price_money") == 20;
+        assert items.getJSONObject("entrance_booth_3").getInt("price_money") == 0;
+        assert items.getJSONObject("exit_booth_1").getInt("completion_xp") == 0;
+        JSONObject center = items.getJSONObject("queue_line_center");
+        assert "research".equals(center.getString("type")) && !center.has("road");
+        assert center.getJSONArray("size").getInt(0) == 3 && center.getJSONArray("size").getInt(1) == 3;
+        assert "queue_line".equals(items.getJSONObject("queue_line_1_0").getString("subtype"));
+        assert "road".equals(items.getJSONObject("entrance_booth_1").getString("type"));
+        assert road.getInt("price_money") == 50 && road.getInt("completion_xp") == 3;
+        items.getJSONObject("atm").put("filter", "local");
+        items.getJSONObject("queue_line_center").put("name", "local");
+        JSONObject before = new JSONObject(items.toString());
+        ParkCatalog.configure(items, shops);
+        assert before.similar(items);
     }
 }
