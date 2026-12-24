@@ -2,7 +2,7 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.6/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.6.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.7/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.7.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
@@ -23,6 +23,8 @@ Each bar measures completed checks in its own section. A partial check counts as
 ## Test results
 
 ### Android 17 with Armbat
+
+**Version 0.2.7 adds ride ratings and restores World Map numbers.** The map shows the value and visitor count recorded in your park. On Android 17, a level 8 test park showed $0 and 109 visitors. Twelve attractions and four coaster materials now have rating settings. The [release notes](docs/release-0.2.7.md) cover startup checks, level 84 and the separate [first mission experiment](preview/README.md).
 
 **Version 0.2.6 restores ride queues and six shop filters.** Select a ride and tap **Add Queue**. Place the free Queue Center once. Return to the ride, set the entrance and exit, choose a line style and connect the queue to a public path. Give the exit a separate path back to the park. The three styles cost 10, 20 and 30 coins per tile.
 
@@ -138,7 +140,7 @@ Each ticket in a building price converts to **250 coins** on top of the existing
 | Roundabout storage | 200 coins | 750 coins |
 | Ferris wheel storage | 800 coins | 2,500 coins |
 
-The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water and 40 queue components bring the modern catalog to 168. The XP table covers all 50 scenario gates through level 84. The server replaces 13 unavailable build targets and 11 coaster filters. Version 0.2.6 also trims unavailable choices from 197 mixed filters. All 50 server configurations matched the audit. Loading maps and completing the challenges still need playtesting. Regular playtests reached level 4. A separate test save covered the transition from level 7 to 8.
+The [balance report](ROADMAP.md#5-balance-standard-play) covers all 127 base entries. Water and 40 queue components bring the modern catalog to 168. The XP table covers all 50 scenario gates through level 84. The server replaces 13 unavailable build targets and 11 coaster filters. Version 0.2.6 also trims unavailable choices from 197 mixed filters. All 50 server configurations matched the audit. The installer keeps optional missions disabled. An isolated experiment earned three stars on the first map. Carrying those rewards back to the main park remains open. Regular playtests reached level 4. Separate test saves covered the transitions from level 7 to 8 and from 83 to 84.
 
 For attractions and coasters without a configured maintenance interval, the build supplies a four-hour initial interval and a one-hour minimum. Tap the wrench to repair an existing broken ride. The game keeps historical breakdown timestamps, so offline earnings resume only after a later repair and an active state. The wooden coaster uses separate material settings. After repair, the train ran and its saved maintenance interval changed from one second to 3,600 seconds. Sustained operation with guests still needs testing.
 
@@ -221,7 +223,7 @@ adb devices
 py -3 debug.py --apk $apk --tools $tools --serial SERIAL --capture
 ```
 
-Use `--armbat` when the game runs inside Armbat. Add `--device-only` for a quick check between edits. This skips the host build and test suite. It checks the current guest's audio tracks, music start and Android response logs as well as park data. A mixer sample alone cannot confirm audible playback.
+Use `--armbat` when the game runs inside Armbat. Add `--device-only` for a quick check between edits. This skips the host build and test suite. It checks the current guest's audio tracks, music start, Android response logs, graphics errors and park data. Startup timings show individual work durations and elapsed time since the server started. These intervals overlap. A mixer sample alone cannot confirm audible playback.
 
 ```powershell
 py -3 debug.py --serial SERIAL --armbat --device-only --capture
@@ -259,6 +261,12 @@ To test an unlock, make a **private test copy** one XP below the selected level.
 
 ```powershell
 py -3 level_fixture.py backups/park-EXAMPLE.json --next-level 8
+```
+
+To check one level reward, export twice in the same session. Start one XP below the threshold with no purchase or timed promotion history. Place and finish one 30-coin bush, claim the level reward and wait for autosave. Avoid collecting income or restarting between exports. This comparison checks for five XP, a net gain of 470 coins and 15 tickets, and no new promotion or purchase.
+
+```powershell
+py -3 level_fixture.py backups/BEFORE.json --next-level 84 --after-bush backups/AFTER.json
 ```
 
 ### Check a batch of saves or the economy

@@ -360,6 +360,8 @@ def guest_log_rows(log, pid):
     music = ("skip", "Park music", "No music start or playback error recorded for this guest")
     state = ("skip", "Guest response log", "No matching guest events available")
     started, warning, sampled, lookup = None, None, False, False
+    timings = {}
+    graphics = 0
     pending = None
     for line in log.splitlines():
         entry = re.match(r"^\s*\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+(\d+)\s+(\d+)\s+"
@@ -373,6 +375,8 @@ def guest_log_rows(log, pid):
                 if tag == "am_proc_start" and fields[3] == GUEST:
                     # A recycled PID may have entries from an earlier process.
                     started, warning, pending, sampled, lookup = None, None, None, True, False
+                    timings.clear()
+                    graphics = 0
                 elif tag == "am_anr" and fields[2] == GUEST:
                     warning = "Android recorded an ANR for this guest process"
         elif tag == "ActivityManager":
@@ -382,6 +386,13 @@ def guest_log_rows(log, pid):
             pending = (sender, tid) if message.split()[:3] == ["ANR", "in", GUEST] else None
         elif tag == "GrowMobileSDK" and sender == pid and "UnknownHostException" in message:
             lookup = True
+        elif tag == "GFXSTREAM" and sender == pid and re.search(
+                r"\b(?:index|indx) >= CODEC_MAX_VERTEX_ATTRIBUTES\b", message):
+            graphics += 1
+        elif tag == "ParkLocal" and sender == pid:
+            timing = re.fullmatch(r"Startup (audio|progress|listener|recovery|textures|firstPush) ([0-9]{1,9}) ms", message)
+            if timing:
+                timings.setdefault(timing[1], int(timing[2]))
         elif tag == "ParkMusic" and sender == pid:
             if message == "Playing local park music":
                 started = True
@@ -397,6 +408,16 @@ def guest_log_rows(log, pid):
     elif sampled or started is not None:
         state = ("pass", "Guest response log", "No ANR matched this guest PID in the sampled log")
     rows = [music, state]
+    if timings:
+        # Durations and elapsed milestones overlap. Never sum them.
+        for name, keys in (("Startup work", ("audio", "progress", "recovery")),
+                           ("Elapsed since server start", ("listener", "textures", "firstPush"))):
+            values = [f"{key} {timings[key]:,} ms" for key in keys if key in timings]
+            if values:
+                rows.append(("pass", name, ", ".join(values)))
+    if graphics:
+        rows.append(("warn", "Guest graphics", f"Android logged {graphics:,} invalid vertex attribute calls. "
+                     "Check that the display responds after reopening the park."))
     if lookup:
         rows.append(("warn", "Legacy SDK", "A third-party host lookup failed. Keep the test offline."))
     return rows
@@ -415,7 +436,7 @@ def guest_checks(shell, pid):
 
     audio = sample("dumpsys media.audio_flinger")
     log = sample("logcat -d -v threadtime -b main -b system -b events "
-                 "ParkMusic:I GrowMobileSDK:E am_anr:I am_proc_start:I ActivityManager:E '*:S'")
+                 "ParkMusic:I ParkLocal:I GrowMobileSDK:E GFXSTREAM:E am_anr:I am_proc_start:I ActivityManager:E '*:S'")
     if sample("pidof " + GUEST) != pid:
         return unavailable
     return [guest_audio(audio, pid), *guest_log_rows(log, pid)]

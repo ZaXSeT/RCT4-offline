@@ -113,6 +113,20 @@ class DebugTests(unittest.TestCase):
         self.assertIn("44,100 Hz", summary)
         self.assertNotIn("10234", summary)
 
+    def test_startup_timings_separate_work_from_elapsed_and_ignore_old_pids(self):
+        prefix = "12-23 22:03:20.506 5145 5146 I ParkLocal: Startup "
+        restart = "12-23 22:05:00.000 812 810 I am_proc_start: [0,5145,10234,dev.armbat:guest,activity,x]"
+        log = "\n".join([prefix + "recovery 777 ms", restart, prefix + "progress 5 ms",
+                         prefix + "listener 8 ms", prefix + "textures 1500 ms", prefix + "firstPush 27000 ms",
+                         prefix + "firstPush 29000 ms", prefix + "audio -5 ms",
+                         prefix + "private 2 ms", prefix + "audio 6 ms private",
+                         prefix.replace("5145", "1234") + "audio 3 ms"])
+        rows = debug.guest_log_rows(log, "5145")
+        self.assertEqual(rows[2:], [("pass", "Startup work", "progress 5 ms"),
+                                    ("pass", "Elapsed since server start",
+                                     "listener 8 ms, textures 1,500 ms, firstPush 27,000 ms")])
+        self.assertEqual(len(debug.guest_log_rows(log + "\n" + restart, "5145")), 2)
+
     def test_music_events_are_scoped_and_ordered(self):
         start = "12-23 22:03:20.506  5145  5145 I ParkMusic: Playing local park music"
         error = "12-23 22:03:20.501  5145  5146 W ParkMusic: Music playback error 1/-21"
@@ -146,6 +160,17 @@ class DebugTests(unittest.TestCase):
                     title + target.replace("915", "1000"), event + "\n" + start,
                     "mCurrentFocus=Window{6bdfe9d u0 Application Not Responding: dev.armbat}"):
             self.assertNotEqual(debug.guest_log_rows(log, "5145")[1][0], "warn")
+
+    def test_guest_graphics_warnings_are_private_and_scoped_to_the_active_guest(self):
+        bad = "12-23 22:03:20.506 5145 5146 E GFXSTREAM: private path [index >= CODEC_MAX_VERTEX_ATTRIBUTES]"
+        start = "12-23 22:05:00.000 812 810 I am_proc_start: [0,5145,10234,dev.armbat:guest,activity,x]"
+        log = "\n".join([bad, start, bad.replace("5145", "15145"), bad.replace("index", "res"),
+                         bad, bad.replace("index", "indx")])
+        rows = debug.guest_log_rows(log, "5145")
+        self.assertEqual(rows[-1][:2], ("warn", "Guest graphics"))
+        self.assertIn("2 invalid", rows[-1][2])
+        self.assertNotIn("private", str(rows))
+        self.assertEqual(len(debug.guest_log_rows(log + "\n" + start, "5145")), 2)
 
     def test_guest_sample_skips_unavailable_and_restarted_processes(self):
         shell = Mock()

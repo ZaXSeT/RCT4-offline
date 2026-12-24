@@ -85,10 +85,13 @@ final class TextureCache {
                         if (!name.matches(dir + "/(spritesheet[0-9]*\\.png|[a-zA-Z0-9_-]+\\.json)"))
                             continue;
                         File sheet = new File(root, name);
-                        if (!sheet.equals(sheet.getCanonicalFile()) || item.getSize() <= sheet.length()
-                                || item.getSize() > remaining || item.getSize() > MAX_BYTES) continue;
+                        // A complete cache needs only a size check. Keep the
+                        // canonical-path guard before any repair or directory write.
+                        long size = item.getSize();
+                        if (size <= 0 || size > remaining || size > MAX_BYTES || size <= sheet.length()
+                                || !sheet.equals(sheet.getCanonicalFile())) continue;
                         if (!folder.isDirectory() && !folder.mkdir()) break;
-                        remaining -= item.getSize();
+                        remaining -= size;
                         if (repair(sheet, zip, item)) repaired++;
                     }
                 }

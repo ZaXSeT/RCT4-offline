@@ -1,6 +1,6 @@
 # RCT4 Offline Installer
 
-[Download the Android installer](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.6/RCT4-Offline-Installer.apk) · [Release notes](../docs/release-0.2.6.md)
+[Download the Android installer](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.7/RCT4-Offline-Installer.apk) · [Release notes](../docs/release-0.2.7.md)
 
 The installer builds a private game APK from a compatible copy you supply. It runs on Android 8 or later and requests no network, installation or broad storage permissions. Android's file picker handles both the input and the destination. The game itself still uses the original 32-bit ARM engine.
 

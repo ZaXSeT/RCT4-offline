@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 import store
+import world_labels
 
 ROOT = Path(__file__).resolve().parent
 BASE = "3fe88eeb8f129d6c6fce7dd2dfbdc0b2b224b278bd6452d25a31811002ab0915"
@@ -218,6 +219,17 @@ def suppress_timed_promotions(data):
     return bytes(result)
 
 
+def offline_world(data):
+    """Do not report ship auction failures in the offline world map."""
+    # TryShowSocketError checks the saved tutorial flag even when the offline
+    # profile has disabled corporations. Do not edit that flag or general errors.
+    prompt = 0x46C224
+    if (data[prompt:prompt+10] != bytes.fromhex("10b5041cfff7c5fc0028")
+            or data[0x8EF6E6:0x8EF6FC] != b"AUCTIONS_SOCKET_ERROR\0"):
+        raise ValueError("Unknown world map ship auction prompt")
+    return data[:prompt] + bytes.fromhex("7047") + data[prompt+2:]
+
+
 def modern_engine(data):
     """Preserve the native water pass and OpenAL effects on the pinned client."""
     data = omit_ambient_audio(data)
@@ -232,7 +244,7 @@ def modern_engine(data):
     guard = bytes.fromhex("a968002906d00623594304200023194a")
     result = refresh_first_tile(data[:draw] + guard + data[draw+16:])
     result = shop_filters(cache_text_fields(guard_booth_entrance(result)))
-    return suppress_timed_promotions(result)
+    return offline_world(suppress_timed_promotions(result))
 
 
 def patch_new_park(raw):
@@ -324,11 +336,31 @@ def patch_scenario_config(raw):
                        "\n    move-result-object v0")
 
 
-def assemble(tmp, base, apktool, tools, android):
+def server_sources(tmp, preview):
+    """Keep the one-map experiment out of the regular server and installer."""
+    sources = {p.name: p for p in sorted((ROOT / "src").glob("*.java"))}
+    if preview:
+        hooks = {
+            "StarterPond.java": ("ParkCatalog.configure(buildings, shop);", "MissionPreview.configure(config);"),
+            "OfflineServer.java": ("String result = Modules.respond(name, req.fields);",
+                                   'if ("v2Checksums".equals(name)) result = MissionPreview.adapt(result, '
+                                   'ctx.getAssets().open(MissionPreview.MAPS));'),
+        }
+        for name, (anchor, call) in hooks.items():
+            text = sources[name].read_text(encoding="utf-8")
+            if text.count(anchor) != 1 or "MissionPreview." in text:
+                raise ValueError("Unexpected preview hook in " + name)
+            sources[name] = tmp / name
+            sources[name].write_text(text.replace(anchor, anchor + "\n        " + call), encoding="utf-8")
+        sources["MissionPreview.java"] = ROOT / "preview" / "MissionPreview.java"
+    return list(sources.values())
+
+
+def assemble(tmp, base, apktool, tools, android, preview=False):
     classes = tmp / "classes"
     classes.mkdir()
     run("javac", "--release", "8", "-cp", android, "-d", classes,
-        ROOT / "stubs/Contracts.java", *sorted((ROOT / "src").glob("*.java")))
+        ROOT / "stubs/Contracts.java", *server_sources(tmp, preview))
     # Pass only our classes to D8. Never ship the compile-time declarations.
     inputs = [p for p in (classes / PACKAGE).glob("*.class")
               if p.stem not in ("Assets", "Modules")]
@@ -428,6 +460,7 @@ def assemble(tmp, base, apktool, tools, android):
 """ + raw[stop:], encoding="utf-8")
     modules = target / "Modules.smali"
     raw = patch_scenario_config(patch_new_park(modules.read_text(encoding="utf-8")))
+    raw = world_labels.patch(raw)
     begin = raw.index(".method static configJson()")
     stop = raw.index(".end method", begin)
     anchor = "    :try_end_6"
@@ -486,7 +519,11 @@ def main():
     parser.add_argument("--silent", action="store_true", help="Request the OpenAL null output backend")
     parser.add_argument("--no-water", action="store_true", help="Skip drawing water on legacy ARM emulators")
     parser.add_argument("--modern", action="store_true", help="Enable park music, effects and water rendering")
+    parser.add_argument("--scenario-preview", action="store_true",
+                        help="Experiment with mission 1 on a separate disposable emulator, requires --modern")
     args = parser.parse_args()
+    if args.scenario_preview and not args.modern:
+        parser.error("--scenario-preview requires --modern")
     if args.modern and (args.silent or args.no_water or args.unlimited):
         parser.error("--modern requires the standard economy, sound and water")
     sha = digest(args.base)
@@ -502,12 +539,15 @@ def main():
     if args.no_water:
         output = output.with_name(output.stem + "-NoWater.apk")
     if args.modern:
-        output = out / "RCT4-Offline.apk"
+        output = out / ("RCT4-Mission-Preview.apk" if args.scenario_preview else "RCT4-Offline.apk")
     with tempfile.TemporaryDirectory(dir=out) as work:
         tmp = Path(work)
         with ZipFile(args.base) as base:
-            client, dex = assemble(tmp, base, args.apktool, args.tools, args.android_jar)
+            client, dex = assemble(tmp, base, args.apktool, args.tools, args.android_jar, args.scenario_preview)
             with ZipFile(tmp / "unsigned.apk", "w") as z:
+                if args.scenario_preview:
+                    # The installer allowlist deliberately rejects this extra entry.
+                    z.writestr("assets/mission-preview.txt", b"Disposable test profile only\n")
                 if args.modern:
                     z.writestr("assets/park-audio.conf", MODERN_AUDIO)
                 elif args.silent:

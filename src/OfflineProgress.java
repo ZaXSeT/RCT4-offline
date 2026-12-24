@@ -67,6 +67,11 @@ final class OfflineProgress {
         ParkRules.prices(config);
         StarterPond.configure(config);
         SharedPreferences.Editor edit = prefs.edit().putString(CONFIG, config.toString());
+        if (prefs.contains(ParkLabels.CACHE)) {
+            String text = prefs.getString(ParkLabels.CACHE, "");
+            String adjusted = ParkLabels.adapt(text);
+            if (text != null && !text.equals(adjusted)) edit.putString(ParkLabels.CACHE, adjusted);
+        }
         JSONObject catalog = config.optJSONObject("buildings_list");
         if (catalog != null && prefs.contains(ParkScenarios.CACHE)) {
             String cached = prefs.getString(ParkScenarios.CACHE, "");

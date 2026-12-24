@@ -12,6 +12,25 @@ import debug
 
 
 class ProgressionTests(unittest.TestCase):
+    def test_rating_goal_uses_only_offered_coasters_with_a_catalog_entry(self):
+        group = {"mode": "show", "buildings_list": ["coaster_steel"]}
+        rows = [{"id": 27, "minLevel": 8, "goals": [{"exRating": 8.8}],
+                 "shop_config": {"roller_coasters": group}}]
+        materials = {"steel": {"ratio_max": 8}, "titanium": {"ratio_max": 10}}
+        buildings = {"coaster_steel": {}}
+
+        def blocked():
+            return audit.scenario_checks(rows, buildings, 84, materials)["scenario_ids_above_coaster_ceiling"]
+
+        self.assertEqual(blocked(), [27])
+        group["buildings_list"].append("coaster_titanium")
+        self.assertEqual(blocked(), [27])
+        buildings["coaster_titanium"] = {}
+        self.assertEqual(blocked(), [])
+        group["buildings_list"].pop()
+        materials["steel"]["ratio_max"] = 10
+        self.assertEqual(blocked(), [])
+
     def test_inventory_accepts_only_the_exact_generated_queue_set(self):
         before = {f"item_{i}": {} for i in range(127)}
         legacy = {**before, "water_id": {}}

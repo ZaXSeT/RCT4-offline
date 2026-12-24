@@ -1,6 +1,7 @@
 package com.atari.mobile.rct4m;
 
 import android.content.Context;
+import android.os.SystemClock;
 import android.util.Log;
 import java.io.*;
 import java.net.*;
@@ -12,31 +13,36 @@ public final class OfflineServer {
     static Context ctx;
     private static ServerSocket listener;
     private static boolean modern;
+    private static long startup;
+    private static boolean firstPush;
 
     static File filesDir() { return ctx.getFilesDir(); }
 
+    private static void timing(String phase, long from) {
+        Log.i(TAG, "Startup " + phase + " " + (SystemClock.elapsedRealtime() - from) + " ms");
+    }
+
     public static synchronized void start(Context context) {
         if (listener != null) return;
+        startup = SystemClock.elapsedRealtime();
         ctx = context.getApplicationContext();
         configureAudio(context);
-        try {
-            int repaired = TextureCache.recover(filesDir());
-            if (repaired > 0) Log.i(TAG, "Restored building textures: " + repaired);
-        } catch (IOException | SecurityException error) {
-            Log.w(TAG, "Could not check the building texture cache");
-        }
+        timing("audio", startup);
+        // The native client reads preferences immediately after onCreate.
+        long progress = SystemClock.elapsedRealtime();
         try {
             OfflineProgress.start(ctx);
         } catch (Exception e) {
             Log.e(TAG, "Offline progress unavailable: " + e.getClass().getSimpleName());
         }
+        timing("progress", progress);
         try {
             listener = new ServerSocket(PORT, 16, InetAddress.getByName("127.0.0.1"));
         } catch (IOException error) {
             Log.e(TAG, "Local server unavailable", error);
             return;
         }
-        Assets.unpackInBackground();
+        timing("listener", startup);
         Thread worker = new Thread(OfflineServer::run, "park-local");
         worker.setDaemon(true);
         worker.start();
@@ -59,6 +65,8 @@ public final class OfflineServer {
             if (count > 0) Log.i(TAG, "Prepared starter texture files: " + count);
         } catch (IOException | RuntimeException error) {
             Log.w(TAG, "Starter textures unavailable: " + error.getClass().getSimpleName());
+        } finally {
+            timing("textures", startup);
         }
     }
 
@@ -89,6 +97,21 @@ public final class OfflineServer {
     }
 
     private static void run() {
+        // The bound socket queues requests while the worker checks even a warm
+        // cache. The base also scans stale files before spawning its unpacker.
+        long recovery = SystemClock.elapsedRealtime();
+        try {
+            int repaired = TextureCache.recover(filesDir());
+            if (repaired > 0) Log.i(TAG, "Restored building textures: " + repaired);
+        } catch (IOException | RuntimeException error) {
+            Log.w(TAG, "Could not check the building texture cache");
+        }
+        timing("recovery", recovery);
+        try {
+            Assets.unpackInBackground();
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Could not start texture extraction");
+        }
         Log.i(TAG, "Ready on 127.0.0.1:8192");
         // Preserve the order of game writes and reads across all connections.
         while (!listener.isClosed()) {
@@ -130,7 +153,13 @@ public final class OfflineServer {
         Log.i(TAG, "RPC " + name);
         String result = Modules.respond(name, req.fields);
         if (modern && "getWorldMap".equals(name)) result = ParkWorld.adapt(result, filesDir());
-        if (modern && "v3PushState".equals(name)) ParkMusic.ready();
+        if ("v3PushState".equals(name)) {
+            if (!firstPush) {
+                firstPush = true;
+                timing("firstPush", startup);
+            }
+            if (modern) ParkMusic.ready();
+        }
         ParkHttp.reply(out, "200 OK", result);
     }
 }

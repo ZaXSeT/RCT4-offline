@@ -1,4 +1,6 @@
 import struct
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -6,6 +8,32 @@ import build
 
 
 class ModernTests(unittest.TestCase):
+    def test_mission_experiment_is_isolated_from_standard_server(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            normal = build.server_sources(root, False)
+            preview = build.server_sources(root, True)
+            self.assertTrue(all(p.parent == build.ROOT / "src" for p in normal))
+            self.assertFalse(any("MissionPreview" in p.read_text(encoding="utf-8") for p in normal))
+            self.assertEqual(set(p.name for p in preview) - set(p.name for p in normal), {"MissionPreview.java"})
+            self.assertTrue(all(p.is_file() for p in preview))
+            for name in ["StarterPond.java", "OfflineServer.java"]:
+                self.assertIn("MissionPreview.", (root / name).read_text(encoding="utf-8"))
+
+    def test_offline_map_only_skips_ship_prompt(self):
+        addr = 0x46C224
+        data = bytearray(0x8EF700)
+        data[addr:addr+10] = bytes.fromhex("10b5041cfff7c5fc0028")
+        data[0x8EF6E6:0x8EF6FC] = b"AUCTIONS_SOCKET_ERROR\0"
+        expected = data.copy()
+        expected[addr:addr+2] = bytes.fromhex("7047")
+        self.assertEqual(build.offline_world(data), expected)
+        for pos in (addr + 8, 0x8EF6E6):
+            data[pos] ^= 1
+            with self.assertRaisesRegex(ValueError, "ship auction"):
+                build.offline_world(data)
+            data[pos] ^= 1
+
     def test_promotion_guard_only_changes_the_three_entry_points(self):
         data = bytearray(0x4663BA)
         entries = [(0x465BA8, "10b5041c6af7"), (0x465CF0, "f8b5041c69f7"),
@@ -127,6 +155,7 @@ class ModernTests(unittest.TestCase):
                             (self.audio, "f0b56b4ba5b0c469")]:
             self.engine[pos:pos+len(header)//2] = bytes.fromhex(header)
 
+    @patch("build.offline_world", new=lambda data: data)
     @patch("build.suppress_timed_promotions", new=lambda data: data)
     @patch("build.shop_filters", new=lambda data: data)
     @patch("build.cache_text_fields", new=lambda data: data)

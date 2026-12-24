@@ -6,6 +6,8 @@ import org.json.*;
 /** The world map needs a slot definition and a serialized summary of its park. */
 final class ParkWorld {
     static void configure(JSONObject settings) throws JSONException {
+        // No online corporation, ocean trading or ship auction is available offline.
+        settings.put("corporation_feature_enabled", 0);
         if (!settings.has("world_map_parks_config"))
             settings.put("world_map_parks_config", "{\"0\":1}");
         if (!settings.has("world_map_friends_config_1"))

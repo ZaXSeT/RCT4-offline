@@ -10,13 +10,16 @@ public final class ParkWorldTest {
         JSONObject settings = new JSONObject();
         ParkWorld.configure(settings);
         ParkWorld.configure(settings);
-        assert settings.length() == 2;
+        assert settings.length() == 3;
+        assert settings.getInt("corporation_feature_enabled") == 0;
+        settings.put("corporation_feature_enabled", 1);
         assert new JSONObject(settings.getString("world_map_parks_config")).similar(new JSONObject().put("0", 1));
         assert new JSONArray(settings.getString("world_map_friends_config_1")).length() == 0;
         settings.put("world_map_parks_config", "custom").put("world_map_friends_config_1", "[42]");
         ParkWorld.configure(settings);
         assert settings.getString("world_map_parks_config").equals("custom");
         assert settings.getString("world_map_friends_config_1").equals("[42]");
+        assert settings.getInt("corporation_feature_enabled") == 0;
 
         Path dir = Files.createTempDirectory("world-");
         Path park = dir.resolve("rct4m_park_1.json");

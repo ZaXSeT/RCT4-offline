@@ -75,16 +75,63 @@ final class ParkRules {
         }
     }
 
+    // Offline ride balance. The stock adapter omits these fields, so every
+    // attraction reads zero and the coaster scorer has no usable weights.
+    private static void attractionRating(String id, JSONObject item) throws JSONException {
+        if (item.has("excitement_rate")) return;
+        double rating;
+        switch (id) {
+            case "merry_go_round": rating = 3; break;
+            case "roundabout": rating = 3.5; break;
+            case "panorama_tower": rating = 4; break;
+            case "chain_carousel": case "bump_cars": rating = 4.5; break;
+            case "ferris_wheel": case "4d_cinema": rating = 5; break;
+            case "haunted_house": rating = 5.5; break;
+            case "pirate_ship": case "octopus_ride": rating = 6; break;
+            case "spinning_hammer": rating = 7; break;
+            case "freefall_dropzone": rating = 7.5; break;
+            default: return;
+        }
+        item.put("excitement_rate", rating);
+    }
+
+    private static void coasterRating(String material, JSONObject item) throws JSONException {
+        int ceiling;
+        switch (material) {
+            case "wooden": ceiling = 7; break;
+            // The offline substitutes must cover 8.8 on steel and 9 on titanium.
+            case "steel":
+            case "titanium":
+            case "carbon_fiber": ceiling = 10; break;
+            default: return;
+        }
+        // The client scales each track statistic, then averages the six
+        // contributions. Preserve any custom rating curve as a unit.
+        if (item.has("ratio_max") || item.has("ratio_min")) return;
+        String[] names = {"length", "avg_deviation", "avg_force", "max_force", "avg_speed", "max_speed"};
+        int[] targets = {3000, 12, 3, 6, 40, 80};
+        int[] weights = {30, 15, 10, 10, 15, 20};
+        for (String name : names)
+            if (item.has("stats_" + name) || item.has("stats_" + name + "_influence")) return;
+        item.put("ratio_min", 0.5).put("ratio_max", ceiling);
+        for (int i = 0; i < names.length; i++) {
+            item.put("stats_" + names[i], targets[i]);
+            item.put("stats_" + names[i] + "_influence", weights[i]);
+        }
+    }
+
     // Apply the same prices to the downloaded configuration and the device cache.
     static void prices(JSONObject config) throws JSONException {
         JSONObject items = config.optJSONObject("buildings_list");
         if (items == null) return;
         for (Iterator<String> keys = items.keys(); keys.hasNext();) {
-            JSONObject item = items.optJSONObject(keys.next());
+            String id = keys.next();
+            JSONObject item = items.optJSONObject(id);
             if (item == null) continue;
             // The legacy configuration omits the breakdown interval, causing
             // newly repaired rides to break again within seconds.
             String type = item.optString("type");
+            if ("attraction".equals(type)) attractionRating(id, item);
             if ("attraction".equals(type) || "coaster".equals(type)) serviceInterval(item);
             int tickets = item.optInt("price_premium");
             if (tickets > 0) {
@@ -96,8 +143,12 @@ final class ParkRules {
         }
         JSONObject materials = config.optJSONObject("coaster_material_settings");
         if (materials != null) for (Iterator<String> keys = materials.keys(); keys.hasNext();) {
-            JSONObject material = materials.optJSONObject(keys.next());
-            if (material != null) serviceInterval(material);
+            String name = keys.next();
+            JSONObject material = materials.optJSONObject(name);
+            if (material != null) {
+                serviceInterval(material);
+                coasterRating(name, material);
+            }
         }
         JSONObject shops = config.optJSONObject("shop_list");
         if (shops != null) for (Iterator<String> keys = shops.keys(); keys.hasNext();) {

@@ -97,6 +97,7 @@ The [store changes](store.py) disable payment requests and selected ad paths dur
 - [x] Reproduce missing digits on Android 17 and verify that text remains visible after repeated shop visits.
 - [x] Verify that the level 2 and 3 popups show 500 coins and 15 tickets and both rewards reach the save.
 - [x] Restore the Food stand, Businesses, Restaurants, Greenhouse, Stone and Other filters. Hide empty Mascots, Flags and Queue Line categories. Keep the queue control on the ride.
+- [x] Verify the level 83 to 84 transition with a test save. One bush brought XP from 44,649 to 44,654. The reward added 500 coins and 15 tickets with no recorded purchase or timed offer.
 - [ ] Check late rewards and text after a longer play session.
 - [ ] Audit each ticket cost, construction shortcut and exclusive unlock. Provide an earnable route for every progression requirement.
 - [ ] Preserve existing balances and purchased unlocks during migration. Verify that no progress requires an external account, ad or payment.
@@ -129,10 +130,12 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Replace 11 single-option coaster filters with steel or titanium. Keep the original goals, quantities, rewards and timing.
 - [x] Compare all 50 live scenario configurations with the expected result on the Android 17 emulator.
 - [x] Show the saved home park on the world map. The server supplied the park details and the emulator labeled Tycoon Park as Main Park.
-- [ ] Check the displayed park value and visitor numbers. The labels appeared without numbers in the Android 17 test.
+- [x] Check the World Map numbers against the park summary. The Android 17 test displayed $0 and 109 visitors.
+- [x] Provide rating settings for 12 attractions and four coaster materials. Check every restricted coaster list against its rating goal.
+- [x] Complete the first challenge on a [separate level 8 preview](preview/README.md). The map showed three stars and the server recorded a rating of 3. The main park retained its 59 objects.
 - [x] Remove 1,831 unavailable optional choices from 197 mixed filters. The audit found zero missing filter IDs across the 50 live configurations, down from 45. Preserve required objectives and restrict this change to the standard catalog.
 - [ ] Test the starting maps, including unavailable building and transport entries. Verify road orientation in scenario 49 and play each scenario through its reward.
-- [ ] Play through the first challenge at level 8, check the native level limit and complete the later scenarios.
+- [ ] Verify one-time mission rewards in the main park, save and restore an active mission and check every remaining map before enabling missions in the installer.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -150,10 +153,12 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [x] Reject a wrong input in airplane mode on Android 17 and export a locally signed APK using the supported base.
 - [x] Check the exported signature and alignment with Android SDK tools. Compare 1,708 payload entries byte for byte and confirm the installer retained its signing key after an update.
 - [x] Install the 0.2.6 preview in a fresh Android 17 emulator and export in airplane mode. Restore a 58-object test park, build one bush, claim the level 8 reward and restart. Match all 59 objects, 954 XP, 1,030 tickets, 12 water tiles and the 22-coin payout.
+- [x] Update the installer from 0.2.6 to 0.2.7 in airplane mode on Android 17. Verify the signing certificate, 1,708 exported entries, 59 saved objects and two distinct offline awards of 1,853 and 22 coins.
+- [ ] Investigate the recurring Armbat response dialog on cold starts. The game reopened after choosing Wait.
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.6.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.6)
+[Release notes](docs/release-0.2.7.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.7)
 
 ## 7. Windows EXE
 

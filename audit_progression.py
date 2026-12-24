@@ -80,7 +80,7 @@ def read_config(path, *, wrapper=False):
 def apply_policy(config, scenarios, jar):
     """Run the release code twice in the existing local Android test fixtures."""
     sources = [ROOT / "src" / (name + ".java") for name in
-               ("OfflineProgress", "ParkFiles", "ParkRules", "ParkScenarios", "ParkCatalog", "ParkWorld",
+               ("OfflineProgress", "ParkFiles", "ParkRules", "ParkScenarios", "ParkCatalog", "ParkWorld", "ParkLabels",
                 "StarterPond", "TextureCache")]
     with TemporaryDirectory() as folder:
         main = Path(folder) / "CheckProgression.java"
@@ -98,8 +98,9 @@ def apply_policy(config, scenarios, jar):
         return output["config"], output["scenarios"]
 
 
-def scenario_checks(challenges, buildings, max_level):
+def scenario_checks(challenges, buildings, max_level, materials=None):
     filters, missing_goals, out_of_filter = set(), [], []
+    above_ceiling = []
     unavailable, required_coasters = [], []
     for challenge in challenges:
         if type(challenge["id"]) is not int or type(challenge["minLevel"]) is not int:
@@ -114,6 +115,12 @@ def scenario_checks(challenges, buildings, max_level):
             out_of_filter.append(challenge["id"])
         group = challenge["shop_config"].get("roller_coasters", {})
         choices = group.get("buildings_list", [])
+        if materials is not None and group.get("mode") == "show" and choices:
+            target = max((goal.get("exRating", 0) for goal in challenge["goals"]), default=0)
+            ceiling = max((spec.get("ratio_max", 0) for kind, spec in materials.items()
+                           if "coaster_" + kind in choices and "coaster_" + kind in buildings), default=0)
+            if target > ceiling:
+                above_ceiling.append(challenge["id"])
         if group.get("mode") == "show" and choices and buildings.keys().isdisjoint(choices):
             unavailable.append(challenge["id"])
             if any("coastersLength" in goal or "exRating" in goal for goal in challenge["goals"]):
@@ -128,6 +135,7 @@ def scenario_checks(challenges, buildings, max_level):
         "scenario_ids_with_targets_outside_filter": sorted(out_of_filter),
         "scenario_ids_without_available_coaster": sorted(unavailable),
         "scenario_ids_without_required_coaster": sorted(required_coasters),
+        "scenario_ids_above_coaster_ceiling": sorted(above_ceiling) if materials is not None else None,
     }
 
 
@@ -392,7 +400,7 @@ def audit(before, config, original_challenges, challenges):
         check(all(costs.get(p + "_premium") == 0 and costs.get(p + "_money", -1) >= 0
                   for p in parts), "Invalid coaster price for " + key)
     initial = scenario_checks(original_challenges, items, len(levels))
-    scenarios = scenario_checks(challenges, items, len(levels))
+    scenarios = scenario_checks(challenges, items, len(levels), materials)
     migration = scenario_migration(original_challenges, challenges, items, listed)
     check(scenarios["count"] == 50 and {row["id"] for row in challenges} == set(range(50))
           and scenarios["gates_above_table"] == 0,
@@ -401,6 +409,7 @@ def audit(before, config, original_challenges, challenges):
     check(not scenarios["scenario_ids_with_missing_build_targets"]
           and not scenarios["scenario_ids_with_targets_outside_filter"], "Unreachable scenario build targets")
     check(not scenarios["scenario_ids_without_available_coaster"], "No available coaster in a scenario filter")
+    check(not scenarios["scenario_ids_above_coaster_ceiling"], "A rating goal exceeds every offered coaster ceiling")
     starters = [items[k] for k in ("hostel", "ice_cream_stand")]
     income = sum(economy.income(900, r["profit_per_minute"], r["money_capacity"]) for r in starters)
     ride = items["roundabout"]

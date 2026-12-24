@@ -44,22 +44,37 @@ public final class ParkRulesTest {
         assert large.getInt("build_time") == 60 && large.getInt("money_capacity") == 10250;
         assert large.getInt("completion_xp") == 300;
         assert road.getInt("build_time") == 0 && road.getInt("completion_xp") == 3;
-        int previous = 0;
-        assert levels.length() == 84;
+        int expectedXp = 100, gap = 150;
+        assert levels.length() == 84 && !levels.has("85");
         for (int i = 2; i <= 84; i++) {
             JSONObject row = levels.getJSONObject("" + i);
-            assert row.getInt("xp") > previous;
-            previous = row.getInt("xp");
+            assert row.getInt("xp") == expectedXp : "Unexpected XP at row " + i;
             assert row.getInt("award_money") == (i == 10 ? 750 : 500);
             assert row.getInt("award_premium") == (i == 10 ? 20 : 15);
+            expectedXp += gap;
+            gap += 10;
         }
-        assert previous == 45610 && levels.getJSONObject("3").getInt("xp") == 250;
+        // To reach level N the game checks row N-1, including the last base row.
+        assert levels.getJSONObject("3").getInt("xp") == 250;
+        assert levels.getJSONObject("59").getInt("xp") == 24610;
         assert levels.getJSONObject("60").getInt("xp") == 25330;
         assert levels.getJSONObject("61").getInt("xp") == 26060;
+        assert levels.getJSONObject("82").getInt("xp") == 43700;
+        assert levels.getJSONObject("83").getInt("xp") == 44650;
+        assert levels.getJSONObject("84").getInt("xp") == 45610;
         assert !levels.getJSONObject("1").has("award_money");
-        levels.getJSONObject("61").put("award_money", 900);
-        ParkRules.prices(config);
-        assert levels.getJSONObject("61").getInt("award_money") == 900;
+        // Round-trip an extended table as the device does when reading a cache.
+        JSONObject cache = new JSONObject(first);
+        ParkRules.prices(cache);
+        assert cache.similar(config);
+        JSONObject custom = cache.getJSONObject("level_xp_table");
+        custom.getJSONObject("59").put("xp", 24600);
+        custom.getJSONObject("61").put("award_money", 900);
+        custom.getJSONObject("84").put("award_premium", 50);
+        JSONObject original = new JSONObject(custom.toString());
+        ParkRules.prices(cache);
+        ParkRules.prices(cache);
+        assert cache.getJSONObject("level_xp_table").similar(original);
         for (int i = 61; i <= 84; ++i) levels.remove(Integer.toString(i));
         levels.remove("23");
         levels.put("99", new JSONObject().put("xp", 99999));
@@ -67,7 +82,47 @@ public final class ParkRulesTest {
         assert !levels.has("61") && levels.length() == 60;
     }
 
+    private static void ratings() throws Exception {
+        JSONObject rides = new JSONObject();
+        String[] ids = {"merry_go_round", "roundabout", "panorama_tower", "chain_carousel",
+            "bump_cars", "ferris_wheel", "4d_cinema", "haunted_house", "pirate_ship",
+            "octopus_ride", "spinning_hammer", "freefall_dropzone"};
+        for (String id : ids) rides.put(id, new JSONObject().put("type", "attraction"));
+        rides.put("custom", new JSONObject().put("type", "attraction"));
+        JSONObject materials = new JSONObject();
+        String[] types = {"wooden", "steel", "titanium", "carbon_fiber"};
+        for (String type : types) materials.put(type, new JSONObject());
+        JSONObject config = new JSONObject().put("buildings_list", rides)
+                .put("coaster_material_settings", materials);
+        ParkRules.prices(config);
+        String stable = config.toString();
+        ParkRules.prices(config);
+        assert config.toString().equals(stable);
+        for (String id : ids) {
+            double score = rides.getJSONObject(id).getDouble("excitement_rate");
+            assert score >= 3 && score <= 10;
+        }
+        assert !rides.getJSONObject("custom").has("excitement_rate");
+        for (int i = 0; i < types.length; i++) {
+            JSONObject settings = materials.getJSONObject(types[i]);
+            assert settings.getInt("ratio_max") == (i == 0 ? 7 : 10);
+            assert settings.getDouble("ratio_min") == 0.5;
+            int total = 0;
+            for (String stat : new String[]{"length", "avg_deviation", "avg_force", "max_force", "avg_speed", "max_speed"}) {
+                assert settings.getInt("stats_" + stat) > 0;
+                total += settings.getInt("stats_" + stat + "_influence");
+            }
+            assert total == 100;
+        }
+        rides.getJSONObject("roundabout").put("excitement_rate", 4.25);
+        materials.put("wooden", new JSONObject().put("stats_length", 2400));
+        ParkRules.prices(config);
+        assert rides.getJSONObject("roundabout").getDouble("excitement_rate") == 4.25;
+        assert !materials.getJSONObject("wooden").has("ratio_min");
+    }
+
     public static void main(String[] args) throws Exception {
+        ratings();
         progression();
         JSONObject player = new JSONObject().put("money", 94750).put("premium", 1000);
         JSONObject items = new JSONObject()

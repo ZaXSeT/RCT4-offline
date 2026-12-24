@@ -39,7 +39,7 @@
         ["done", "On-device HTTP server", "Loopback listener verified on port 8192"],
         ["done", "Registration and login", "Register, Login and v2login returned data offline"],
         ["done", "Asset extraction", "92 packs unpacked in the Android 17 test app"],
-        ["done", "Configuration and world map", "Tycoon Park appeared as the main park on the map"],
+        ["done", "Configuration and world map", "Tycoon Park displayed the saved $0 value and 109 visitors"],
         ["done", "Save and load requests", "Park name and 41 building entries survived restart"],
         ["done", "Backup and recovery", "Two parks restored and played in fresh Android 17 emulators"]
       ]
@@ -62,7 +62,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "Updated from 0.2.5 with the same signing key, phone test pending"]
+        ["partial", "Check updates", "0.2.6 to 0.2.7 retained the signing key, phone test pending"]
       ]
     },
     {
@@ -71,12 +71,14 @@
         ["done", "Economy inventory", "63 of 127 live building entries had ticket costs"],
         ["done", "Remove purchase catalog", "Billing disabled, all three offers removed, 22 layouts verified"],
         ["done", "Restore shop filters", "Six populated tabs tested in Food & Biz and Decorations"],
-        ["partial", "Check purchase prompts", "No timed offer after level 8, later unlocks pending"],
-        ["partial", "Replace paid rewards", "Levels 3, 4 and a level 8 test paid 500 coins and 15 tickets"],
+        ["partial", "Check purchase prompts", "No timed offers or payments in level 8 and 84 test saves"],
+        ["partial", "Replace paid rewards", "500 coins and 15 tickets verified at levels 3, 4, 8 and 84"],
         ["done", "Check prices", "49 shop cards, 28 track prices and three add-ons audited"],
-        ["partial", "Balance the economy", "84 XP rows, level 4 in regular play and level 8 in a test save"],
+        ["done", "Check level 84", "Test park rose from 44,649 to 44,654 XP after one bush"],
+        ["partial", "Balance the economy", "84 XP rows, regular play tested through level 4"],
         ["partial", "Protect existing parks", "59 objects reloaded on Android 17, phone upgrade pending"],
-        ["partial", "Optional scenarios", "50 live configs, zero missing filter IDs, map tests pending"]
+        ["done", "Ride ratings", "12 attractions and four materials, Octopus Ride rated 6"],
+        ["partial", "Optional scenarios", "First map earned three stars in a test, rewards still missing"]
       ]
     },
     {
