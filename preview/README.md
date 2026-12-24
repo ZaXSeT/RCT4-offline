@@ -123,6 +123,28 @@ The reward check passed for both missions. The two restarts added only 28 and 31
 
 The mission debugger now lists **Goals already met at the start** and fails if a starting layout passes a rating or park value goal. It skips the rating check on maps with a coaster because that rating depends on the track.
 
+## Eighth mission
+
+The eighth park starts with 78,000 coins and asks for 1,000, 1,300 and 1,700 feet of coaster track. The shop offers one Titanium Coaster to design by hand. Four coasters cost 1,840 coins in total.
+
+| Coaster | Coins | Total track in feet | Stars |
+| --- | ---: | ---: | ---: |
+| First | 650 | 596 | 0 |
+| Second | 430 | 1,082 | 1 |
+| Third | 550 | 1,542 | 2 |
+| Fourth | 210 | 1,700 goal reached | 3 |
+
+**Complete** closed each loop back to the station. The third and fourth coasters crossed land outside the park. The game asked before adding those plots and charged 0 coins.
+
+| Home export | Level | XP | Coins | Tickets |
+| --- | ---: | ---: | ---: | ---: |
+| Before mission 8 | 62 | 26,759 | 348,006 | 1,875 |
+| After the prize and eight level rewards | 70 | 32,759 | 397,006 | 2,000 |
+| After a crash and relaunch | 70 | 32,759 | 397,027 | 2,000 |
+| After a clean cold start | 70 | 32,759 | 397,040 | 2,000 |
+
+The first launch after the prize credited 21 offline coins, then closed with an abort in the graphics thread. The next launch loaded the park with the prize and those 21 coins intact. It added no offline income for the short time since the crash. The cause has not been checked. A clean cold start then added 13 coins for 13 seconds away. The reward check passed with `--return-credit 21`. The park kept its 60 objects.
+
 ## Inspect or transfer a mission
 
 The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first two groups appeared on Android 17. The third group has automated configuration tests only.
@@ -155,4 +177,4 @@ py -3 mission_audit.py path/to/rct.xml --base $base --summary
 py -3 mission_audit.py path/to/rct.xml --base $base --mission 2
 ```
 
-IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only seven maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.
+IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only eight maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.

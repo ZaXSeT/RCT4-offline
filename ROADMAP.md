@@ -149,10 +149,11 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Clear the fifth mission using 25,000 coins. [Compare three home saves](preview/README.md#fifth-mission-and-reward-check) with the live result. The park reached level 47 and retained 15 stars after a restart.
 - [x] Stop the sixth mission from finishing on arrival. Its centrifuge had the Octopus Ride's rating of 6, so the park opened at 5.25 against a top goal of 5.2. The centrifuge now rates 3.5 and the debugger rejects rating and value goals that a starting layout already meets.
 - [x] Clear the [sixth and seventh missions](preview/README.md#sixth-and-seventh-missions). Each prize was paid once. The park reached level 62 with 21 stars.
+- [x] Clear the [eighth mission](preview/README.md#eighth-mission) with four titanium coasters. The prize was paid once. The park reached level 70 with 24 stars.
 - [x] Open the second World Map group after a restart. Missions 8 to 14 appeared on Android 17.
 - [ ] Resolve the graphics thread crashes in Armbat. Checkpoint progress before leaving a mission.
 - [x] Verify the first 20 live configuration and map pairs with the [mission debugger](preview/README.md#inspect-or-transfer-a-mission).
-- [ ] Test the third group on the World Map. Play the remaining 43 missions and verify their rewards before enabling them in the installer.
+- [ ] Test the third group on the World Map. Play the remaining 42 missions and verify their rewards before enabling them in the installer.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
