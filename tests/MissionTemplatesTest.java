@@ -47,13 +47,24 @@ public final class MissionTemplatesTest {
                 "centrifuge", "centrifuge_up"}) {
             JSONObject item = check(buildings, id, "attraction", 3);
             if (id.startsWith("centrifuge")) {
-                assert item.getDouble("excitement_rate") == 5.5;
+                assert item.getDouble("excitement_rate") == 3.5;
                 assert item.getInt("breakdown_time_init") == 600;
             }
         }
         String once = buildings.toString();
         MissionTemplates.configure(buildings);
         assert once.equals(buildings.toString());
+
+        // A cached template from an older preview still has the copied rating.
+        buildings.getJSONObject("centrifuge").put("excitement_rate", 5.5);
+        buildings.getJSONObject("centrifuge_up").put("excitement_rate", 4.25);
+        MissionTemplates.configure(buildings);
+        assert buildings.getJSONObject("centrifuge").getDouble("excitement_rate") == 3.5;
+        assert buildings.getJSONObject("centrifuge_up").getDouble("excitement_rate") == 4.25;
+        buildings.getJSONObject("centrifuge_up").put("excitement_rate", 5.5).put("name", "My ride");
+        MissionTemplates.configure(buildings);
+        assert buildings.getJSONObject("centrifuge_up").getDouble("excitement_rate") == 5.5;
+        assert buildings.getJSONObject("octopus_ride").getDouble("excitement_rate") == 5.5;
         buildings.getJSONObject("centrifuge_up").getJSONArray("size").put(0, 1);
         assert buildings.getJSONObject("centrifuge").getJSONArray("size").getInt(0) == 3;
         JSONObject stock = new JSONObject(before);

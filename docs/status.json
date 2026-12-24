@@ -87,7 +87,9 @@
         ["done", "Mission shop filters", "All 20 live missions match the standard offline rules"],
         ["done", "Fourth mission reward", "Level 30 to 38, 12 stars and no repeat payout on restart"],
         ["done", "Fifth mission reward", "15 stars, three saves matched the prize and 18 offline coins"],
-        ["partial", "Optional scenarios", "20 map pairs checked, 5 of 50 played to completion"]
+        ["done", "Sixth mission goal", "No longer won on arrival, three new rides earned three stars"],
+        ["done", "Seventh mission reward", "21 stars, level 62, second World Map group opened"],
+        ["partial", "Optional scenarios", "20 map pairs checked, 7 of 50 played to completion"]
       ]
     },
     {

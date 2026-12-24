@@ -26,7 +26,7 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 **Version 0.2.9 improves recovery of building graphics.** When an image needs repair, the game checks it before restoring the matching layout files. The game retries a failed repair at the next launch. On Android 17 the updated installer kept the signing key, restored all 59 objects and credited 2,325 coins in airplane mode.
 
-**The [separate mission preview](preview/README.md#fifth-mission-and-reward-check) has 20 layouts.** The first five missions earned three stars each. The fourth park recovered after a crash. The fifth took 25,000 coins and no tickets. The home park reached level 47 and kept its rewards after a restart. Missions remain experimental and are excluded from the installer.
+**The [separate mission preview](preview/README.md#sixth-and-seventh-missions) has 20 layouts.** The first seven missions earned three stars each. The fourth park recovered after a crash. The sixth used to finish as soon as it loaded and now needs three new rides. The home park reached level 62 and kept its rewards after a restart. The World Map then opened missions 8 to 14. Missions remain experimental and are excluded from the installer.
 
 **Version 0.2.8 keeps the park value after a restart.** On Android 17, a 50-coin flower raised the World Map value from $0 to $50. The exported game still showed $50 after a cold start. This fix carries forward the last saved value. It cannot reconstruct older values already saved as zero. See the [0.2.8 release notes](docs/release-0.2.8.md).
 

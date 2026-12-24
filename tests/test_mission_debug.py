@@ -1,5 +1,6 @@
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from io import StringIO
+import json
 import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -88,6 +89,31 @@ class MissionDebugTests(unittest.TestCase):
         self.select(range(50))
         self.missions[-1]["minLevel"] = 84
         self.assertIn("49 at level 84", self.run_cli("--expect-count", "50"))
+
+    def test_rejects_goals_that_pass_before_building(self):
+        def layout(rides, value=100, coasters=()):
+            return {"parkState": json.dumps({
+                "buildings_data": [{"id": ride} for ride in (*rides, "tree")],
+                "coasters_data": list(coasters), "park_info": {"park_value": str(value)}})}
+
+        self.assertIn("at the start not checked", self.run_cli())
+        items = {"spinner": {"type": "attraction", "excitement_rate": 6},
+                 "cars": {"type": "attraction", "excitement_rate": 4.5}, "tree": {"type": "decoration"}}
+        self.config["config"] = {"checksum": "PRIVATE", "data": {"buildings_list": items}}
+        rows = {row["challengeId"]: row for row in self.maps}
+        self.missions[0]["goals"] = [{"exRating": 4.2}, {"exRating": 5.2}]
+        self.missions[1]["goals"] = [{"parkValue": 130}, {"build": {"cars": 1}}, {"coastersLength": 1}]
+        rows[7]["state"], rows[0]["state"] = layout(["spinner", "cars"]), layout(["cars"])
+        self.assertIn("at the start 7", self.run_cli(status=1))
+        items["spinner"]["excitement_rate"] = 3.5
+        self.assertIn("at the start none", self.run_cli())
+        items["spinner"]["excitement_rate"] = 6
+        rows[7]["state"] = layout(["spinner", "cars"], coasters=[{}])
+        self.assertIn("at the start none", self.run_cli())
+        rows[0]["state"] = layout([], value=130)
+        self.assertIn("at the start 0", self.run_cli(status=1))
+        rows[0]["state"] = {"parkState": "PRIVATE"}
+        self.assertIn("Unreadable goals", self.run_cli(status=1))
 
     def test_empty_history_and_single_mission(self):
         self.select([0])

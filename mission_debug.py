@@ -1,6 +1,7 @@
 """Check a running --scenario-preview game without launching it or exporting a save."""
 import argparse
 from http.client import HTTPException
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -73,6 +74,35 @@ def _fetch(call, module):
     return response
 
 
+def goals_met_at_start(config, missions, maps):
+    """Find rating and value goals that a starting layout passes before any building.
+
+    Return None without a building catalog. Coaster ratings depend on the track,
+    so layouts with a coaster are left out of the rating check.
+    """
+    catalog = config.get("config")
+    if isinstance(catalog, dict) and isinstance(catalog.get("data"), dict):
+        catalog = catalog["data"]
+    items = catalog.get("buildings_list") if isinstance(catalog, dict) else None
+    if not isinstance(items, dict):
+        return None
+    met = set()
+    try:
+        for key in missions.keys() & maps.keys():
+            park = json.loads(maps[key]["state"]["parkState"])
+            ratings = [items[row["id"]].get("excitement_rate", 0) for row in park["buildings_data"]
+                       if items.get(row["id"], {}).get("type") == "attraction"]
+            average = sum(ratings) / len(ratings) if ratings and not park["coasters_data"] else 0
+            value = int(park["park_info"]["park_value"])
+            for goal in missions[key]["goals"]:
+                if ("exRating" in goal and average >= goal["exRating"]
+                        or "parkValue" in goal and value >= goal["parkValue"]):
+                    met.add(key)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise InvalidPreview("Unreadable goals or starting layout.") from None
+    return met
+
+
 def inspect_preview(adb, serial, reward_saves=None, return_credit=0):
     """Return only validated numeric data. Keep all raw responses in memory."""
     with backup._forward(adb, serial) as (_, call):
@@ -116,14 +146,14 @@ def inspect_preview(adb, serial, reward_saves=None, return_credit=0):
             except (ValueError, TypeError, OSError, OverflowError, KeyError, AttributeError, RecursionError):
                 raise InvalidPreview("Check export order, home layout, results, rewards and offline credits.") from None
             print(f"PASS Mission ID {mission} paid once. Cold start added {credit} offline coins.")
-        return gates, set(maps), ratings
+        return gates, set(maps), ratings, goals_met_at_start(config, rows, maps)
 
 
 def _ids(keys):
     return ", ".join(str(key) for key in sorted(keys)) or "none"
 
 
-def check(gates, maps, ratings, count=None, expected=None):
+def check(gates, maps, ratings, met=None, count=None, expected=None):
     print(f"Mission IDs and level gates ({len(gates)})",
           ", ".join(f"{key} at level {gates[key]}" for key in sorted(gates)) or "none")
     print(f"Map IDs ({len(maps)})", _ids(maps))
@@ -134,6 +164,9 @@ def check(gates, maps, ratings, count=None, expected=None):
     valid = bool(gates) and gates.keys() == maps
     if not gates:
         print("No missions selected.")
+    print("Goals already met at the start", "not checked" if met is None else _ids(met))
+    if met:
+        valid = False
     if count is not None and len(gates) != count:
         print("Expected mission count", count)
         valid = False

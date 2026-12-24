@@ -103,9 +103,29 @@ py -3 mission_debug.py --adb $adb --serial emulator-5586 --reward-saves $before 
 
 The debugger reads the mission tiers, star history and latest offline credit from the running preview. If a restart between the first two exports also earned coins, record that credit separately and add `--return-credit N`. The default is zero. The check assumes standard level rewards, one newly paid mission and no other home income. It rejects a second prize, missing stars, changed building or coaster positions, changed water tiles, purchases and timed offers. Keep the exports private.
 
+## Sixth and seventh missions
+
+An earlier preview awarded all three stars for the sixth mission as soon as the map loaded. The park starts with a centrifuge and Bumper Cars. The centrifuge borrowed the Octopus Ride's rating of 6, which put the average at 5.25. The highest goal is 5.2. The centrifuge now has a rating of 3.5, the same as the Roundabout. This is an offline balance choice because the original rating is not in the local data. The preview also corrects the copied value in a cached configuration. Results from the earlier build do not count as a playtest.
+
+With the fix, an Android 17 test opened the park at 3.9 with 20,000 coins and no stars. Three Octopus Rides raised the rating to 4.6, 5 and 5.2. They cost 15,000 coins.
+
+The seventh park starts with 65,000 coins and a goal of 0/4. A 4D Cinema and three Bumper Cars cost 10,500 coins. The last completion check brought the count to 4/4 well inside the 69-hour limit for three stars.
+
+| Home export | Level | XP | Coins | Tickets |
+| --- | ---: | ---: | ---: | ---: |
+| Before mission 6 | 47 | 16,259 | 253,993 | 1,640 |
+| After the prize and eight level rewards | 55 | 21,259 | 297,993 | 1,765 |
+| After a cold start | 55 | 21,259 | 298,021 | 1,765 |
+| After the mission 7 prize and seven level rewards | 62 | 26,759 | 346,521 | 1,875 |
+| After a cold start | 62 | 26,759 | 346,552 | 1,875 |
+
+The reward check passed for both missions. The two restarts added only 28 and 31 offline coins. The park kept its 60 objects. The next visit to the World Map showed missions 8 to 14 with empty stars. None of them has been played yet.
+
+The mission debugger now lists **Goals already met at the start** and fails if a starting layout passes a rating or park value goal. It skips the rating check on maps with a coaster because that rating depends on the track.
+
 ## Inspect or transfer a mission
 
-The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first group appeared on Android 17. The two later groups have automated configuration tests only.
+The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first two groups appeared on Android 17. The third group has automated configuration tests only.
 
 Use the emulator's actual serial in place of the example below. The mission debugger only reads data. Omit `--expect-completed` to see the saved results without an expectation.
 
@@ -135,4 +155,4 @@ py -3 mission_audit.py path/to/rct.xml --base $base --summary
 py -3 mission_audit.py path/to/rct.xml --base $base --mission 2
 ```
 
-IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only three maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.
+IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only seven maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.
