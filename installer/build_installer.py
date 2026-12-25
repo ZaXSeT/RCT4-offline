@@ -166,7 +166,7 @@ def main():
         apk = assemble(tmp, args.tools.resolve(), args.android_jar.resolve())
         sha = build.digest(apk)
         apk.replace(folder / NAME)
-        (folder / (NAME + ".sha256.txt")).write_text(f"{sha}  {NAME}\n", encoding="ascii")
+        (folder / (NAME + ".sha256.txt")).write_text(f"{sha}  {NAME}\n", encoding="ascii", newline="\n")
         print(NAME, sha)
 
 
