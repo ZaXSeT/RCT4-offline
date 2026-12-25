@@ -50,7 +50,7 @@
         ["done", "Local APK build", "Signed package verified with APK Signature Schemes v1 to v3"],
         ["partial", "ARM32 emulator", "Built and reloaded a park, audio and water disabled"],
         ["todo", "Direct installation", "Test on a physical Android device with ARM32 support"],
-        ["done", "Android 17 clean start", "0.2.9 reached level 2 after choosing Wait on first launch"],
+        ["done", "Android 17 clean start", "0.2.10 opened a new park and reloaded it, no Wait prompt"],
         ["partial", "Android 17", "Queues reloaded, startup warnings under load need follow-up"],
         ["partial", "Mission graphics", "Two rides visible after repair, Armbat still closes at times"],
         ["partial", "Browser controls", "Remote tap opened the marketplace, phone test pending"],
@@ -63,7 +63,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "0.2.6 to 0.2.9 kept the signing key, phone test pending"]
+        ["partial", "Check updates", "0.2.9 to 0.2.10 kept the signing key, phone test pending"]
       ]
     },
     {

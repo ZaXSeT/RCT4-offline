@@ -2,7 +2,7 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.9/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.9.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.10/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.10.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
@@ -23,6 +23,8 @@ Each bar measures completed checks in its own section. A partial check counts as
 ## Test results
 
 ### Android 17 with Armbat
+
+**Version 0.2.10 pays offline income after the game closes while loading.** On Android 17 the updated installer kept the signing key and the export matched the PC build. A level 2 park kept all 36 objects. After a forced close during loading, the next launch paid 70 coins for 38 seconds away. See the [0.2.10 release notes](docs/release-0.2.10.md).
 
 **Version 0.2.9 improves recovery of building graphics.** When an image needs repair, the game checks it before restoring the matching layout files. The game retries a failed repair at the next launch. On Android 17 the updated installer kept the signing key, restored all 59 objects and credited 2,325 coins in airplane mode.
 
@@ -122,7 +124,7 @@ The standard build credits the active park when the game starts in a new process
 
 The [income rules](src/ParkRules.java) count up to **eight hours** from the latest saved timestamp or previous payout. Each eligible building earns whole coins at its configured rate up to its capacity. The park must be open. Buildings under construction, upgrading, broken or missing a positive capacity earn nothing. A missing save, first launch or clock rollback cannot produce a payout. Keep automatic time enabled.
 
-The game briefly saves a blank park ID while it loads. If it closes in that window, installer 0.2.9 skips the next payout. The source now reads the ID from the save file when exactly one park exists. In the mission preview on Android 17, a launch with a blank ID credited 23 coins for 23 seconds away. This fix is not in a released installer yet.
+The game briefly saves a blank park ID while it loads. If it closed in that window, version 0.2.9 skipped the next payout. Since 0.2.10 the game reads the ID from the save file when exactly one park exists.
 
 | Example from the test park | Coins per minute | Capacity | After 15 minutes | After 8 hours |
 | --- | ---: | ---: | ---: | ---: |

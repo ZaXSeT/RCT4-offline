@@ -110,7 +110,7 @@
 <text x="876" y="1253" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Test on a physical Android device with ARM32 support</text>
 <circle cx="52" cy="1275" r="6" fill="#3fb950"/>
 <text x="68" y="1280" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17 clean start</text>
-<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 0.2.9 reached level 2 after choosing Wait on first launch</text>
+<text x="876" y="1280" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - 0.2.10 opened a new park and reloaded it, no Wait prompt</text>
 <circle cx="52" cy="1302" r="6" fill="#d29922"/>
 <text x="68" y="1307" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Android 17</text>
 <text x="876" y="1307" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Queues reloaded, startup warnings under load need follow-up</text>
@@ -139,7 +139,7 @@
 <text x="876" y="1576" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
 <circle cx="52" cy="1598" r="6" fill="#d29922"/>
 <text x="68" y="1603" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
-<text x="876" y="1603" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.6 to 0.2.9 kept the signing key, phone test pending</text>
+<text x="876" y="1603" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.9 to 0.2.10 kept the signing key, phone test pending</text>
 <rect x="24" y="1651" width="872" height="712" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="1684" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
 <text x="876" y="1684" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">89%</text>

@@ -25,7 +25,7 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Check a fifth cold start after renaming the app. The debugger measured 2,149 coins over 1,999 seconds and preserved all 42 objects.
 - [x] Test the 0.2.9 export in a fresh Android 17 profile in airplane mode. The first launch needed repeated taps on Wait. The game saved 100 visitors. Closing nine seconds into a 50-second Ferris wheel build and reopening after the timer credited 73 coins. Claiming the ride awarded 90 XP and the level 2 prize once. The second restart added 96 coins, leaving 95,669 coins and 1,015 tickets. All 36 objects and 12 water tiles survived. See the [five-export check](README.md#check-the-first-ferris-wheel).
 - [x] Credit offline income after a crash during loading. The game saves a blank park ID for a few seconds. The payout now finds the ID when exactly one park exists. A launch with a blank ID credited 23 coins for 23 seconds away in the preview on Android 17.
-- [ ] Release the blank park ID fix in the installer after testing the standard export.
+- [x] Release the blank park ID fix in installer 0.2.10. After a forced close during loading, the exported game paid 70 coins for 38 seconds away. The 0.2.9 payout code paid nothing in the same test.
 - [ ] Confirm guests board a working ride and follow its income over a longer session.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
 - [x] Edit and reconnect the existing wooden coaster in Android 17. Verify the new rail and both neighboring links after a restart. Watch the train move again.
@@ -176,6 +176,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [x] Reject a wrong input in airplane mode on Android 17 and export a locally signed APK using the supported base.
 - [x] Check the exported signature and alignment with Android SDK tools. Compare 1,708 payload entries byte for byte and confirm the installer retained its signing key after an update.
 - [x] Install the 0.2.6 preview in a fresh Android 17 emulator and export in airplane mode. Restore a 58-object test park, build one bush, claim the level 8 reward and restart. Match all 59 objects, 954 XP, 1,030 tickets, 12 water tiles and the 22-coin payout.
+- [x] Test the 0.2.10 export. On Android 17 in airplane mode, the 0.2.9 to 0.2.10 update kept the signing key and all 1,708 entries matched the PC build. A level 2 park kept 36 objects, 12 water tiles and 1,015 tickets. A first launch without a save also opened a park.
 - [x] Test the 0.2.9 export. On Android 17 in airplane mode, the 0.2.6 to 0.2.9 update kept the signing key. All 1,708 exported entries matched the PC build. The level 8 park kept 59 objects, 954 XP and 1,030 tickets. The game credited exactly 2,325 coins after 10,884 seconds away. The pond appeared on screen, the save contained 12 water tiles and Android reported two active audio tracks at 44,100 Hz. One ride needed maintenance.
 - [x] Verify the 0.2.6 to 0.2.8 upgrade in airplane mode. The signing certificate matched the previous export and all 1,708 payload entries matched the new PC build. The exported game reloaded the 59-object park, added a flower and kept all 60 objects after a restart. Offline credits matched both times at 2,325 and 26 coins.
 - [x] Update the installer from 0.2.6 to 0.2.7 in airplane mode on Android 17. Verify the signing certificate, 1,708 exported entries, 59 saved objects and two distinct offline awards of 1,853 and 22 coins.
@@ -183,7 +184,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.9.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.9)
+[Release notes](docs/release-0.2.10.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.10)
 
 ## 7. Windows EXE
 
