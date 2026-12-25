@@ -75,10 +75,36 @@ public final class OfflineProgressTest {
             assert new JSONObject(Files.readString(layout)).getJSONArray("buildings_data")
                     .getJSONObject(0).getLong("collectTimeStamp") > 0;
             assert ctx.store.getLong("local_progress_clock_1", 0) > 0;
+            // The native client blanks the park ID for a few seconds while loading.
+            // Dying in that window must not lose the next offline payout.
+            bundle.put("LDH_park_id", "");
+            ctx.store.edit().putString("LDH_local_data_bundle", bundle.toString())
+                    .putLong("local_progress_clock_1", 0).commit();
+            assert state.toFile().setLastModified(System.currentTimeMillis() - 600_000);
+            Path other = dir.resolve("rct4m_state_2.txt");
+            Files.writeString(other, player);
+            OfflineProgress.start(ctx);
+            Files.delete(other);
+            // With two parks on disk the owner of the bundle is unknown.
+            assert new JSONObject(ctx.store.getString("LDH_local_data_bundle", ""))
+                    .getString("LDH_park_id").isEmpty();
+            assert new JSONObject(Files.readString(state)).getInt("money") == 250;
+            assert ctx.store.getLong("local_progress_clock_1", 0) == 0;
+            try {
+                OfflineProgress.start(ctx);
+            } catch (IOException windowsRename) {
+                // Windows cannot rename over the state file. The award is already committed.
+                assert ctx.store.getBoolean("local_progress_pending", false);
+            }
+            JSONObject recovered = new JSONObject(ctx.store.getString("LDH_local_data_bundle", ""));
+            assert recovered.getString("LDH_park_id").equals("1");
+            assert new JSONObject(recovered.getString("LDH_player_data_2")).getInt("money") == 250;
+            assert ctx.store.getLong("local_progress_clock_1", 0) > 0;
             System.out.println("Interrupted mirror recovered with one payout");
         } finally {
             Files.deleteIfExists(layout);
             Files.deleteIfExists(state);
+            Files.deleteIfExists(dir.resolve("rct4m_state_2.txt"));
             Files.deleteIfExists(dir);
         }
     }

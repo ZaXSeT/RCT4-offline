@@ -143,7 +143,37 @@ The eighth park starts with 78,000 coins and asks for 1,000, 1,300 and 1,700 fee
 | After a crash and relaunch | 70 | 32,759 | 397,027 | 2,000 |
 | After a clean cold start | 70 | 32,759 | 397,040 | 2,000 |
 
-The first launch after the prize credited 21 offline coins, then closed with an abort in the graphics thread. The next launch loaded the park with the prize and those 21 coins intact. It added no offline income for the short time since the crash. The cause has not been checked. A clean cold start then added 13 coins for 13 seconds away. The reward check passed with `--return-credit 21`. The park kept its 60 objects.
+The first launch after the prize credited 21 offline coins, then closed with an abort in the graphics thread. The next launch loaded the park with the prize and those 21 coins intact. It added no offline income for the short time since the crash. The game saves a blank park ID while it loads, and the payout skipped any park without one. [That is now fixed](../README.md#offline-earnings). A clean cold start then added 13 coins for 13 seconds away. The reward check passed with `--return-credit 21`. The park kept its 60 objects.
+
+## Ninth to twelfth missions
+
+All four missions earned three stars on Android 17. Each has a single goal and awards more stars for finishing sooner.
+
+| Mission | Starting coins | Goal | Built | Coins spent |
+| --- | ---: | --- | --- | ---: |
+| 9 | 35,000 | Park value from 85,000 to 140,000 | 13 Pool Halls | 55,900 |
+| 10 | 30,000 | Average excitement from 1.7 to 5.5 | Two Freefall Dropzones | 6,000 |
+| 11 | 110,000 | One Freefall Dropzone and three Merry-Go-Rounds | The four rides | 9,000 |
+| 12 | 70,000 | Park value from 106,900 to 130,000 | Five Octopus Rides | 25,000 |
+
+The ninth park cannot afford its goal at the start. Income collected from the first Pool Halls paid for the rest. New buildings count toward the park value only after you tap the green check.
+
+Mission time keeps running while the game is closed. The twelfth mission was left open and the emulator was off for about a day. It resumed with a park value of 116,900, 45,000 coins and all five rides. Three green checks added 5,000 each and finished the mission within its 50-hour limit for three stars.
+
+| Home export | Level | XP | Coins | Tickets |
+| --- | ---: | ---: | ---: | ---: |
+| Before mission 9 | 70 | 32,759 | 397,511 | 2,000 |
+| After prize 9 and eight level rewards | 78 | 39,759 | 446,511 | 2,125 |
+| After prize 10 and six level rewards | 84 | 47,259 | 494,532 | 2,220 |
+| After prize 11 | 84 | 55,259 | 544,550 | 2,228 |
+| Before mission 12 | 84 | 55,259 | 547,788 | 2,228 |
+| After prize 12 | 84 | 64,259 | 597,788 | 2,236 |
+
+The reward check passed for all four. The cold starts after each prize added only 21, 18, 23 and 26 offline coins. The balance rose by 3,238 coins between prize 11 and mission 12, all offline income from four launches. Level 84 is the cap, so missions 11 and 12 paid no level rewards. The home park kept its 60 objects. No crash occurred in these four missions.
+
+The ninth check first failed because the camera had been turned. The game saves different artwork for a queue tile in each view. The debugger now compares the line style and position of queue tiles and ignores the artwork.
+
+In the tenth park, a minute of screenshots at the wooden coaster shows a train stopping with riders and leaving with different ones. Individual guests were not followed.
 
 ## Inspect or transfer a mission
 
@@ -177,4 +207,4 @@ py -3 mission_audit.py path/to/rct.xml --base $base --summary
 py -3 mission_audit.py path/to/rct.xml --base $base --mission 2
 ```
 
-IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only eight maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.
+IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only 12 maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.

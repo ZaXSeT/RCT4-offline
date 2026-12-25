@@ -26,7 +26,7 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 **Version 0.2.9 improves recovery of building graphics.** When an image needs repair, the game checks it before restoring the matching layout files. The game retries a failed repair at the next launch. On Android 17 the updated installer kept the signing key, restored all 59 objects and credited 2,325 coins in airplane mode.
 
-**The [separate mission preview](preview/README.md#eighth-mission) has 20 layouts.** The first eight missions earned three stars each. The fourth park recovered after a crash. The sixth used to finish as soon as it loaded and now needs three new rides. The eighth needed four new coasters. The home park reached level 70 and kept its rewards after a restart. The World Map shows missions 8 to 14. Missions remain experimental and are excluded from the installer.
+**The [separate mission preview](preview/README.md#ninth-to-twelfth-missions) has 20 layouts.** The first 12 missions earned three stars each. The fourth park recovered after a crash. The sixth used to finish as soon as it loaded and now needs three new rides. The eighth needed four new coasters. The twelfth resumed after a day with the emulator off. The home park reached level 84, the cap, and kept its rewards after a restart. The World Map shows missions 8 to 14. Missions remain experimental and are excluded from the installer.
 
 **Version 0.2.8 keeps the park value after a restart.** On Android 17, a 50-coin flower raised the World Map value from $0 to $50. The exported game still showed $50 after a cold start. This fix carries forward the last saved value. It cannot reconstruct older values already saved as zero. See the [0.2.8 release notes](docs/release-0.2.8.md).
 
@@ -121,6 +121,8 @@ If the game stops during extraction, a partial PNG can crash the next launch. Th
 The standard build credits the active park when the game starts in a new process. Android can stop the game completely. The calculation needs no network, background service or hosting account. Switching apps briefly may keep the process alive and will not trigger a new payout.
 
 The [income rules](src/ParkRules.java) count up to **eight hours** from the latest saved timestamp or previous payout. Each eligible building earns whole coins at its configured rate up to its capacity. The park must be open. Buildings under construction, upgrading, broken or missing a positive capacity earn nothing. A missing save, first launch or clock rollback cannot produce a payout. Keep automatic time enabled.
+
+The game briefly saves a blank park ID while it loads. If it closes in that window, installer 0.2.9 skips the next payout. The source now reads the ID from the save file when exactly one park exists. In the mission preview on Android 17, a launch with a blank ID credited 23 coins for 23 seconds away. This fix is not in a released installer yet.
 
 | Example from the test park | Coins per minute | Capacity | After 15 minutes | After 8 hours |
 | --- | ---: | ---: | ---: | ---: |

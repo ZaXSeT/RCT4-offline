@@ -54,6 +54,15 @@ final class OfflineProgress {
         if (!prefs.edit().remove(PENDING).commit()) throw new IOException("Missing checkpoint");
     }
 
+    // The native client saves a blank park ID while it loads. If it dies then, the
+    // file name still identifies the slot. Never guess between several parks.
+    private static String onlyPark() {
+        String[] states = OfflineServer.filesDir().list((dir, name) ->
+            name.matches("rct4m_state_[0-9]{1,10}\\.txt"));
+        return states == null || states.length != 1 ? ""
+                : states[0].substring("rct4m_state_".length(), states[0].length() - ".txt".length());
+    }
+
     // Runs on a cold activity start before the native client reads its local park.
     // A single SharedPreferences transaction owns the balance and its time marker.
     // If the process dies while mirroring it, replay the values, never the award.
@@ -84,6 +93,10 @@ final class OfflineProgress {
         }
         JSONObject bundle = new JSONObject(prefs.getString(BUNDLE, "{}"));
         String id = bundle.optString("LDH_park_id");
+        if (id.isEmpty()) {
+            id = onlyPark();
+            bundle.put("LDH_park_id", id);
+        }
         if (!id.matches("[0-9]{1,10}") || !bundle.has(PARK) || !bundle.has(PLAYER)) return;
         JSONObject park = new JSONObject(bundle.getString(PARK));
         JSONObject player = new JSONObject(bundle.getString(PLAYER));

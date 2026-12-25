@@ -398,6 +398,17 @@ class DebugTests(unittest.TestCase):
             self.assertEqual(exit_code.exception.code, 2)
             self.assertIn("--serial", stderr.getvalue())
 
+    def test_camera_turn_keeps_queue_layout(self):
+        def layout(key, x=3):
+            return debug.summarize_park({
+                "player_data": {"level": 1, "xp_points": 0, "money": 0, "gameplay_time": 0},
+                "park_info": {}, "buildings_data": [{"id": key, "ownerCell": {"cellX": x, "cellY": 4}}],
+            })["layout"]
+        self.assertEqual(layout("queue_line_1_5"), layout("queue_line_1_10"))
+        self.assertNotEqual(layout("queue_line_1_5"), layout("queue_line_2_5"))
+        self.assertNotEqual(layout("queue_line_1_5"), layout("queue_line_1_5", 5))
+        self.assertNotEqual(layout("road_1_5"), layout("road_1_10"))
+
     def test_layout_comparison(self):
         buildings = [{"id": key, "ownerCell": {"cellX": n, "cellY": 2}, "rotation": 1}
                      for n, key in enumerate(["ferris_wheel", "road_1_0"])]

@@ -112,6 +112,8 @@ def summarize_park(park):
         items = items.values()
     layout = sorted((str(b["id"]), int(b["ownerCell"]["cellX"]), int(b["ownerCell"]["cellY"]),
                      int(b.get("rotation", 0))) for b in items)
+    # Turning the camera makes the client save different artwork for the same queue tile.
+    placed = sorted((re.sub(r"^(queue_line_[0-9]+)_[0-9]+$", r"\1", key), *rest) for key, *rest in layout)
     coasters = park.get("coasters_data", [])
     # Include rail links, directions and height, but ignore changing maintenance clocks.
     tracks = sorted(json.dumps([ride["id"], ride["ownerCell"], ride.get("rotation", 0),
@@ -122,7 +124,7 @@ def summarize_park(park):
                    coasters=len(tracks), rails=sum(len(c["RailsList"]) for c in coasters),
                    tracks=hashlib.sha256(json.dumps(tracks).encode()).hexdigest(),
                    tickets=player.get("premium"),
-                   layout=hashlib.sha256(json.dumps(layout).encode()).hexdigest())
+                   layout=hashlib.sha256(json.dumps(placed).encode()).hexdigest())
     summary.update(guest_summary(park["park_info"], layout))
     summary.update(ride_summary(items, coasters))
     summary.update(water_summary(park.get("map_data")))

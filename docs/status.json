@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "groups": [
     {
       "name": "Playable park",
@@ -30,7 +30,7 @@
         ["done", "Limits and clock checks", "Tested storage caps, eight hours, clock rollback and repeat reads"],
         ["done", "Credit coins on restart", "An overnight test credited 2,325 coins with the 8-hour cap"],
         ["done", "Construction time", "Wheel finished offline, 90 XP and one level reward verified"],
-        ["done", "Save protection", "JVM test recovered an interrupted write with one payout"]
+        ["done", "Save protection", "Interrupted write and blank park ID each led to one payout"]
       ]
     },
     {
@@ -90,7 +90,8 @@
         ["done", "Sixth mission goal", "No longer won on arrival, three new rides earned three stars"],
         ["done", "Seventh mission reward", "21 stars, level 62, second World Map group opened"],
         ["done", "Eighth mission reward", "24 stars, level 70, four coasters passed 1,700 feet"],
-        ["partial", "Optional scenarios", "20 map pairs checked, 8 of 50 played to completion"]
+        ["done", "Ninth to twelfth missions", "36 stars, level 84 cap, four prizes paid once each"],
+        ["partial", "Optional scenarios", "20 map pairs checked, 12 of 50 played to completion"]
       ]
     },
     {

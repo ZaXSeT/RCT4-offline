@@ -24,6 +24,8 @@ The Android 7.1.1 ARM32 emulator loaded an interactive park with sound and water
 - [x] Close the game during a 180-second build. After 205 seconds, finish Octopus Ride with the green check and verify 90 XP, a single claim and 101 extra coins in the export.
 - [x] Check a fifth cold start after renaming the app. The debugger measured 2,149 coins over 1,999 seconds and preserved all 42 objects.
 - [x] Test the 0.2.9 export in a fresh Android 17 profile in airplane mode. The first launch needed repeated taps on Wait. The game saved 100 visitors. Closing nine seconds into a 50-second Ferris wheel build and reopening after the timer credited 73 coins. Claiming the ride awarded 90 XP and the level 2 prize once. The second restart added 96 coins, leaving 95,669 coins and 1,015 tickets. All 36 objects and 12 water tiles survived. See the [five-export check](README.md#check-the-first-ferris-wheel).
+- [x] Credit offline income after a crash during loading. The game saves a blank park ID for a few seconds. The payout now finds the ID when exactly one park exists. A launch with a blank ID credited 23 coins for 23 seconds away in the preview on Android 17.
+- [ ] Release the blank park ID fix in the installer after testing the standard export.
 - [ ] Confirm guests board a working ride and follow its income over a longer session.
 - [x] Build a wooden coaster for 70 coins, restart offline, check all eight rail entries and repair the ride to see a train.
 - [x] Edit and reconnect the existing wooden coaster in Android 17. Verify the new rail and both neighboring links after a restart. Watch the train move again.
@@ -150,10 +152,13 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Stop the sixth mission from finishing on arrival. Its centrifuge had the Octopus Ride's rating of 6, so the park opened at 5.25 against a top goal of 5.2. The centrifuge now rates 3.5 and the debugger rejects rating and value goals that a starting layout already meets.
 - [x] Clear the [sixth and seventh missions](preview/README.md#sixth-and-seventh-missions). Each prize was paid once. The park reached level 62 with 21 stars.
 - [x] Clear the [eighth mission](preview/README.md#eighth-mission) with four titanium coasters. The prize was paid once. The park reached level 70 with 24 stars.
+- [x] Clear the [ninth to twelfth missions](preview/README.md#ninth-to-twelfth-missions). Each prize was paid once. The park reached the level 84 cap with 36 stars.
+- [x] Resume the twelfth mission after a day with the emulator off. Its park value, coins and rides were intact.
+- [x] Stop the reward check from failing when the camera has been turned. The game saves different artwork for the same queue tile, so the debugger now compares its line style and position.
 - [x] Open the second World Map group after a restart. Missions 8 to 14 appeared on Android 17.
 - [ ] Resolve the graphics thread crashes in Armbat. Checkpoint progress before leaving a mission.
 - [x] Verify the first 20 live configuration and map pairs with the [mission debugger](preview/README.md#inspect-or-transfer-a-mission).
-- [ ] Test the third group on the World Map. Play the remaining 42 missions and verify their rewards before enabling them in the installer.
+- [ ] Test the third group on the World Map. Play the remaining 38 missions and verify their rewards before enabling them in the installer.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
