@@ -133,6 +133,10 @@ final class ParkRules {
             String type = item.optString("type");
             if ("attraction".equals(type)) attractionRating(id, item);
             if ("attraction".equals(type) || "coaster".equals(type)) serviceInterval(item);
+            // The food type panel reads both dates without checking for them. The
+            // game closed there. They only matter for limited offers.
+            if ("stand".equals(type) && !item.has("valid_from")) item.put("valid_from", 0);
+            if ("stand".equals(type) && !item.has("valid_to")) item.put("valid_to", 0);
             int tickets = item.optInt("price_premium");
             if (tickets > 0) {
                 long coins = item.optInt("price_money") + (long)tickets * COINS_PER_TICKET;

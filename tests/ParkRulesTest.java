@@ -121,8 +121,20 @@ public final class ParkRulesTest {
         assert !materials.getJSONObject("wooden").has("ratio_min");
     }
 
+    private static void foodTypes() throws Exception {
+        JSONObject cafe = item(15, 75).put("type", "stand"), offer = item(15, 75).put("type", "stand")
+                .put("valid_from", 100).put("valid_to", 200), hotel = item(15, 1000).put("type", "hotel");
+        JSONObject config = new JSONObject().put("buildings_list",
+                new JSONObject().put("cafe", cafe).put("offer", offer).put("hotel", hotel));
+        ParkRules.prices(config);
+        assert cafe.getInt("valid_from") == 0 && cafe.getInt("valid_to") == 0;
+        assert offer.getInt("valid_from") == 100 && offer.getInt("valid_to") == 200;
+        assert !hotel.has("valid_from") && !hotel.has("valid_to");
+    }
+
     public static void main(String[] args) throws Exception {
         ratings();
+        foodTypes();
         progression();
         JSONObject player = new JSONObject().put("money", 94750).put("premium", 1000);
         JSONObject items = new JSONObject()

@@ -132,6 +132,12 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Replace 13 missing build targets in scenarios 17, 19, 28, 31, 35, 39, 45, 46 and 49 with available items from their own shop lists.
 - [x] Replace 11 single-option coaster filters with steel or titanium. Keep the original goals, quantities, rewards and timing.
 - [x] Compare all 50 live scenario configurations with the expected result on the Android 17 emulator.
+- [x] Fill the empty **Goals** window with [25 new goals](README.md#goals). Test each kind of goal, a restart in the middle and a single payout after a forced stop. The original list is lost.
+- [x] Open the **Food type** panel of a food stand. It closed the game because two dates were missing from the offline configuration.
+- [x] Open the material tabs of the coaster shop after building a coaster. The server sent each finished coaster as a shop card without a material and the game closed.
+- [ ] Release the goals and both crash fixes in the next installer and Windows program.
+- [ ] Turn finished coasters into working blueprint cards. They are stored, but the shop cannot show them.
+- [ ] Offer something after the last goal, for example daily goals.
 - [x] Show the saved home park on the world map. The server supplied the park details and the emulator labeled Tycoon Park as Main Park.
 - [x] Carry a nonzero park value through the legacy loader. The mission preview retained $30. The regular export retained $50 with a separate tycoon value of $1,580.
 - [x] Check the World Map numbers against the park summary. The Android 17 test displayed $0 and 109 visitors.
@@ -200,8 +206,8 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [x] **Saves and progression.** Windows saves stay separate. A level 84 Android park opened with its layout, XP and tickets. A restart paid 84 coins for 64 seconds away.
 - [x] **Windows preview.** Publish the game-free program with a checksum in release 0.2.11.
 - [ ] Test on a clean PC, on Windows 10, on AMD and Intel graphics and in long sessions.
-- [x] Open the mission preview on Windows. The World Map appeared and the first mission started.
-- [ ] Finish a mission on Windows.
+- [x] Finish a mission on Windows. The first mission of the preview earned three stars and paid its prize once.
+- [ ] Finish the other 19 preview missions on Windows.
 
 ## Updating the chart
 

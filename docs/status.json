@@ -76,6 +76,7 @@
         ["partial", "Replace paid rewards", "500 coins and 15 tickets verified at levels 2, 3, 4, 8 and 84"],
         ["done", "Check prices", "49 shop cards, 28 track prices and three add-ons audited"],
         ["done", "Check level 84", "Test park rose from 44,649 to 44,654 XP after one bush"],
+        ["done", "Goals", "25 new goals, one payout each on Android 17 and Windows"],
         ["partial", "Balance the economy", "84 XP rows, regular play tested through level 4"],
         ["partial", "Protect existing parks", "59 objects reloaded on Android 17, phone upgrade pending"],
         ["done", "Ride ratings", "12 attractions and four materials, Octopus Ride rated 6"],

@@ -48,7 +48,7 @@ The game engine is a 32-bit ARM library without a Windows version. [The translat
 - [jni.rs](game/src/jni.rs) answers its calls into Java. Billing, ads, analytics and social features do nothing.
 - [gl.rs](game/src/gl.rs), [font.rs](game/src/font.rs), [audio.rs](game/src/audio.rs) and [music.rs](game/src/music.rs) draw and play through Windows.
 - [dex.rs](game/src/dex.rs) runs the park server classes directly from your APK, so Windows and Android follow the same rules for prices, rewards and offline income. Requests go to the server in memory. The program opens no network port and refuses every other address.
-- [native.rs](game/src/native.rs) does the engine's software floating point with the processor. It also makes the two engine corrections that [build.py](../build.py) applies to newer Android builds. A new building can be dragged to its place. The **Cars** button of a coaster is left out because the offline configuration has no car colors and the engine closed when that panel opened.
+- [native.rs](game/src/native.rs) does the engine's software floating point with the processor. It also makes the engine corrections that [build.py](../build.py) applies to newer Android builds. A new building can be dragged to its place. Three [goals](../README.md#goals) run at once and pay as soon as they are completed. The **Cars** button of a coaster is left out because the offline configuration has no car colors and the engine closed when that panel opened.
 
 ## Test results
 
@@ -57,10 +57,13 @@ Tested on 26 December 2026 on Windows 11 with an RTX 4060.
 - **New park.** The single EXE started with an empty save folder and reached the park. A Roundabout was dragged to free land, built and claimed. After closing, a restart kept 36 objects, level 2 and 1,015 tickets and paid 84 coins for 64 seconds away.
 - **Release file.** The published program opened a new park with an APK exported by the 0.2.11 Android installer. A restart paid 26 coins for 24 seconds away.
 - **Android parks.** A level 84 park with 60 objects and 1,125,881 coins opened from a private backup. So did a level 3 park with a wooden coaster.
+- **Goals.** In a level 3 park the five kinds of goals were completed: building, building different rides, collecting coins, opening a coaster and raising the park value. Closing the program with the reward message open and stopping it by force right after a payment both left one payout.
+- **Shop and food stands.** A Hot Dog Stand was changed into a Coffee Stand and kept its type after a restart. All tabs of the coaster shop opened in a park with a finished coaster. Random input had found a crash in both places.
+- **Missions.** The first mission of the preview was finished with three stars. Its prize of 2,000 XP, 16,000 coins and five tickets was paid once. A level 84 park that already had the prize got nothing more.
 - **Coaster editor.** A new wooden coaster was started, extended, completed automatically and saved.
 - **Memory.** About 50 MB in use while playing after a peak of about 290 MB while loading. The Android emulator used 4.1 GB for the same park. Windows also lists about 650 MB as committed, mostly by the graphics driver.
 - **Speed.** 60 frames per second with about 12% of one processor core in a small park.
-- **Stability.** 5,898 random clicks, drags, zooms and back keys in 25 minutes without a crash. The window was minimized for about six of those minutes. An earlier run of this test found the Cars crash described above.
+- **Stability.** 5,898 random clicks, drags, zooms and back keys in 25 minutes without a crash. The window was minimized for about six of those minutes. A second run of 25 minutes with 5,943 actions in a park with goals caused no crash either. Earlier runs found the Cars, **Food type** and coaster shop crashes.
 - **Network.** Windows listed no TCP or UDP endpoint for the game.
 - **Sound.** The Windows meter showed music output. The volume slider and mute work.
 - **Translator.** 42 engine math routines matched the processor on 60,000 inputs each except for eight results. Those come from an old rounding fault in the engine for extremely small numbers. Five hash and checksum routines gave the known results.
@@ -69,6 +72,6 @@ Tested on 26 December 2026 on Windows 11 with an RTX 4060.
 
 - Other PCs, AMD and Intel graphics and Windows 10 are untested.
 - Sessions longer than half an hour are untested.
-- The [mission preview](../preview/README.md) opened its World Map and started the first mission. No mission has been finished on Windows.
-- The Goals window is empty, as on Android.
+- One mission of the [mission preview](../preview/README.md) has been finished on Windows. The other 19 have only been tested on Android. Finishing a mission closes the program in version 0.2.11.
+- The goals, the mission fix and the fixes for **Food type** and the coaster shop are not in version 0.2.11. [Build the program](#build) from this folder or wait for the next version.
 - When something goes wrong, `log.txt` in the save folder describes it. Read it before sharing because it contains local folder names.

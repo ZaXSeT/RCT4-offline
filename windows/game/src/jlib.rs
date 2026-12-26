@@ -74,7 +74,7 @@ pub fn fresh(t: &str, own: bool) -> Data {
     if own { return Fields(Vec::new()); }
     match t.trim_end_matches(';').rsplit('/').next().unwrap() {
         "StringBuilder" => Text(String::new()), "JSONObject" => Json(Default::default()), "JSONArray" => JsonArray(Vec::new()),
-        "HashMap" | "LinkedHashMap" => Map(Default::default()), "HashSet" | "LinkedHashSet" => Set(Default::default()), "ArrayList" | "ArrayDeque" => List(VecDeque::new()),
+        "HashMap" | "LinkedHashMap" | "TreeMap" => Map(Default::default()), "HashSet" | "LinkedHashSet" => Set(Default::default()), "ArrayList" | "ArrayDeque" => List(VecDeque::new()),
         "ByteArrayOutputStream" => Out(self::Out::Mem(Vec::new())), "CRC32" => Crc(0),
         s if s.ends_with("Exception") || s.ends_with("Error") => Thrown(None),
         _ => Nothing,
@@ -195,6 +195,21 @@ fn format(f: &str, args: &[V]) -> String {
 }
 /// The elements of any collection.
 fn items(v: &V) -> Vec<V> { let V::O(o) = v else { return Vec::new() }; match o.data() { List(l) => l.iter().cloned().collect(), Set(m) => m.iter().map(|e| e.1.clone()).collect(), JsonArray(a) => a.clone(), _ => panic!("{} is not a collection", o.class) } }
+/// Keys and values in the order the Java map returns them. A TreeMap sorts by number or by text.
+fn pairs(a: &Args) -> Vec<(V, V)> {
+    let mut all: Vec<_> = a.map().iter().map(|(_, k, v)| (k.clone(), v.clone())).collect();
+    if matches!(&a.v[0], V::O(o) if o.class == "Ljava/util/TreeMap;") {
+        let whole = |v: &V| if let V::O(o) = v { match o.data() { Int(n) => Some(*n as i64), Long(n) => Some(*n), _ => None } } else { None };
+        all.sort_by(|(x, _), (y, _)| match (whole(x), whole(y)) { (Some(x), Some(y)) => x.cmp(&y), _ => units(&text(x)).cmp(&units(&text(y))) });
+    }
+    all
+}
+fn copy_map(a: &mut Args) -> Res {
+    let V::O(o) = &a.v[1] else { return Err(npe("map")) };
+    let Map(from) = o.data() else { panic!("{} is not a map", o.class) };
+    for (k, key, v) in from.iter() { a.map().put(k, key.clone(), v.clone()); }
+    Ok(NULL)
+}
 fn map_key(v: &V) -> String { match v { V::O(o) if !matches!(o.data(), Str(_)) => format!("\u{1}{}", text(v)), _ => text(v) } }
 
 // ---- streams and files ----
@@ -312,13 +327,15 @@ pub fn hosts() -> HashMap<String, Native> {
         "Math.max(II)" => |a| Ok(V::int(a.i(0).max(a.i(1)))); "Math.min(II)" => |a| Ok(V::int(a.i(0).min(a.i(1)))); "Math.max(JJ)" => |a| Ok(V::long(a.v[0].l().max(a.v[1].l()))); "Math.min(JJ)" => |a| Ok(V::long(a.v[0].l().min(a.v[1].l())));
         "System.currentTimeMillis" => |a| Ok(V::long(crate::libc::now().as_millis() as i64)); "SystemClock.elapsedRealtime" => |a| Ok(V::long(crate::libc::uptime().as_millis() as i64));
 
-        "Map.<init>" => |a| Ok(NULL); "HashMap.<init>" => |a| Ok(NULL); "HashSet.<init>()" => |a| Ok(NULL); "LinkedHashSet.<init>()" => |a| Ok(NULL); "LinkedHashMap.<init>" => |a| Ok(NULL);
+        "Map.<init>" => |a| Ok(NULL); "HashMap.<init>" => |a| Ok(NULL); "HashSet.<init>()" => |a| Ok(NULL); "LinkedHashSet.<init>()" => |a| Ok(NULL); "LinkedHashMap.<init>" => |a| Ok(NULL); "TreeMap.<init>()" => |a| Ok(NULL);
+        "HashMap.<init>(o)" => |a| copy_map(a); "LinkedHashMap.<init>(o)" => |a| copy_map(a); "TreeMap.<init>(o)" => |a| copy_map(a);
+        "ArrayList.<init>(o)" => |a| { let v = items(&a.v[1]); a.list().extend(v); Ok(NULL) }; "ArrayDeque.<init>(o)" => |a| { let v = items(&a.v[1]); a.list().extend(v); Ok(NULL) };
         "HashSet.<init>(o)" => |a| { for v in items(&a.v[1]) { a.map().put(&map_key(&v), v, NULL); } Ok(NULL) }; "LinkedHashSet.<init>(o)" => |a| { for v in items(&a.v[1]) { a.map().put(&map_key(&v), v, NULL); } Ok(NULL) };
         "Collections.emptyMap" => |a| Ok(dex::object("Ljava/util/HashMap;", Map(Default::default()))); "Collection.toArray([o)" => |a| { let V::O(o) = &a.v[1] else { return Err(npe("toArray")) }; Ok(dex::object(o.class, Objects(items(&a.v[0])))) };
         "Collections.addAll" => |a| { let V::O(o) = &a.v[1] else { return Err(npe("addAll")) }; let Objects(v) = o.data() else { panic!() }; let mut changed = false; for x in v { let V::O(c) = &a.v[0] else { return Err(npe("addAll")) }; changed |= match c.data() { List(l) => { l.push_back(x.clone()); true } Set(m) => { let k = map_key(x); let new = !m.has(&k); m.put(&k, x.clone(), NULL); new } _ => panic!() } } Ok(V::bool(changed)) }; "ArrayList.<init>" => |a| Ok(NULL); "ArrayDeque.<init>" => |a| Ok(NULL);
         "Map.get" => |a| Ok(a.map().get(&map_key(&a.v[1])).cloned().unwrap_or(NULL)); "Map.put" => |a| Ok(a.map().put(&map_key(&a.v[1]), a.v[1].clone(), a.v[2].clone())); "Map.containsKey" => |a| Ok(V::bool(a.map().has(&map_key(&a.v[1])))); "Map.remove" => |a| Ok(a.map().remove(&map_key(&a.v[1])).unwrap_or(NULL));
         "Map.size" => |a| Ok(V::int(a.map().len() as i32)); "Map.isEmpty" => |a| Ok(V::bool(a.map().len() == 0));
-        "Map.entrySet" => |a| Ok(list(a.map().iter().map(|(_, k, v)| dex::object("Ljava/util/Map$Entry;", Entry(k.clone(), v.clone()))))); "Map.keySet" => |a| Ok(list(a.map().iter().map(|e| e.1.clone()))); "Map.values" => |a| Ok(list(a.map().iter().map(|e| e.2.clone())));
+        "Map.entrySet" => |a| Ok(list(pairs(a).into_iter().map(|(k, v)| dex::object("Ljava/util/Map$Entry;", Entry(k, v))))); "Map.keySet" => |a| Ok(list(pairs(a).into_iter().map(|e| e.0))); "Map.values" => |a| Ok(list(pairs(a).into_iter().map(|e| e.1)));
         "Map$Entry.getKey" => |a| { let Entry(k, _) = a.d() else { panic!() }; Ok(k.clone()) }; "Map$Entry.getValue" => |a| { let Entry(_, v) = a.d() else { panic!() }; Ok(v.clone()) };
         "Collection.add" => |a| Ok(V::bool(match a.d() { List(l) => { l.push_back(a.v[1].clone()); true } _ => { let k = map_key(&a.v[1]); !a.map().has(&k) && { a.map().put(&k, a.v[1].clone(), NULL); true } } }));
         "Collection.contains" => |a| Ok(V::bool(match a.d() { List(l) => { let k = map_key(&a.v[1]); l.iter().any(|x| map_key(x) == k) } _ => a.map().has(&map_key(&a.v[1])) }));
@@ -405,4 +422,29 @@ pub fn hosts() -> HashMap<String, Native> {
         "ParkMusic.start" => |a| Ok(NULL); "ParkMusic.ready" => |a| { crate::music::READY.store(true, std::sync::atomic::Ordering::SeqCst); Ok(NULL) };
     }
     t
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn call(name: &str, v: &[V]) -> V { match hosts()[name](&mut Args { v, method: "" }) { Ok(v) => v, Err(_) => panic!("{name} threw") } }
+    fn new(class: &'static str) -> V { dex::object(class, fresh(class, false)) }
+    #[test]
+    fn maps_copy_and_sort() {
+        let sorted = new("Ljava/util/TreeMap;");
+        for n in [10, 9, 100, -1] { call("Map.put", &[sorted.clone(), boxed(Int(n)), string(&format!("v{n}"))]); }
+        assert_eq!(items(&call("Map.values", &[sorted.clone()])).iter().map(text).collect::<Vec<_>>(), ["v-1", "v9", "v10", "v100"]);
+        assert_eq!(text(&call("Map.get", &[sorted.clone(), boxed(Int(100))])), "v100");
+        let copy = new("Ljava/util/HashMap;");
+        call("HashMap.<init>(o)", &[copy.clone(), sorted.clone()]);
+        call("Map.put", &[copy.clone(), string("10"), string("text")]);
+        assert_eq!((call("Map.size", &[copy.clone()]).i(), call("Map.size", &[sorted.clone()]).i()), (5, 4));
+        assert_eq!(text(&call("Map.get", &[copy, boxed(Int(10))])), "v10");
+        let names = new("Ljava/util/TreeMap;");
+        for n in ["b", "10", "9", "a"] { call("Map.put", &[names.clone(), string(n), NULL]); }
+        assert_eq!(items(&call("Map.keySet", &[names.clone()])).iter().map(text).collect::<Vec<_>>(), ["10", "9", "a", "b"]);
+        let queue = new("Ljava/util/ArrayDeque;");
+        call("ArrayDeque.<init>(o)", &[queue.clone(), call("Map.keySet", &[names])]);
+        assert_eq!(items(&queue).len(), 4);
+    }
 }

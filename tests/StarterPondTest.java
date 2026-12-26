@@ -25,7 +25,21 @@ public final class StarterPondTest {
         assert raw.equals(StarterPond.apply(raw));
     }
 
+    private static void templates() throws Exception {
+        JSONObject upload = new JSONObject().put("module", "SetCoasterForBlueprint").put("cdata", "{}");
+        JSONObject card = new JSONObject().put("id", "1").put("material", "steel");
+        JSONObject reply = new JSONObject().put("status", "OK")
+                .put("templates", new JSONArray().put(upload).put(card).put("text"));
+        JSONObject sent = new JSONObject(ParkCatalog.templates(reply.toString()));
+        assert "OK".equals(sent.getString("status")) && sent.getJSONArray("templates").length() == 1;
+        assert sent.getJSONArray("templates").getJSONObject(0).similar(card);
+        assert reply.getJSONArray("templates").length() == 3;
+        for (String raw : new String[] {"", "{", "{}", "{\"templates\":[]}", sent.toString()})
+            assert raw.equals(ParkCatalog.templates(raw));
+    }
+
     public static void main(String[] args) throws Exception {
+        templates();
         Path dir = Files.createTempDirectory("park-pond");
         OfflineServer.root = dir.toFile();
         OfflineServer.reads = 4; // No simulated write errors in this test.

@@ -24,6 +24,8 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
+**Next version, not released yet: the Goals window has [25 goals](#goals).** An old level 2 park showed the first three. A new Roundabout completed one and paid 500 coins once. After a restart the next goal was active and a planted flower still counted as 1/5. It also fixes two crashes that version 0.2.11 has on Android 17 and Windows. The game closed when you tapped **Food type** on a food stand. After you had built a coaster, it also closed when you opened a material tab such as **Steel** in the coaster shop.
+
 **Version 0.2.11 lets you drag new buildings into place.** The updated installer kept the signing key and the export matched the PC build. A new building or coaster station can be dragged to free land before confirming. The **Cars** button of a coaster is gone. The offline configuration has no car colors and the engine closed when that panel opened. On Android 17 a dragged Roundabout and a new wooden coaster with 12 track pieces survived a restart. The Roundabout led to level 3 with 500 coins and 15 tickets. See the [0.2.11 release notes](docs/release-0.2.11.md).
 
 **Version 0.2.10 pays offline income after the game closes while loading.** On Android 17 the updated installer kept the signing key and the export matched the PC build. A level 2 park kept all 36 objects. After a forced close during loading, the next launch paid 70 coins for 38 seconds away. See the [0.2.10 release notes](docs/release-0.2.10.md).
@@ -136,6 +138,47 @@ The game briefly saves a blank park ID while it loads. If it closed in that wind
 
 These examples assume both buildings were operating the entire time. Time since the last save can include unsaved time before closing. The calculation uses base rates and excludes demand, bonuses and running costs. Construction uses wall-clock time separately from the earnings cap. Reopen the park and use the game's finish button to collect XP.
 
+### Goals
+
+The **Goals** window was empty because its list came from the online service. The original list is not in the game files, so these 25 goals and their rewards are new. They are in the main branch and will be part of the next version.
+
+Three goals are active at a time. For a building goal, **GO!** opens the matching shop page. A goal in progress shows its count, for example 1/2. Coins and XP arrive as soon as a goal is completed, even if the game closes before you tap **Claim reward!** Each goal pays once. All 25 pay 39,400 coins together. The window is empty after the last one.
+
+<details>
+<summary>All goals and rewards</summary>
+
+| Goal | Task | Coins | XP |
+| --- | --- | ---: | ---: |
+| Green fingers | Plant 5 flowers, bushes or trees | 300 | 10 |
+| First thrills | Build a new ride | 500 | 20 |
+| Snack time | Build 2 food stands | 300 | 10 |
+| Payday | Collect coins from your buildings 5 times | 500 | 15 |
+| On the rails | Build a roller coaster and open it | 1,000 | 40 |
+| Room for the night | Build a hotel | 500 | 20 |
+| Clean and tidy | Build 2 restrooms | 500 | 15 |
+| Something for everyone | Build 2 different rides | 1,000 | 30 |
+| Cool water | Build 2 fountains | 500 | 15 |
+| Dinner is served | Build a restaurant | 1,000 | 30 |
+| Nerves of steel | Build a Steel Coaster and open it | 1,000 | 40 |
+| Shopping trip | Build 2 shops, for example a Souvenir Shop | 1,000 | 20 |
+| Shade for everyone | Plant 10 trees | 1,000 | 15 |
+| Coffee break | Build 2 Coffee Stands | 300 | 10 |
+| Worth a visit | Reach a park value of $25,000 | 2,000 | 40 |
+| Ghost stories | Build a Haunted House | 1,000 | 25 |
+| The big sleep | Build a Large Hotel or a Plaza | 2,000 | 40 |
+| Titanium dream | Build a Titanium Coaster and open it | 1,000 | 50 |
+| Ride collector | Build 5 different rides | 3,000 | 60 |
+| World kitchen | Build 3 different restaurants | 4,000 | 60 |
+| Lighter than air | Build a Carbon Fiber Coaster and open it | 2,000 | 50 |
+| Busy hands | Collect coins from your buildings 50 times | 3,000 | 50 |
+| A sea of flowers | Plant 25 flowers | 2,000 | 30 |
+| Worth a fortune | Reach a park value of $100,000 | 5,000 | 100 |
+| Park of dreams | Build 10 new rides | 5,000 | 100 |
+
+</details>
+
+Only buildings opened after a goal becomes active count. Park value is the number on the World Map and grows with each purchase. [ParkGoals.java](src/ParkGoals.java) holds the list. The client's own quest system tracks the progress and saves it with the park.
+
 ### Playing without purchases
 
 The builder removes the Android billing permission, disables Google and Amazon purchase calls, removes the community purchase adapter and disconnects rewarded ad entry points. In the test park the Resources and Promotion tiles disappeared. Attractions and Coasters remained usable. Version 0.2.2 also removes the balance buttons that led to an empty Resources screen in 0.2.1. The Armbat test showed six centered tiles in two rows. Attractions listed a Ferris wheel for 5,000 coins and a Roundabout for 1,500 coins. Some third-party SDKs remain in the APK. A complete check of every screen and unlock is still pending.
@@ -164,7 +207,7 @@ You can [build the APK on your phone](installer/README.md) or use the [desktop b
 4. Select **Keep park** when prompted. The latest build disables automatic Google+ sign-in. Allow placeholders to finish loading. Use **Build**, then **Attractions**. Pan to open land before selecting a ride. Confirm when the placement button is enabled. Select a road and use **One more** to extend it.
 5. Close the game and open it again offline. Check that the same park and changes are present.
 
-Old Atari cloud saves are unavailable. The community base has known limitations with goals, daily rewards, social features and some world map slots.
+Old Atari cloud saves are unavailable. The community base has known limitations with daily rewards, social features and some world map slots.
 
 ### Check a device
 

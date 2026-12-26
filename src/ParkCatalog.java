@@ -37,6 +37,25 @@ final class ParkCatalog {
         addQueues(items);
     }
 
+    // Every finished coaster is stored as an upload for sharing. The shop expects
+    // a card with a material instead and the client closes without one, for example
+    // on the Steel tab. Leave the stored file alone and send only complete cards.
+    static String templates(String raw) {
+        try {
+            JSONObject reply = new JSONObject(raw);
+            JSONArray stored = reply.optJSONArray("templates");
+            if (stored == null) return raw;
+            JSONArray cards = new JSONArray();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject card = stored.optJSONObject(i);
+                if (card != null && !card.optString("material").isEmpty()) cards.put(card);
+            }
+            return cards.length() == stored.length() ? raw : reply.put("templates", cards).toString();
+        } catch (JSONException invalid) {
+            return raw;
+        }
+    }
+
     private static void addQueues(JSONObject items) throws JSONException {
         JSONObject road = items.optJSONObject("road_1_0");
         if (road == null || !"road".equals(road.optString("type"))

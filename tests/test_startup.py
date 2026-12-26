@@ -48,6 +48,7 @@ import java.net.*;
 import java.util.Map;
 
 class ParkMusic { static void start(Context ctx) {} static void ready() {} }
+class ParkCatalog { static String templates(String raw) { return raw; } }
 class ParkWorld {
     static String adapt(String value, File dir) { return value; }
     static String restoreValue(String value) { return value; }

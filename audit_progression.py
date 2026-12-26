@@ -81,7 +81,7 @@ def apply_policy(config, scenarios, jar):
     """Run the release code twice in the existing local Android test fixtures."""
     sources = [ROOT / "src" / (name + ".java") for name in
                ("OfflineProgress", "ParkFiles", "ParkRules", "ParkScenarios", "ParkCatalog", "ParkWorld", "ParkLabels",
-                "StarterPond", "TextureCache")]
+                "ParkGoals", "StarterPond", "TextureCache")]
     with TemporaryDirectory() as folder:
         main = Path(folder) / "CheckProgression.java"
         main.write_text(HARNESS, encoding="ascii")

@@ -251,6 +251,34 @@ def hide_car_colors(data):
     return data[:offset] + bytes.fromhex("12ae11af2de0") + data[offset+6:]
 
 
+def run_goals(data):
+    """Run three goals at once and pay a goal when it is completed."""
+    result = bytearray(data)
+    for offset, old, new in (
+            # CQuestSystem::IsTutorialCompleted, only used for the goal list, returns true.
+            (0x519D70, "08b5b5f6", "01207047"),
+            # CQuestSystem::Update also counted hidden introductions as goals. AddQuest
+            # still limits the total weight to three.
+            (0x51CC94, "9b1a0b2b", "9b1aff2b"),
+            # CQuestSystem::LoadSavedQuests made the same mistake and left saved goals
+            # out after a restart. Its loop already skips the active ones.
+            (0x51C8E2, "934204d3", "934204e0"),
+            # CDefaultQuest::LoadSavedData calls UpdateProgress for the loaded task, so the
+            # window shows 1/2 again after a restart. It used to save the same data back.
+            (0x52B580, "002f05d0002803d00368391cdb6898472b68281c5b6b9847",
+             "002f09d0002807d0041c0368391cdb689847201ceaf7d4fe"),
+            # CQuestSystem::CompleteQuest calls ClaimReward right after it has recorded
+            # the goal. The engine paid on OK, so closing the game before that lost the
+            # reward. It leaves its queue here, so OK has nothing left to pay. The
+            # replaced code reported the goal to Google Play Games.
+            (0x51A85E, "1cf71fff3ff043fc311c", "13f7d5fa00f0abfc2de0")):
+        size = len(old) // 2
+        if data[offset:offset+size] != bytes.fromhex(old):
+            raise ValueError("Unexpected goal list")
+        result[offset:offset+size] = bytes.fromhex(new)
+    return bytes(result)
+
+
 def modern_engine(data):
     """Preserve the native water pass and OpenAL effects on the pinned client."""
     data = omit_ambient_audio(data)
@@ -265,7 +293,8 @@ def modern_engine(data):
     guard = bytes.fromhex("a968002906d00623594304200023194a")
     result = refresh_first_tile(data[:draw] + guard + data[draw+16:])
     result = shop_filters(cache_text_fields(guard_booth_entrance(result)))
-    return offline_world(suppress_timed_promotions(hide_car_colors(drag_new_buildings(result))))
+    result = run_goals(hide_car_colors(drag_new_buildings(result)))
+    return offline_world(suppress_timed_promotions(result))
 
 
 def patch_new_park(raw):

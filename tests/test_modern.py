@@ -168,6 +168,7 @@ class ModernTests(unittest.TestCase):
 
     @patch("build.offline_world", new=lambda data: data)
     @patch("build.suppress_timed_promotions", new=lambda data: data)
+    @patch("build.run_goals", new=lambda data: data)
     @patch("build.hide_car_colors", new=lambda data: data)
     @patch("build.drag_new_buildings", new=lambda data: data)
     @patch("build.shop_filters", new=lambda data: data)
@@ -216,8 +217,52 @@ class ModernTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.hide_car_colors(result)
 
+    GOALS = {0x519D70: "08b5b5f6", 0x51CC94: "9b1a0b2b", 0x51C8E2: "934204d3",
+             0x52B580: "002f05d0002803d00368391cdb6898472b68281c5b6b9847", 0x51A85E: "1cf71fff3ff043fc311c"}
+
+    @staticmethod
+    def bl(code, address):
+        """Target of the Thumb BL at an address."""
+        high, low = (int.from_bytes(code[i:i+2], "little") for i in (address, address + 2))
+        offset = (high & 0x7FF) << 12 | (low & 0x7FF) << 1
+        return address + 4 + offset - ((offset >> 22 & 1) << 23)
+
+    def test_three_goals_run_and_pay_once(self):
+        engine = bytearray(0x52B5A0)
+        for start, code in self.GOALS.items():
+            engine[start:start+len(code)//2] = bytes.fromhex(code)
+        result = build.run_goals(bytes(engine))
+        self.assertEqual(result[0x519D70:0x519D74], bytes.fromhex("01207047"))  # return true
+        self.assertEqual(result[0x51CC96:0x51CC98], bytes.fromhex("ff2b"))      # cmp r3, #255
+        self.assertEqual(result[0x51C8E4:0x51C8E6], bytes.fromhex("04e0"))      # always enter the loop
+        for branch in (0x52B582, 0x52B586):  # without saved progress continue behind the new call
+            self.assertEqual(branch + 4 + 2 * result[branch], 0x52B598)
+        self.assertEqual(self.bl(result, 0x52B594), 0x516340)  # ITask::UpdateProgress
+        self.assertEqual(self.bl(result, 0x51A85E), 0x42DE0C)  # the goal list
+        self.assertEqual(self.bl(result, 0x51A862), 0x51B1BC)  # CQuestSystem::ClaimReward
+        leave = int.from_bytes(result[0x51A866:0x51A868], "little")
+        self.assertEqual(0x51A866 + 4 + 2 * (leave & 0x7FF), 0x51A8C4)
+        changed = {i for i in range(len(engine)) if engine[i] != result[i]}
+        self.assertTrue(all(any(a <= i < a + len(c) // 2 for a, c in self.GOALS.items()) for i in changed))
+        for start in self.GOALS:
+            broken = engine.copy()
+            broken[start] ^= 1
+            with self.assertRaises(ValueError):
+                build.run_goals(bytes(broken))
+        with self.assertRaises(ValueError):
+            build.run_goals(result)
+
     def test_windows_program_makes_the_same_corrections(self):
         source = (Path(build.__file__).parent / "windows/game/src/native.rs").read_text("utf-8")
+        engine = bytearray(0x52B5A0)
+        for start, code in self.GOALS.items():
+            engine[start:start+len(code)//2] = bytes.fromhex(code)
+        goals = build.run_goals(bytes(engine))
+        for start, code in self.GOALS.items():
+            row = re.search(rf"\(0x{start:x}, &\[([^\]]+)\],\s*&\[([^\]]+)\]\)", source)
+            old, new = (bytes(int(x, 16) for x in part.split(",")) for part in row.groups())
+            self.assertEqual(old, bytes.fromhex(code))
+            self.assertEqual(goals[start:start+len(new)], new)
         for address, engine_patch in ((0x540ACC, build.drag_new_buildings), (0x5AD54A, build.hide_car_colors)):
             row = re.search(rf"\(0x{address:x}, &\[([^\]]+)\], &\[([^\]]+)\]\)", source)
             old, new = (bytes(int(x, 16) for x in part.split(",")) for part in row.groups())

@@ -39,6 +39,7 @@ final class OfflineProgress {
             JSONObject parsed = new JSONObject(raw);
             ParkRules.prices(parsed);
             StarterPond.configure(parsed);
+            ParkGoals.configure(parsed);
             return parsed.toString();
         } catch (JSONException invalid) {
             Log.w(TAG, "Unexpected configuration format");
@@ -75,6 +76,7 @@ final class OfflineProgress {
         JSONObject config = new JSONObject(prefs.getString(CONFIG, "{}"));
         ParkRules.prices(config);
         StarterPond.configure(config);
+        ParkGoals.configure(config);
         SharedPreferences.Editor edit = prefs.edit().putString(CONFIG, config.toString());
         if (prefs.contains(ParkLabels.CACHE)) {
             String text = prefs.getString(ParkLabels.CACHE, "");
