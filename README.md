@@ -10,11 +10,11 @@ An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android
 
 **Android 17 emulator test passed in airplane mode.** Armbat 0.2.2 launched a new park on the first attempt. Two fresh profiles also [recovered saved parks](#recover-a-saved-park-and-edit-a-coaster), including a level 3 park with an editable wooden coaster. Direct game installation still requires ARM32 support. The Android 7.1.1 ARM32 emulator ran a park and earned coins after five restarts. Testing on physical phones is pending.
 
-[Roadmap](ROADMAP.md) · [Windows EXE plan](ROADMAP.md#7-windows-exe) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
+[Roadmap](ROADMAP.md) · [Windows version](windows/README.md) · [Progress tracker](https://github.com/ZaXSeT/RCT4-offline/issues/1) · [Offline earnings](#offline-earnings) · [Build instructions](#build-on-windows) · [Debugger](#debugger) · [Private backups](cloud/README.md)
 
 ## Status
 
-**Windows is planned.** The desktop goal is to launch the park offline from `RCT4 Offline.exe` with mouse and keyboard support. The current Windows tools build and test the Android app. A playable Windows EXE is still pending.
+**Windows has a playable preview.** A native program runs your own APK without an Android emulator and can pack both into one EXE. It uses about 50 MB of memory while playing. Parks, the coaster editor, music, saves and offline income work on the test PC. There is no download yet. See the [Windows guide](windows/README.md) to build it.
 
 [![Progress by milestone, including the current Android compatibility limits](docs/progress.svg)](ROADMAP.md)
 
@@ -185,6 +185,8 @@ Armbat was tested inside the Android 17 emulator. Both options remain **unverifi
 After setup, switch the phone to airplane mode and disable Wi-Fi. Start the game from the runtime. Verify a park opens, place a ride, then quit and reopen the same park offline. Record the Android and runtime versions, the APK variant and the last working screen. Armbat stores diagnostic output at `/sdcard/armbat/logs/current.log`. Keep raw logs private.
 
 ## Build on Windows
+
+This section builds the Android app. The [Windows guide](windows/README.md#build) covers the native Windows program.
 
 Use Python 3.11 or newer, JDK 17, [Android SDK](https://developer.android.com/studio) Platform 35, Build Tools 35.0.0 and [Apktool 3.0.3](https://github.com/iBotPeaches/Apktool/releases/tag/v3.0.3). Run the commands from the repository root in PowerShell.
 

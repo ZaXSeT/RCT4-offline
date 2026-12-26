@@ -191,13 +191,14 @@ The [Android installer](installer/README.md) is a preview for players who have t
 
 ## 7. Windows EXE
 
-**Planned · no Windows game build yet.** The goal is to open a playable offline park from `RCT4 Offline.exe`. The Android engine is ARM32. The first prototype will evaluate a Windows launcher with a compatible local runtime. A native Windows port would require a separate feasibility study. Current Android emulator results are tracked above.
+**Playable preview, built from source.** A native Rust program translates the ARM32 engine, runs the park server from the player's own APK and needs no Android emulator. It can pack the program and the APK into one EXE. See the [Windows guide](windows/README.md).
 
-- [ ] **Runtime feasibility.** Identify a supportable way to run the ARM32 client on Windows x64. Document runtime, graphics and virtualization requirements and test a cold launch without internet.
-- [ ] **Desktop launcher.** Start from `RCT4 Offline.exe`, import the player's compatible local base and reach a park without a terminal. Keep the server local and show actionable errors for missing prerequisites.
-- [ ] **Mouse and keyboard.** Test selection, drag to pan, wheel zoom, shortcuts, window resizing and fullscreen. Build a ride and reconnect a coaster with desktop controls.
-- [ ] **Saves and progression.** Keep Windows saves separate by default. Import a copy of an Android park, verify layout, XP and tickets, then close and reopen the EXE to check offline income.
-- [ ] **Windows preview.** Test on a clean PC, repeat the update and uninstall flow without losing parks, and publish a launcher with checksums and a compatibility guide. Keep original game files out of the download.
+- [x] **Runtime feasibility.** The program runs all 1,152 engine start routines and matches 42 math routines against the processor. The Android emulator route worked but used 4.1 GB of memory and was dropped.
+- [x] **Desktop launcher.** Start one EXE without a terminal, choose the APK once and reach a park. Problems are shown in plain messages.
+- [x] **Mouse and keyboard.** Select, pan, zoom, type, resize and use full screen. Drag a new ride to free land. Build and save a coaster.
+- [x] **Saves and progression.** Windows saves stay separate. A level 84 Android park opened with its layout, XP and tickets. A restart paid 84 coins for 64 seconds away.
+- [ ] **Windows preview.** Test on a clean PC, on AMD and Intel graphics and in long sessions. Then publish the game-free program with a checksum.
+- [ ] Try the mission preview on Windows.
 
 ## Updating the chart
 

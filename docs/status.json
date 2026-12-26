@@ -98,11 +98,12 @@
     {
       "name": "Windows / EXE",
       "items": [
-        ["todo", "Runtime feasibility", "Test the ARM32 client on Windows x64 offline"],
-        ["todo", "Desktop launcher", "Open a park from RCT4 Offline.exe using a local base"],
-        ["todo", "Mouse and keyboard", "Build, pan, zoom and edit a coaster with desktop controls"],
-        ["todo", "Save and resume", "Import a park and verify offline earnings after restart"],
-        ["todo", "Windows preview", "Clean PC install, update, save retention and checksums"]
+        ["done", "Runtime feasibility", "Native program runs the ARM32 engine without an emulator"],
+        ["done", "Desktop launcher", "One EXE opened a new park with an empty save folder"],
+        ["done", "Mouse and keyboard", "Dragged a ride, saved a coaster, typed and resized"],
+        ["done", "Save and resume", "Level 84 import, 36 objects and 84 coins after a restart"],
+        ["partial", "Memory and stability", "About 50 MB in play, 2,258 random actions, one test PC"],
+        ["todo", "Windows preview", "Clean PC, AMD and Intel graphics, long session, checksum"]
       ]
     }
   ]
