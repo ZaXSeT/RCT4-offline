@@ -91,7 +91,8 @@
         ["done", "Seventh mission reward", "21 stars, level 62, second World Map group opened"],
         ["done", "Eighth mission reward", "24 stars, level 70, four coasters passed 1,700 feet"],
         ["done", "Ninth to twelfth missions", "36 stars, level 84 cap, four prizes paid once each"],
-        ["partial", "Optional scenarios", "20 map pairs checked, 12 of 50 played to completion"]
+        ["done", "Preview missions 13 to 20", "60 stars, eight prizes paid once each, no crash"],
+        ["partial", "Optional scenarios", "All 20 preview maps finished, 30 later maps need new parts"]
       ]
     },
     {

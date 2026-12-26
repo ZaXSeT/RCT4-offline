@@ -175,9 +175,43 @@ The ninth check first failed because the camera had been turned. The game saves 
 
 In the tenth park, a minute of screenshots at the wooden coaster shows a train stopping with riders and leaving with different ones. Individual guests were not followed.
 
+## Thirteenth to twentieth missions
+
+These eight missions also earned three stars each on Android 17. All 20 layouts in the preview have now been played to completion, for 60 stars. The third World Map group opened after a restart.
+
+| Mission | Starting coins | Goal | Built | Coins spent |
+| --- | ---: | --- | --- | ---: |
+| 13 | 80,000 | 1,120 feet of track | Two Carbon Fiber Coasters | 1,540 |
+| 14 | 330,000 | Two Swinging Hammers and two 4D Cinemas | The four rides | 13,000 |
+| 15 | 50,000 | Average excitement from 3.3 to 6.5 | 14 Freefall Dropzones | 42,000 |
+| 16 | 35,000 | 1,700 feet of track | Three Steel Coasters | 1,990 |
+| 17 | 130,000 | Park value from 58,600 to 280,000 | Six Steakhouses, 15 Pool Halls and 17 Merry-Go-Rounds | 221,500 |
+| 18 | 300,000 | One Italian Restaurant and one Chain Carousel | Both buildings | 6,250 |
+| 19 | 130,000 | 2,460 feet of track | Four Titanium Coasters | 2,480 |
+| 20 | 500,000 | One Swinging Hammer and two Roundabouts | The three rides | 5,000 |
+
+- **Track length.** A steep climb and drop adds about 50 feet to a coaster that covers the same ground. In mission 16 a loop of 107 pieces with low hills measured 843 feet. In mission 19 a loop of 103 pieces with four tall towers measured 1,033 feet.
+- **Excitement.** A finished ride counts as zero until you tap its green check. The average drops while several rides wait.
+- **Income.** Shops and restaurants have a **Collect** button. The Merry-Go-Rounds in mission 17 did not. Pool Halls repaid their price fastest among the larger buildings and funded about 91,500 coins of that mission.
+- **Land.** Mission 19 used plots outside the park for two coasters. The game asked first and charged 0 coins.
+
+| Home export | XP | Coins | Tickets |
+| --- | ---: | ---: | ---: |
+| Before mission 13 | 64,259 | 599,145 | 2,236 |
+| After prize 13 | 73,759 | 649,145 | 2,244 |
+| After prize 14 | 83,759 | 709,163 | 2,252 |
+| After prize 15 | 93,759 | 769,179 | 2,260 |
+| After prize 16 | 105,759 | 829,200 | 2,268 |
+| After prize 17 | 118,759 | 895,793 | 2,276 |
+| After prize 18 | 133,759 | 970,816 | 2,284 |
+| After prize 19 | 148,759 | 1,045,837 | 2,292 |
+| After prize 20 | 166,759 | 1,125,855 | 2,300 |
+
+The reward check passed for all eight. The cold starts after each prize added only 18, 16, 21, 18, 23, 21, 18 and 26 offline coins. Other small differences between rows are offline income from later launches. The home park stayed at level 84 with 60 objects. Mission 17 was left open overnight with the emulator off and resumed with its buildings and coins. No crash occurred.
+
 ## Inspect or transfer a mission
 
-The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. The first two groups appeared on Android 17. The third group has automated configuration tests only.
+The preview returns 20 mission and map pairs. It shows at most seven on the World Map at a time. Slot 0 belongs to the main park and slot 1 is reserved for the land tutorial. After earning a star on each map in a group, restart to load the next group. The client still checks previous results and your park level. All three groups appeared on Android 17.
 
 Use the emulator's actual serial in place of the example below. The mission debugger only reads data. Omit `--expect-completed` to see the saved results without an expectation.
 
@@ -207,4 +241,4 @@ py -3 mission_audit.py path/to/rct.xml --base $base --summary
 py -3 mission_audit.py path/to/rct.xml --base $base --mission 2
 ```
 
-IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. Only 12 maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.
+IDs start at zero. The first 20 layouts have their required templates. All 30 remaining layouts contain litter. Of 2,620 litter placements, 2,464 share a road cell. These four litter types need separate handling so they do not block visitor paths. There are also 19 missing ordinary building types. Fourteen of the later maps need hanging coasters or transport networks. Mission 21 is the first with a transport dependency. Availability checks cannot verify paths, textures, income or rewards. The first 20 maps have end-to-end playtests. Armbat can still show response warnings and occasionally close while loading a park.

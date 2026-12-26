@@ -153,12 +153,14 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Clear the [sixth and seventh missions](preview/README.md#sixth-and-seventh-missions). Each prize was paid once. The park reached level 62 with 21 stars.
 - [x] Clear the [eighth mission](preview/README.md#eighth-mission) with four titanium coasters. The prize was paid once. The park reached level 70 with 24 stars.
 - [x] Clear the [ninth to twelfth missions](preview/README.md#ninth-to-twelfth-missions). Each prize was paid once. The park reached the level 84 cap with 36 stars.
+- [x] Clear the [thirteenth to twentieth missions](preview/README.md#thirteenth-to-twentieth-missions). Each prize was paid once. The home park has 60 stars.
+- [x] Open the third World Map group, missions 15 to 20.
 - [x] Resume the twelfth mission after a day with the emulator off. Its park value, coins and rides were intact.
 - [x] Stop the reward check from failing when the camera has been turned. The game saves different artwork for the same queue tile, so the debugger now compares its line style and position.
 - [x] Open the second World Map group after a restart. Missions 8 to 14 appeared on Android 17.
 - [ ] Resolve the graphics thread crashes in Armbat. Checkpoint progress before leaving a mission.
 - [x] Verify the first 20 live configuration and map pairs with the [mission debugger](preview/README.md#inspect-or-transfer-a-mission).
-- [ ] Test the third group on the World Map. Play the remaining 38 missions and verify their rewards before enabling them in the installer.
+- [ ] Play the remaining 30 missions and verify their rewards before enabling them in the installer. Their layouts need litter and other missing building types first.
 
 | Operating ride | Cost in coins | Coins per minute | Storage | After 15 minutes away | Full payouts to recover cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
