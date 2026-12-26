@@ -2,7 +2,7 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.10/RCT4-Offline-Installer.apk) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.10.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.11/RCT4-Offline-Installer.apk) · [**Windows preview**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.11/RCT4-Offline-Windows.exe) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.11.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
@@ -14,7 +14,7 @@ An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android
 
 ## Status
 
-**Windows has a playable preview.** A native program runs your own APK without an Android emulator and can pack both into one EXE. It uses about 50 MB of memory while playing. Parks, the coaster editor, music, saves and offline income work on the test PC. There is no download yet. See the [Windows guide](windows/README.md) to build it.
+**Windows has a playable preview.** A native program runs your own APK without an Android emulator and can pack both into one EXE. It uses about 50 MB of memory while playing. Parks, the coaster editor, music, saves and offline income work on the test PC. The download contains no game files, so you need your own APK. See the [Windows guide](windows/README.md).
 
 [![Progress by milestone, including the current Android compatibility limits](docs/progress.svg)](ROADMAP.md)
 
@@ -24,7 +24,7 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
-**Next version, not released yet.** A new building or coaster station can be dragged to free land before confirming. The **Cars** button of a coaster is gone. The offline configuration has no car colors and the engine closed when that panel opened. On Android 17 a dragged Roundabout and a new wooden coaster with 12 track pieces survived a restart. The Roundabout led to level 3 with 500 coins and 15 tickets.
+**Version 0.2.11 lets you drag new buildings into place.** The updated installer kept the signing key and the export matched the PC build. A new building or coaster station can be dragged to free land before confirming. The **Cars** button of a coaster is gone. The offline configuration has no car colors and the engine closed when that panel opened. On Android 17 a dragged Roundabout and a new wooden coaster with 12 track pieces survived a restart. The Roundabout led to level 3 with 500 coins and 15 tickets. See the [0.2.11 release notes](docs/release-0.2.11.md).
 
 **Version 0.2.10 pays offline income after the game closes while loading.** On Android 17 the updated installer kept the signing key and the export matched the PC build. A level 2 park kept all 36 objects. After a forced close during loading, the next launch paid 70 coins for 38 seconds away. See the [0.2.10 release notes](docs/release-0.2.10.md).
 

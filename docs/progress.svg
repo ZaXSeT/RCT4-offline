@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="2681" viewBox="0 0 920 2681" role="img" aria-labelledby="title desc">
 <title id="title">RCT4 Offline progress</title>
-<desc id="desc">Playable park 93%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 56%, Android installer preview 88%, Gameplay without microtransactions 90%, Windows / EXE 75%</desc>
+<desc id="desc">Playable park 93%, Music and water on Android 17 100%, Offline progress 100%, Offline server 100%, Android compatibility 56%, Android installer preview 88%, Gameplay without microtransactions 90%, Windows / EXE 83%</desc>
 <rect width="100%" height="100%" fill="#0d1117" rx="12"/>
 <g font-family="Segoe UI,Arial,sans-serif">
 <text x="24" y="39" font-size="27" font-weight="700" text-anchor="start" fill="#f0f6fc">Progress</text>
@@ -139,7 +139,7 @@
 <text x="876" y="1576" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Signature, alignment and 1,708 matching entries checked</text>
 <circle cx="52" cy="1598" r="6" fill="#d29922"/>
 <text x="68" y="1603" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Check updates</text>
-<text x="876" y="1603" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.9 to 0.2.10 kept the signing key, phone test pending</text>
+<text x="876" y="1603" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - 0.2.10 to 0.2.11 kept the signing key, phone test pending</text>
 <rect x="24" y="1651" width="872" height="739" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="1684" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Gameplay without microtransactions</text>
 <text x="876" y="1684" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">90%</text>
@@ -219,9 +219,9 @@
 <text x="876" y="2358" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - All 20 preview maps finished, 30 later maps need new parts</text>
 <rect x="24" y="2406" width="872" height="253" rx="9" fill="#161b22" stroke="#30363d"/>
 <text x="44" y="2439" font-size="20" font-weight="600" text-anchor="start" fill="#f0f6fc">Windows / EXE</text>
-<text x="876" y="2439" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">75%</text>
+<text x="876" y="2439" font-size="20" font-weight="700" text-anchor="end" fill="#f0f6fc">83%</text>
 <rect x="44" y="2452" width="832" height="10" rx="5" fill="#262d35" stroke="none"/>
-<rect x="44" y="2452" width="624.0" height="10" rx="5" fill="#3fb950" stroke="none"/>
+<rect x="44" y="2452" width="693.33" height="10" rx="5" fill="#3fb950" stroke="none"/>
 <circle cx="52" cy="2487" r="6" fill="#3fb950"/>
 <text x="68" y="2492" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Runtime feasibility</text>
 <text x="876" y="2492" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Native program runs the ARM32 engine without an emulator</text>
@@ -237,8 +237,8 @@
 <circle cx="52" cy="2595" r="6" fill="#d29922"/>
 <text x="68" y="2600" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Memory and stability</text>
 <text x="876" y="2600" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - About 50 MB in play, 5,898 random actions, one test PC</text>
-<circle cx="52" cy="2622" r="6" fill="#6e7681"/>
+<circle cx="52" cy="2622" r="6" fill="#d29922"/>
 <text x="68" y="2627" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Windows preview</text>
-<text x="876" y="2627" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Clean PC, AMD and Intel graphics, long session, checksum</text>
+<text x="876" y="2627" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - Published in 0.2.11, other PCs and graphics untested</text>
 </g>
 </svg>

@@ -63,7 +63,7 @@
         ["done", "Build without game files", "30 patch records and no bundled game or expansion"],
         ["done", "Check the input", "Unsupported APK rejected on Android 17 in airplane mode"],
         ["done", "Export a signed APK", "Signature, alignment and 1,708 matching entries checked"],
-        ["partial", "Check updates", "0.2.9 to 0.2.10 kept the signing key, phone test pending"]
+        ["partial", "Check updates", "0.2.10 to 0.2.11 kept the signing key, phone test pending"]
       ]
     },
     {
@@ -103,7 +103,7 @@
         ["done", "Mouse and keyboard", "Dragged a ride, saved a coaster, typed and resized"],
         ["done", "Save and resume", "Level 84 import, 36 objects and 84 coins after a restart"],
         ["partial", "Memory and stability", "About 50 MB in play, 5,898 random actions, one test PC"],
-        ["todo", "Windows preview", "Clean PC, AMD and Intel graphics, long session, checksum"]
+        ["partial", "Windows preview", "Published in 0.2.11, other PCs and graphics untested"]
       ]
     }
   ]

@@ -179,6 +179,7 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [x] Reject a wrong input in airplane mode on Android 17 and export a locally signed APK using the supported base.
 - [x] Check the exported signature and alignment with Android SDK tools. Compare 1,708 payload entries byte for byte and confirm the installer retained its signing key after an update.
 - [x] Install the 0.2.6 preview in a fresh Android 17 emulator and export in airplane mode. Restore a 58-object test park, build one bush, claim the level 8 reward and restart. Match all 59 objects, 954 XP, 1,030 tickets, 12 water tiles and the 22-coin payout.
+- [x] Test the 0.2.11 export. On Android 17 in airplane mode, the 0.2.10 to 0.2.11 update kept the signing key and all 1,708 entries matched the PC build. A level 2 park kept 36 objects and gained a dragged Roundabout, level 3 and its prize. All 37 objects survived a restart.
 - [x] Test the 0.2.10 export. On Android 17 in airplane mode, the 0.2.9 to 0.2.10 update kept the signing key and all 1,708 entries matched the PC build. A level 2 park kept 36 objects, 12 water tiles and 1,015 tickets. A first launch without a save also opened a park.
 - [x] Test the 0.2.9 export. On Android 17 in airplane mode, the 0.2.6 to 0.2.9 update kept the signing key. All 1,708 exported entries matched the PC build. The level 8 park kept 59 objects, 954 XP and 1,030 tickets. The game credited exactly 2,325 coins after 10,884 seconds away. The pond appeared on screen, the save contained 12 water tiles and Android reported two active audio tracks at 44,100 Hz. One ride needed maintenance.
 - [x] Verify the 0.2.6 to 0.2.8 upgrade in airplane mode. The signing certificate matched the previous export and all 1,708 payload entries matched the new PC build. The exported game reloaded the 59-object park, added a flower and kept all 60 objects after a restart. Offline credits matched both times at 2,325 and 26 coins.
@@ -187,18 +188,20 @@ The [Android installer](installer/README.md) is a preview for players who have t
 - [ ] Verify a fresh game and an in-place update on physical hardware.
 - [ ] Test a long play session with a populated park before promoting a stable release.
 
-[Release notes](docs/release-0.2.10.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.10)
+[Release notes](docs/release-0.2.11.md) · [Download the preview](https://github.com/ZaXSeT/RCT4-offline/releases/tag/v0.2.11)
 
 ## 7. Windows EXE
 
-**Playable preview, built from source.** A native Rust program translates the ARM32 engine, runs the park server from the player's own APK and needs no Android emulator. It can pack the program and the APK into one EXE. See the [Windows guide](windows/README.md).
+**Playable preview in release 0.2.11.** A native Rust program translates the ARM32 engine, runs the park server from the player's own APK and needs no Android emulator. It can pack the program and the APK into one EXE. See the [Windows guide](windows/README.md).
 
 - [x] **Runtime feasibility.** The program runs all 1,152 engine start routines and matches 42 math routines against the processor. The Android emulator route worked but used 4.1 GB of memory and was dropped.
 - [x] **Desktop launcher.** Start one EXE without a terminal, choose the APK once and reach a park. Problems are shown in plain messages.
 - [x] **Mouse and keyboard.** Select, pan, zoom, type, resize and use full screen. Drag a new ride to free land. Build and save a coaster.
 - [x] **Saves and progression.** Windows saves stay separate. A level 84 Android park opened with its layout, XP and tickets. A restart paid 84 coins for 64 seconds away.
-- [ ] **Windows preview.** Test on a clean PC, on AMD and Intel graphics and in long sessions. Then publish the game-free program with a checksum.
-- [ ] Try the mission preview on Windows.
+- [x] **Windows preview.** Publish the game-free program with a checksum in release 0.2.11.
+- [ ] Test on a clean PC, on Windows 10, on AMD and Intel graphics and in long sessions.
+- [x] Open the mission preview on Windows. The World Map appeared and the first mission started.
+- [ ] Finish a mission on Windows.
 
 ## Updating the chart
 

@@ -2,7 +2,7 @@
 
 A native Windows program that plays your own copy of RCT4 Offline. It needs no Android emulator, no Android files and no internet connection. The program contains no game code, graphics or sound. It reads them from the APK that the [RCT4 Offline installer](../installer/README.md) made from your copy of the game.
 
-**Preview.** It has been tested on one Windows 11 PC with an NVIDIA graphics card. There is no download yet. Build it from this folder.
+**Preview.** It has been tested on one Windows 11 PC with an NVIDIA graphics card. [Download the program](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.11/RCT4-Offline-Windows.exe) or [build it](#build) from this folder. It is not code-signed, so Windows may warn before the first start. The [release notes](../docs/release-0.2.11.md#download-check) list the checksum.
 
 ## Play
 
@@ -55,6 +55,7 @@ The game engine is a 32-bit ARM library without a Windows version. [The translat
 Tested on 26 December 2026 on Windows 11 with an RTX 4060.
 
 - **New park.** The single EXE started with an empty save folder and reached the park. A Roundabout was dragged to free land, built and claimed. After closing, a restart kept 36 objects, level 2 and 1,015 tickets and paid 84 coins for 64 seconds away.
+- **Release file.** The published program opened a new park with an APK exported by the 0.2.11 Android installer. A restart paid 26 coins for 24 seconds away.
 - **Android parks.** A level 84 park with 60 objects and 1,125,881 coins opened from a private backup. So did a level 3 park with a wooden coaster.
 - **Coaster editor.** A new wooden coaster was started, extended, completed automatically and saved.
 - **Memory.** About 50 MB in use while playing after a peak of about 290 MB while loading. The Android emulator used 4.1 GB for the same park. Windows also lists about 650 MB as committed, mostly by the graphics driver.
