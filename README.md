@@ -24,6 +24,8 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
+**Next version, not released yet.** A new building or coaster station can be dragged to free land before confirming. The **Cars** button of a coaster is gone. The offline configuration has no car colors and the engine closed when that panel opened. On Android 17 a dragged Roundabout and a new wooden coaster with 12 track pieces survived a restart. The Roundabout led to level 3 with 500 coins and 15 tickets.
+
 **Version 0.2.10 pays offline income after the game closes while loading.** On Android 17 the updated installer kept the signing key and the export matched the PC build. A level 2 park kept all 36 objects. After a forced close during loading, the next launch paid 70 coins for 38 seconds away. See the [0.2.10 release notes](docs/release-0.2.10.md).
 
 **Version 0.2.9 improves recovery of building graphics.** When an image needs repair, the game checks it before restoring the matching layout files. The game retries a failed repair at the next launch. On Android 17 the updated installer kept the signing key, restored all 59 objects and credited 2,325 coins in airplane mode.

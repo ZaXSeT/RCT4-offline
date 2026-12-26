@@ -1,3 +1,4 @@
+import re
 import struct
 from pathlib import Path
 import tempfile
@@ -167,6 +168,8 @@ class ModernTests(unittest.TestCase):
 
     @patch("build.offline_world", new=lambda data: data)
     @patch("build.suppress_timed_promotions", new=lambda data: data)
+    @patch("build.hide_car_colors", new=lambda data: data)
+    @patch("build.drag_new_buildings", new=lambda data: data)
     @patch("build.shop_filters", new=lambda data: data)
     @patch("build.cache_text_fields", new=lambda data: data)
     @patch("build.guard_booth_entrance", new=lambda data: data)
@@ -192,6 +195,35 @@ class ModernTests(unittest.TestCase):
             changed[pos] ^= 1
             with self.assertRaises(ValueError):
                 build.modern_engine(changed)
+
+    def test_new_building_can_be_dragged(self):
+        start = 0x540ACC
+        engine = bytes(start) + bytes.fromhex("bff710fd00285cd1")
+        result = build.drag_new_buildings(engine)
+        self.assertEqual(result[start:], bytes.fromhex("c046c04600285cd1"))  # nop, nop, cmp, bne
+        with self.assertRaises(ValueError):
+            build.drag_new_buildings(result)
+
+    def test_cars_button_block_is_skipped(self):
+        start = 0x5AD54A
+        engine = bytes(start) + bytes.fromhex("24f6fbf9b34912ae")
+        result = build.hide_car_colors(engine)
+        self.assertEqual(result[start:start+4], bytes.fromhex("12ae11af"))  # add r6, sp, #0x48; add r7, sp, #0x44
+        branch = int.from_bytes(result[start+4:start+6], "little")
+        self.assertEqual(branch >> 11, 0b11100)
+        self.assertEqual(start + 4 + 4 + 2 * (branch & 0x7FF), 0x5AD5AC)  # the block that adds the queue button
+        self.assertEqual(result[start+6:], engine[start+6:])
+        with self.assertRaises(ValueError):
+            build.hide_car_colors(result)
+
+    def test_windows_program_makes_the_same_corrections(self):
+        source = (Path(build.__file__).parent / "windows/game/src/native.rs").read_text("utf-8")
+        for address, engine_patch in ((0x540ACC, build.drag_new_buildings), (0x5AD54A, build.hide_car_colors)):
+            row = re.search(rf"\(0x{address:x}, &\[([^\]]+)\], &\[([^\]]+)\]\)", source)
+            old, new = (bytes(int(x, 16) for x in part.split(",")) for part in row.groups())
+            tail = bytes.fromhex("5cd1") if address == 0x540ACC else bytes.fromhex("12ae")
+            result = engine_patch(bytes(address) + old + tail)
+            self.assertEqual(result[address:address+len(new)], new)
 
     def test_empty_entrance_returns_before_modulo(self):
         start = 0x4C156C

@@ -46,7 +46,7 @@ struct MethodRef { class: &'static str, name: &'static str, key: String, wide: V
 pub struct Dex { strings: Vec<&'static str>, literals: UnsafeCell<HashMap<u32, V>>, types: Vec<&'static str>, fields: Vec<(&'static str, &'static str)>, methods: Vec<MethodRef> }
 unsafe impl Sync for Dex {}
 
-struct World { classes: HashMap<&'static str, &'static Class>, hosts: HashMap<String, Native> }
+struct World { classes: HashMap<&'static str, &'static Class>, hosts: HashMap<String, Native>, dex: Vec<&'static Dex> }
 static mut WORLD: Option<World> = None;
 fn world() -> &'static mut World { unsafe { WORLD.as_mut().unwrap() } }
 
@@ -76,7 +76,7 @@ fn text(d: &[u8], mut p: usize) -> String {
 /// "(Ljava/lang/String;I)" becomes "(sI)": s is String, o another object.
 fn short(params: &[&str]) -> String { let mut s = String::from("("); for p in params { s += &p.replace("Ljava/lang/String;", "s"); if let Some(i) = s.find('L') { s.truncate(i); s.push('o') } } s + ")" }
 
-pub fn init(hosts: HashMap<String, Native>) { unsafe { WORLD = Some(World { classes: HashMap::new(), hosts }) } }
+pub fn init(hosts: HashMap<String, Native>) { unsafe { WORLD = Some(World { classes: HashMap::new(), hosts, dex: Vec::new() }) } }
 /// Load the classes that `keep` accepts.
 pub fn load(d: Vec<u8>, keep: impl Fn(&str) -> bool) {
     let d: &'static [u8] = Box::leak(d.into_boxed_slice());
@@ -96,6 +96,7 @@ pub fn load(d: Vec<u8>, keep: impl Fn(&str) -> bool) {
         MethodRef { class: types[h(o) as usize], name, key: format!("{name}{}", short(p)), wide: wide(p), target: UnsafeCell::new(None) }
     }).collect();
     let dex: &'static Dex = Box::leak(Box::new(Dex { strings, literals: UnsafeCell::new(HashMap::new()), types: types.clone(), fields, methods }));
+    world().dex.push(dex);
     for i in 0..u(96) {
         let o = u(100) + i * 32;
         let name = dex.types[u(o)];
@@ -140,6 +141,12 @@ pub fn load(d: Vec<u8>, keep: impl Fn(&str) -> bool) {
         }
         world().classes.insert(name, this);
     }
+}
+/// Framework methods the loaded classes refer to but jlib.rs lacks. Shown by --audit.
+pub fn missing() -> Vec<String> {
+    let mut v: Vec<String> = world().dex.iter().flat_map(|d| &d.methods).filter(|m| matches!(resolve(m), Target::Missing)).map(|m| format!("{}{}", m.class, m.key)).collect();
+    v.sort();
+    v
 }
 fn value(d: &[u8], p: &mut usize, dex: &Dex) -> V {
     let b = d[*p]; *p += 1;

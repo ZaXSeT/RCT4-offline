@@ -236,7 +236,7 @@
 <text x="876" y="2573" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Done - Level 84 import, 36 objects and 84 coins after a restart</text>
 <circle cx="52" cy="2595" r="6" fill="#d29922"/>
 <text x="68" y="2600" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Memory and stability</text>
-<text x="876" y="2600" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - About 50 MB in play, 2,258 random actions, one test PC</text>
+<text x="876" y="2600" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Partial - About 50 MB in play, 5,898 random actions, one test PC</text>
 <circle cx="52" cy="2622" r="6" fill="#6e7681"/>
 <text x="68" y="2627" font-size="14" font-weight="500" text-anchor="start" fill="#f0f6fc">Windows preview</text>
 <text x="876" y="2627" font-size="14" font-weight="400" text-anchor="end" fill="#9baec4">Pending - Clean PC, AMD and Intel graphics, long session, checksum</text>

@@ -74,7 +74,7 @@ pub fn fresh(t: &str, own: bool) -> Data {
     if own { return Fields(Vec::new()); }
     match t.trim_end_matches(';').rsplit('/').next().unwrap() {
         "StringBuilder" => Text(String::new()), "JSONObject" => Json(Default::default()), "JSONArray" => JsonArray(Vec::new()),
-        "HashMap" | "LinkedHashMap" => Map(Default::default()), "HashSet" => Set(Default::default()), "ArrayList" | "ArrayDeque" => List(VecDeque::new()),
+        "HashMap" | "LinkedHashMap" => Map(Default::default()), "HashSet" | "LinkedHashSet" => Set(Default::default()), "ArrayList" | "ArrayDeque" => List(VecDeque::new()),
         "ByteArrayOutputStream" => Out(self::Out::Mem(Vec::new())), "CRC32" => Crc(0),
         s if s.ends_with("Exception") || s.ends_with("Error") => Thrown(None),
         _ => Nothing,
@@ -86,6 +86,7 @@ pub fn static_field(t: &str, f: &str) -> V {
         ("Ljava/lang/Boolean;", _) => boxed(Bool(f == "TRUE")),
         ("Ljava/io/File;", _) => string("/"),
         ("Landroid/os/Build$VERSION;", "SDK_INT") => V::int(33),
+        ("Ljava/util/Locale;", _) => NULL,
         _ => { crate::log!("server: no value for {t}{f}"); NULL }
     }
 }
@@ -185,13 +186,15 @@ fn format(f: &str, args: &[V]) -> String {
         let kind = c.next().unwrap_or('%');
         if kind == '%' { o.push('%'); continue }
         let v = args.get(k).map(text).unwrap_or_default(); k += 1;
-        let s = match kind { 'x' => format!("{:x}", v.parse::<i64>().unwrap_or(0)), 'c' => v.parse::<u32>().ok().and_then(char::from_u32).map(String::from).unwrap_or(v), _ => v };
-        let width = spec.trim_start_matches('0').parse::<usize>().unwrap_or(0);
+        let s = match kind { 'f' => { let p = spec.split_once('.').and_then(|p| p.1.parse().ok()).unwrap_or(6usize); format!("{:.p$}", v.parse::<f64>().unwrap_or(0.0)) } 'x' => format!("{:x}", v.parse::<i64>().unwrap_or(0)), 'c' => v.parse::<u32>().ok().and_then(char::from_u32).map(String::from).unwrap_or(v), _ => v };
+        let width = spec.split('.').next().unwrap().trim_start_matches(['0', '-']).parse::<usize>().unwrap_or(0);
         for _ in s.len()..width { o.push(if spec.starts_with('0') { '0' } else { ' ' }) }
         o += &s;
     }
     o
 }
+/// The elements of any collection.
+fn items(v: &V) -> Vec<V> { let V::O(o) = v else { return Vec::new() }; match o.data() { List(l) => l.iter().cloned().collect(), Set(m) => m.iter().map(|e| e.1.clone()).collect(), JsonArray(a) => a.clone(), _ => panic!("{} is not a collection", o.class) } }
 fn map_key(v: &V) -> String { match v { V::O(o) if !matches!(o.data(), Str(_)) => format!("\u{1}{}", text(v)), _ => text(v) } }
 
 // ---- streams and files ----
@@ -276,6 +279,7 @@ pub fn hosts() -> HashMap<String, Native> {
         "String.charAt" => |a| { let (s, i) = (a.s(0), a.i(1)); let c = if s.is_ascii() { s.as_bytes().get(i as usize).map(|b| *b as u16) } else { units(s).get(i as usize).copied() }; c.map(|c| V::int(c as i32)).ok_or_else(|| throw("java/lang/StringIndexOutOfBoundsException", &format!("index={i}"))) };
         "String.contains" => |a| Ok(V::bool(a.s(0).contains(a.s(1)))); "String.startsWith" => |a| Ok(V::bool(a.s(0).starts_with(a.s(1)))); "String.endsWith" => |a| Ok(V::bool(a.s(0).ends_with(a.s(1))));
         "String.equalsIgnoreCase" => |a| Ok(V::bool(!a.v[1].null() && a.s(0).to_lowercase() == a.s(1).to_lowercase()));
+        "String.format(os[o)" => |a| { let V::O(o) = &a.v[2] else { return Err(npe("format")) }; let Objects(v) = o.data() else { panic!() }; Ok(string(&format(a.s(1), v))) };
         "String.format" => |a| { let V::O(o) = &a.v[1] else { return Err(npe("format")) }; let Objects(v) = o.data() else { panic!() }; Ok(string(&format(a.s(0), v))) };
         "String.getBytes" => |a| Ok(bytes(a.s(0).as_bytes().to_vec()));
         "String.hashCode" => |a| Ok(V::int(a.s(0).encode_utf16().fold(0i32, |h, c| h.wrapping_mul(31).wrapping_add(c as i32))));
@@ -308,7 +312,10 @@ pub fn hosts() -> HashMap<String, Native> {
         "Math.max(II)" => |a| Ok(V::int(a.i(0).max(a.i(1)))); "Math.min(II)" => |a| Ok(V::int(a.i(0).min(a.i(1)))); "Math.max(JJ)" => |a| Ok(V::long(a.v[0].l().max(a.v[1].l()))); "Math.min(JJ)" => |a| Ok(V::long(a.v[0].l().min(a.v[1].l())));
         "System.currentTimeMillis" => |a| Ok(V::long(crate::libc::now().as_millis() as i64)); "SystemClock.elapsedRealtime" => |a| Ok(V::long(crate::libc::uptime().as_millis() as i64));
 
-        "Map.<init>" => |a| Ok(NULL); "HashMap.<init>" => |a| Ok(NULL); "HashSet.<init>" => |a| Ok(NULL); "ArrayList.<init>" => |a| Ok(NULL); "ArrayDeque.<init>" => |a| Ok(NULL);
+        "Map.<init>" => |a| Ok(NULL); "HashMap.<init>" => |a| Ok(NULL); "HashSet.<init>()" => |a| Ok(NULL); "LinkedHashSet.<init>()" => |a| Ok(NULL); "LinkedHashMap.<init>" => |a| Ok(NULL);
+        "HashSet.<init>(o)" => |a| { for v in items(&a.v[1]) { a.map().put(&map_key(&v), v, NULL); } Ok(NULL) }; "LinkedHashSet.<init>(o)" => |a| { for v in items(&a.v[1]) { a.map().put(&map_key(&v), v, NULL); } Ok(NULL) };
+        "Collections.emptyMap" => |a| Ok(dex::object("Ljava/util/HashMap;", Map(Default::default()))); "Collection.toArray([o)" => |a| { let V::O(o) = &a.v[1] else { return Err(npe("toArray")) }; Ok(dex::object(o.class, Objects(items(&a.v[0])))) };
+        "Collections.addAll" => |a| { let V::O(o) = &a.v[1] else { return Err(npe("addAll")) }; let Objects(v) = o.data() else { panic!() }; let mut changed = false; for x in v { let V::O(c) = &a.v[0] else { return Err(npe("addAll")) }; changed |= match c.data() { List(l) => { l.push_back(x.clone()); true } Set(m) => { let k = map_key(x); let new = !m.has(&k); m.put(&k, x.clone(), NULL); new } _ => panic!() } } Ok(V::bool(changed)) }; "ArrayList.<init>" => |a| Ok(NULL); "ArrayDeque.<init>" => |a| Ok(NULL);
         "Map.get" => |a| Ok(a.map().get(&map_key(&a.v[1])).cloned().unwrap_or(NULL)); "Map.put" => |a| Ok(a.map().put(&map_key(&a.v[1]), a.v[1].clone(), a.v[2].clone())); "Map.containsKey" => |a| Ok(V::bool(a.map().has(&map_key(&a.v[1])))); "Map.remove" => |a| Ok(a.map().remove(&map_key(&a.v[1])).unwrap_or(NULL));
         "Map.size" => |a| Ok(V::int(a.map().len() as i32)); "Map.isEmpty" => |a| Ok(V::bool(a.map().len() == 0));
         "Map.entrySet" => |a| Ok(list(a.map().iter().map(|(_, k, v)| dex::object("Ljava/util/Map$Entry;", Entry(k.clone(), v.clone()))))); "Map.keySet" => |a| Ok(list(a.map().iter().map(|e| e.1.clone()))); "Map.values" => |a| Ok(list(a.map().iter().map(|e| e.2.clone())));
@@ -343,7 +350,8 @@ pub fn hosts() -> HashMap<String, Native> {
         "JSONObject.optJSONArray" => |a| Ok(as_kind(a.json().get(a.s(1)), JA)); "JSONObject.optJSONObject" => |a| Ok(as_kind(a.json().get(a.s(1)), JO));
         "JSONObject.optString(s)" => |a| Ok(a.json().get(a.s(1)).map(|v| string(&text(v))).unwrap_or_else(|| string(""))); "JSONObject.optString(ss)" => |a| Ok(a.json().get(a.s(1)).map(|v| string(&text(v))).unwrap_or(a.v[2].clone()));
         "JSONObject.put(sD)" => |a| a.json_put(boxed(Double(a.v[2].d()))); "JSONObject.put(sI)" => |a| a.json_put(boxed(Int(a.i(2)))); "JSONObject.put(sJ)" => |a| a.json_put(boxed(Long(a.v[2].l()))); "JSONObject.put(sZ)" => |a| a.json_put(boxed(Bool(a.i(2) != 0))); "JSONObject.put(so)" => |a| a.json_put(a.v[2].clone());
-        "JSONArray.<init>()" => |a| Ok(NULL); "JSONArray.<init>(s)" => |a| { if a.v[1].null() { return Err(npe("json")); } match json::parse(a.s(1)).map_err(bad_json)? { V::O(o) if o.class == JA => { std::mem::swap(a.d(), o.data()); Ok(NULL) } _ => Err(bad_json("Value cannot be converted to JSONArray".into())) } };
+        "JSONObject.getDouble" => |a| json_int(Some(a.need()?)).map(V::double).ok_or_else(|| bad_json(format!("Value at {} is not a number", a.s(1))));
+        "JSONArray.<init>()" => |a| Ok(NULL); "JSONArray.<init>(o)" => |a| { let mut v = items(&a.v[1]); a.array().append(&mut v); Ok(NULL) }; "JSONArray.<init>(s)" => |a| { if a.v[1].null() { return Err(npe("json")); } match json::parse(a.s(1)).map_err(bad_json)? { V::O(o) if o.class == JA => { std::mem::swap(a.d(), o.data()); Ok(NULL) } _ => Err(bad_json("Value cannot be converted to JSONArray".into())) } };
         "JSONArray.length" => |a| Ok(V::int(a.array().len() as i32)); "JSONArray.get" => |a| a.array().get(a.i(1) as usize).cloned().ok_or_else(|| bad_json(format!("Index {} out of range", a.i(1)))); "JSONArray.opt" => |a| Ok(a.array().get(a.i(1) as usize).cloned().unwrap_or(NULL));
         "JSONArray.getJSONObject" => |a| { let v = as_kind(a.array().get(a.i(1) as usize), JO); if v.null() { Err(bad_json(format!("Value at {} is not an object", a.i(1)))) } else { Ok(v) } }; "JSONArray.optJSONObject" => |a| Ok(as_kind(a.array().get(a.i(1) as usize), JO)); "JSONArray.optJSONArray" => |a| Ok(as_kind(a.array().get(a.i(1) as usize), JA));
         "JSONArray.optString" => |a| Ok(a.array().get(a.i(1) as usize).map(|v| string(&text(v))).unwrap_or_else(|| string(""))); "JSONArray.optInt" => |a| Ok(V::int(json_int(a.array().get(a.i(1) as usize)).unwrap_or(0.0) as i32));

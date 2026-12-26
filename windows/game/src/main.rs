@@ -81,7 +81,7 @@ fn main() {
     prefs::load();
     if let Err(e) = assets::open(&game) { stop(&format!("The game file cannot be read.\n\n{}\n{e}", game.display())) }
     files::GAME_FILE.set(game).unwrap();
-    let test = has("--ask") || has("--check");
+    let test = has("--ask") || has("--check") || has("--audit");
     let size = std::fs::read_to_string(home.join("window.txt")).ok().and_then(|s| { let v: Vec<i32> = s.split_whitespace().filter_map(|n| n.parse().ok()).collect(); (v.len() == 2 && v[0] >= 320 && v[1] >= 200).then(|| (v[0], v[1])) });
     let w = (!test).then(|| window::Window::open(size));
     if let Some(w) = &w { for (i, large) in [(0, false), (3, true)] { if let Some(d) = setup::icon(assets::game(), i) { w.icon(&d, large) } } }
@@ -90,6 +90,7 @@ fn main() {
     if let Err(e) = unpacked { stop(&format!("The game data could not be prepared. Check the free disk space.\n\n{e}")) }
     log!("asset pack in {:?}", begin.elapsed());
     if let Err(e) = server::start() { stop(&format!("The park server did not start.\n\n{e}")) }
+    if has("--audit") { for m in dex::missing() { println!("{m}") } return; }
     if let Some(r) = opt("--ask") {
         let q = format!("GET {r} HTTP/1.1\r\nHost: 127.0.0.1:8192\r\n\r\n");
         println!("{}", String::from_utf8_lossy(&server::handle(q.as_bytes()).0));
@@ -132,7 +133,7 @@ fn watch(c: &Ctx) {
         loop {
             std::thread::sleep(std::time::Duration::from_secs(4));
             let f = FRAMES.load(Relaxed);
-            if f == last && f != u32::MAX { n += 1; if n < 4 { log!("no frame since {f}\n{}", report(c as *mut Ctx)) } } else { n = 0 }
+            if f == last && !music::HIDDEN.load(Relaxed) { n += 1; if n < 4 { log!("no frame since {f}\n{}", report(c as *mut Ctx)) } } else { n = 0 }
             last = f;
         }
     });

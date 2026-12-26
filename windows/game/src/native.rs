@@ -65,12 +65,21 @@ const TABLE: &[(&str, Emit)] = &[
     ("__aeabi_idivmod", |j| divide(j, true, true)), ("__aeabi_uidivmod", |j| divide(j, false, true)),
     ("__aeabi_lmul", |j| j.b(&[0x48, 0x8b, 0x03, 0x48, 0x0f, 0xaf, 0x43, 8, 0x48, 0x89, 0x03])),
 ];
-/// Offline parks skip the tutorial, but the engine still waits for its last quest. Until then it refuses to drag a new
-/// building, to upgrade one and to show parts of the coaster editor.
-const TUTORIAL: &str = "_ZNK6Player19IsTutorialCompletedEv";
+/// Small corrections of the engine's own code: address, expected bytes, new bytes. build.py makes the same changes in the
+/// Android version, so a game file that already has them is left alone.
+const PATCHES: &[(u32, &[u8], &[u8])] = &[
+    // BuildingMover::TouchMove skips its tutorial question, so a new building can be dragged. Offline parks never finish
+    // the tutorial. Other uses of the same question stay: they guard menus whose data the offline version lacks.
+    (0x540acc, &[0xbf, 0xf7, 0x10, 0xfd, 0x00, 0x28], &[0xc0, 0x46, 0xc0, 0x46, 0x00, 0x28]),
+    // MenuBarView::ChangeType leaves out the Cars button of a coaster. The offline configuration has no car or coaster
+    // colours and the engine closes when it opens that panel without any.
+    (0x5ad54a, &[0x24, 0xf6, 0xfb, 0xf9, 0xb3, 0x49], &[0x12, 0xae, 0x11, 0xaf, 0x2d, 0xe0]),
+];
 pub fn install() {
-    let p = elf::lib().find(TUTORIAL);
-    if p != 0 { jit::replace(p, |j| j.b(&[0xc7, 0x03, 1, 0, 0, 0])) }
+    for (at, old, new) in PATCHES {
+        let code = mem::slice(elf::BASE + at, old.len() as u32);
+        if code == *old { code.copy_from_slice(new) } else if code != *new { crate::log!("engine code at {at:x} is unfamiliar and stays unchanged") }
+    }
     for (n, f) in TABLE { let p = elf::lib().find(n); if p != 0 { jit::replace(p, *f) } }
 }
 

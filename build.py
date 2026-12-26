@@ -230,6 +230,27 @@ def offline_world(data):
     return data[:prompt] + bytes.fromhex("7047") + data[prompt+2:]
 
 
+def drag_new_buildings(data):
+    """Let the player drag a new building although offline parks never finish the tutorial."""
+    # BuildingMover::TouchMove asks Player::IsTutorialCompleted. The player
+    # pointer in r0 is already known to be set, so it can stand for "yes".
+    offset = 0x540ACC
+    if data[offset:offset+8] != bytes.fromhex("bff710fd00285cd1"):
+        raise ValueError("Unexpected building drag")
+    return data[:offset] + bytes.fromhex("c046c046") + data[offset+4:]
+
+
+def hide_car_colors(data):
+    """Leave out the Cars button of a coaster, which has no data offline."""
+    # The configuration has no car or coaster colors. CarCustomizeController
+    # then follows a null item and the game closes. Skip the block that adds
+    # the button and set the two registers that the next block expects.
+    offset = 0x5AD54A
+    if data[offset:offset+8] != bytes.fromhex("24f6fbf9b34912ae"):
+        raise ValueError("Unexpected coaster menu")
+    return data[:offset] + bytes.fromhex("12ae11af2de0") + data[offset+6:]
+
+
 def modern_engine(data):
     """Preserve the native water pass and OpenAL effects on the pinned client."""
     data = omit_ambient_audio(data)
@@ -244,7 +265,7 @@ def modern_engine(data):
     guard = bytes.fromhex("a968002906d00623594304200023194a")
     result = refresh_first_tile(data[:draw] + guard + data[draw+16:])
     result = shop_filters(cache_text_fields(guard_booth_entrance(result)))
-    return offline_world(suppress_timed_promotions(result))
+    return offline_world(suppress_timed_promotions(hide_car_colors(drag_new_buildings(result))))
 
 
 def patch_new_park(raw):

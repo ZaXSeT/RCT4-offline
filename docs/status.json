@@ -102,7 +102,7 @@
         ["done", "Desktop launcher", "One EXE opened a new park with an empty save folder"],
         ["done", "Mouse and keyboard", "Dragged a ride, saved a coaster, typed and resized"],
         ["done", "Save and resume", "Level 84 import, 36 objects and 84 coins after a restart"],
-        ["partial", "Memory and stability", "About 50 MB in play, 2,258 random actions, one test PC"],
+        ["partial", "Memory and stability", "About 50 MB in play, 5,898 random actions, one test PC"],
         ["todo", "Windows preview", "Clean PC, AMD and Intel graphics, long session, checksum"]
       ]
     }
