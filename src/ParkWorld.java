@@ -27,14 +27,24 @@ final class ParkWorld {
             JSONObject save = new JSONObject(reply.getString("data"));
             JSONObject info = save.getJSONObject("park_info");
             JSONObject player = save.getJSONObject("player_data");
-            if (player.has("park_value") || (info.has("park_id") && !id.equals(info.optString("park_id"))))
-                return raw;
+            if (info.has("park_id") && !id.equals(info.optString("park_id"))) return raw;
+            boolean changed = false;
+            // The client only lists goals after it has read this record. A starter
+            // park has none, so its Goals window stayed empty until a restart.
+            if (!player.has("quests_progress")) {
+                player.put("quests_progress", new JSONObject().put("completed", new JSONArray())
+                        .put("in_progress", new JSONArray()).put("in_progress_daily", new JSONArray()));
+                changed = true;
+            }
             // The ARM32 client reads a signed decimal long. Never substitute
             // tycoon_value, which can include more than one park.
             String value = info.optString("park_value");
-            if (!value.matches("[1-9][0-9]{0,9}") || Long.parseLong(value) > Integer.MAX_VALUE) return raw;
-            player.put("park_value", value);
-            return reply.put("data", save.toString()).toString();
+            if (!player.has("park_value") && value.matches("[1-9][0-9]{0,9}")
+                    && Long.parseLong(value) <= Integer.MAX_VALUE) {
+                player.put("park_value", value);
+                changed = true;
+            }
+            return changed ? reply.put("data", save.toString()).toString() : raw;
         } catch (JSONException invalid) {
             return raw;
         }

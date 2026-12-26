@@ -13,7 +13,7 @@ public final class ParkWorldTest {
     private static void restoreValue() throws Exception {
         JSONObject info = new JSONObject().put("park_value", "12300").put("visitors", 42);
         JSONObject player = new JSONObject().put("money", 401).put("premium", 62)
-                .put("tycoon_value", "90000").put("xp_points", 25);
+                .put("tycoon_value", "90000").put("xp_points", 25).put("quests_progress", new JSONObject());
         JSONObject save = new JSONObject().put("park_info", info).put("player_data", player)
                 .put("buildings_data", new JSONArray().put(new JSONObject().put("id", "test")));
         JSONObject reply = new JSONObject().put("status", "OK").put("module", "v2PullState")
@@ -49,6 +49,20 @@ public final class ParkWorldTest {
         restored = new JSONObject(ParkWorld.restoreValue(reply.put("data", save.toString()).toString()));
         state = new JSONObject(restored.getString("data"));
         assert "30".equals(state.getJSONObject("player_data").get("park_value"));
+
+        // A starter park has no goal record and no value yet.
+        info.remove("park_value");
+        player.remove("quests_progress");
+        result = ParkWorld.restoreValue(reply.put("data", save.toString()).toString());
+        state = new JSONObject(new JSONObject(result).getString("data"));
+        JSONObject goals = (JSONObject) state.getJSONObject("player_data").remove("quests_progress");
+        assert goals.length() == 3 && goals.getJSONArray("completed").length() == 0;
+        assert goals.getJSONArray("in_progress").length() == 0;
+        assert state.similar(save);
+        unchanged(result);
+        info.put("park_id", 2);
+        unchanged(reply.put("data", save.toString()).toString());
+        info.remove("park_id");
     }
 
     public static void main(String[] args) throws Exception {

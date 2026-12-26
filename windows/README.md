@@ -2,7 +2,7 @@
 
 A native Windows program that plays your own copy of RCT4 Offline. It needs no Android emulator, no Android files and no internet connection. The program contains no game code, graphics or sound. It reads them from the APK that the [RCT4 Offline installer](../installer/README.md) made from your copy of the game.
 
-**Preview.** It has been tested on one Windows 11 PC with an NVIDIA graphics card. [Download the program](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.11/RCT4-Offline-Windows.exe) or [build it](#build) from this folder. It is not code-signed, so Windows may warn before the first start. The [release notes](../docs/release-0.2.11.md#download-check) list the checksum.
+**Preview.** It has been tested on one Windows 11 PC with an NVIDIA graphics card. [Download the program](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.12/RCT4-Offline-Windows.exe) or [build it](#build) from this folder. It is not code-signed, so Windows may warn before the first start. The [release notes](../docs/release-0.2.12.md#download-check) list the checksum.
 
 ## Play
 
@@ -55,7 +55,7 @@ The game engine is a 32-bit ARM library without a Windows version. [The translat
 Tested on 26 December 2026 on Windows 11 with an RTX 4060.
 
 - **New park.** The single EXE started with an empty save folder and reached the park. A Roundabout was dragged to free land, built and claimed. After closing, a restart kept 36 objects, level 2 and 1,015 tickets and paid 84 coins for 64 seconds away.
-- **Release file.** The published program opened a new park with an APK exported by the 0.2.11 Android installer. A restart paid 26 coins for 24 seconds away.
+- **Release file.** The published 0.2.12 program opened a new park with an APK exported by the 0.2.12 Android installer and showed three goals. A restart paid 13 coins for 12 seconds away.
 - **Android parks.** A level 84 park with 60 objects and 1,125,881 coins opened from a private backup. So did a level 3 park with a wooden coaster.
 - **Goals.** In a level 3 park the five kinds of goals were completed: building, building different rides, collecting coins, opening a coaster and raising the park value. Closing the program with the reward message open and stopping it by force right after a payment both left one payout.
 - **Shop and food stands.** A Hot Dog Stand was changed into a Coffee Stand and kept its type after a restart. All tabs of the coaster shop opened in a park with a finished coaster. Random input had found a crash in both places.
@@ -72,6 +72,6 @@ Tested on 26 December 2026 on Windows 11 with an RTX 4060.
 
 - Other PCs, AMD and Intel graphics and Windows 10 are untested.
 - Sessions longer than half an hour are untested.
-- One mission of the [mission preview](../preview/README.md) has been finished on Windows. The other 19 have only been tested on Android. Finishing a mission closes the program in version 0.2.11.
-- The goals, the mission fix and the fixes for **Food type** and the coaster shop are not in version 0.2.11. [Build the program](#build) from this folder or wait for the next version.
+- One mission of the [mission preview](../preview/README.md) has been finished on Windows. The other 19 have only been tested on Android.
+- The goals and the fixes for **Food type** and the coaster shop come with your APK. Make a new one with the 0.2.12 installer to get them.
 - When something goes wrong, `log.txt` in the save folder describes it. Read it before sharing because it contains local folder names.

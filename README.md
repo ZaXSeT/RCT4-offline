@@ -2,7 +2,7 @@
 
 An experimental local server for RollerCoaster Tycoon 4 Mobile 1.13.5 on Android. It runs inside the app at `127.0.0.1:8192` and stores park data on the device.
 
-[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.11/RCT4-Offline-Installer.apk) · [**Windows preview**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.11/RCT4-Offline-Windows.exe) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.11.md)
+[**Download the Android installer**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.12/RCT4-Offline-Installer.apk) · [**Windows preview**](https://github.com/ZaXSeT/RCT4-offline/releases/download/v0.2.12/RCT4-Offline-Windows.exe) · [Phone setup](installer/README.md) · [Release notes](docs/release-0.2.12.md)
 
 **Bring your own offline base.** The installer applies the patch to a compatible 1.13.5 unlimited offline base (206,846,769 bytes). The original store APK lacks the expansion files. The resulting game uses the standard economy with music, sound effects and water enabled. A new park starts with a small pond. Existing parks keep their terrain.
 
@@ -24,7 +24,7 @@ Each bar measures completed checks in its own section. A partial check counts as
 
 ### Android 17 with Armbat
 
-**Next version, not released yet: the Goals window has [25 goals](#goals).** An old level 2 park showed the first three. A new Roundabout completed one and paid 500 coins once. After a restart the next goal was active and a planted flower still counted as 1/5. It also fixes two crashes that version 0.2.11 has on Android 17 and Windows. The game closed when you tapped **Food type** on a food stand. After you had built a coaster, it also closed when you opened a material tab such as **Steel** in the coaster shop.
+**Version 0.2.12 fills the Goals window with [25 goals](#goals).** The updated installer kept the signing key and the export matched the PC build. An old level 2 park showed the first three goals. A new Roundabout completed one and paid 500 coins once. After a restart the next goal was active and a planted flower still counted as 1/5. It also fixes two crashes that version 0.2.11 has on Android 17 and Windows. See the [0.2.12 release notes](docs/release-0.2.12.md). The game closed when you tapped **Food type** on a food stand. After you had built a coaster, it also closed when you opened a material tab such as **Steel** in the coaster shop.
 
 **Version 0.2.11 lets you drag new buildings into place.** The updated installer kept the signing key and the export matched the PC build. A new building or coaster station can be dragged to free land before confirming. The **Cars** button of a coaster is gone. The offline configuration has no car colors and the engine closed when that panel opened. On Android 17 a dragged Roundabout and a new wooden coaster with 12 track pieces survived a restart. The Roundabout led to level 3 with 500 coins and 15 tickets. See the [0.2.11 release notes](docs/release-0.2.11.md).
 
@@ -140,7 +140,7 @@ These examples assume both buildings were operating the entire time. Time since 
 
 ### Goals
 
-The **Goals** window was empty because its list came from the online service. The original list is not in the game files, so these 25 goals and their rewards are new. They are in the main branch and will be part of the next version.
+The **Goals** window was empty because its list came from the online service. The original list is not in the game files, so these 25 goals and their rewards are new. They are part of version 0.2.12.
 
 Three goals are active at a time. For a building goal, **GO!** opens the matching shop page. A goal in progress shows its count, for example 1/2. Coins and XP arrive as soon as a goal is completed, even if the game closes before you tap **Claim reward!** Each goal pays once. All 25 pay 39,400 coins together. The window is empty after the last one.
 
