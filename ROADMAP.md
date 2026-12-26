@@ -158,7 +158,8 @@ The [progression audit](README.md#check-a-batch-of-saves-or-the-economy) found t
 - [x] Resume the twelfth mission after a day with the emulator off. Its park value, coins and rides were intact.
 - [x] Stop the reward check from failing when the camera has been turned. The game saves different artwork for the same queue tile, so the debugger now compares its line style and position.
 - [x] Open the second World Map group after a restart. Missions 8 to 14 appeared on Android 17.
-- [ ] Resolve the graphics thread crashes in Armbat. Checkpoint progress before leaving a mission.
+- [x] Find the cause of the graphics thread crashes in Armbat. A fresh Android 17 profile crashed on three of seven launches, with the same abort as earlier reports. A recorder on the last one caught `assertion failed: header->magic && header->size`. Its CPU translator looks for a floating-point record in the ARM64 signal frame, and the x86 emulator's ARM translation layer leaves that record out.
+- [ ] Confirm on a 64-bit ARM phone that this crash does not occur. The Linux kernel supplies the missing record there, but this has not been tested. In the emulator, launch the game again after a crash.
 - [x] Verify the first 20 live configuration and map pairs with the [mission debugger](preview/README.md#inspect-or-transfer-a-mission).
 - [ ] Play the remaining 30 missions and verify their rewards before enabling them in the installer. Their layouts need litter and other missing building types first.
 
